@@ -1,0 +1,40 @@
+fastapi>=0.110,<1.0
+uvicorn[standard]>=0.29,<1.0
+python-multipart>=0.0.9
+librosa>=0.10,<2.0
+numpy>=1.24
+soundfile>=0.12
+scipy>=1.11
+reportlab>=4.0,<6.0
+mido>=1.3,<2.0
+httpx>=0.27,<1.0
+yt-dlp>=2025.1.1
+python-dotenv>=1.0
+PyJWT[crypto]>=2.8,<3
+# Stem separation. Install the CPU build of torch first, or pip pulls the ~2 GB CUDA one:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+demucs>=4.1,<5
+# Lyrics transcription (Whisper) and the BTC chord model; model weights download on first use.
+transformers>=5,<6
+# Word-timed lyrics for the Live Timeline (MIT; CTranslate2 Whisper, int8 on CPU). Optional at
+# runtime: without it the timeline still works and reports lyrics as unavailable.
+faster-whisper>=1.1,<2
+# Sheet generation. basic-pitch pins a TensorFlow that has no Python 3.13 build, so install it
+# without its deps (it then runs its bundled ONNX model through onnxruntime):
+#   pip install --no-deps basic-pitch==0.4.0
+onnxruntime>=1.20
+# Sheet scanning (photo of printed music -> MusicXML) needs homr, which is AGPL-3.0: running it on our
+# server would oblige us to publish Wilsify's source, so it is NOT installed here. Local testing only:
+#   pip install "homr>=0.7"
+# Without it the scan endpoint answers "not available yet". Replace with a permissive OMR engine before release.
+pretty-midi>=0.2.9
+mir-eval>=0.6
+resampy>=0.2.2,<0.4.3
+scikit-learn
+music21>=9,<11
+# Talking vs singing filter (PANNs: code MIT, weights CC-BY-4.0, credit Kong et al.). The ~312 MB
+# weights download on first use into ~/panns_data.
+panns-inference>=0.1.1
+torchlibrosa
+
+google-genai>=2.30.0
