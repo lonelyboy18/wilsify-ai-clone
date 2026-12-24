@@ -17,6 +17,11 @@ export const DEFAULT_DIFFICULTY_BADGE = {
   border: "rgba(77, 163, 255, 0.3)",
 };
 
+/** What users call the engine behind an analysis; null when there is no name to show. */
+export function engineDisplayName(engine: AnalysisResult["engine"]): string | null {
+  return engine === "onnx_v1" ? "Wavo 1" : null;
+}
+
 /** Turns the key confidence (0–1) into a label; null for analyses saved before v2. */
 export function describeKeyConfidence(analysis: AnalysisResult) {
   if (analysis.keyConfidence === undefined) return null;

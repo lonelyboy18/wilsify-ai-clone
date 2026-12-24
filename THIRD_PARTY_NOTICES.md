@@ -10,15 +10,16 @@ Turab Iqbal, Yuxuan Wang, Wenwu Wang, Mark D. Plumbley, "PANNs: Large-Scale Pret
 Pattern Recognition", arXiv:1912.10211. Weights: https://zenodo.org/records/3987831, licensed under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Used unmodified. The `panns-inference` code is MIT.
 
-GuitarSet is **not used** in any model shipped here. If `ml_training/data/guitarset.py` is ever run for a release, add:
-Q. Xi, R. Bittner, J. Pauwels, X. Ye, J. P. Bello, "GuitarSet: A Dataset for Guitar Transcription", ISMIR 2018, CC BY 4.0,
-https://zenodo.org/records/3371780.
+**GuitarSet** (training recordings for the `onnx_v1` model from version 1.1 on). Q. Xi, R. Bittner, J. Pauwels, X. Ye,
+J. P. Bello, "GuitarSet: A Dataset for Guitar Transcription", ISMIR 2018, https://zenodo.org/records/3371780, licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed for training: other speeds, mixed takes, phone sound.
+Show this credit in the app too (an "About" or "Credits" page).
 
 ## Allowed in production
 
 | Component | Licence | Note |
 | --- | --- | --- |
-| `onnx_v1` model | ours | trained on our own generated audio, see `ml_training/LICENSES.md` |
+| `onnx_v1` model | ours | trained on our own generated audio and, from 1.1 on, GuitarSet (credit above), see `ml_training/LICENSES.md` |
 | FluidR3Mono_GM soundfont | MIT | keep `frontend/public/sounds/FluidR3Mono_License.md` |
 | faster-whisper and OpenAI Whisper weights | MIT | official sizes only in safe mode |
 | Basic Pitch, code and weights | Apache-2.0 | the model card lists MAESTRO, iKala and MedleyDB among its training data; their own terms are stricter |

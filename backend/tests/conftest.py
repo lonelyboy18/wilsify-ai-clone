@@ -4,6 +4,12 @@ import pytest
 
 
 @pytest.fixture(autouse=True)
+def default_engine(monkeypatch):
+    """The API tests describe the default engine, whatever ANALYSIS_ENGINE this machine's .env picks."""
+    monkeypatch.setenv("ANALYSIS_ENGINE", "v2")
+
+
+@pytest.fixture(autouse=True)
 def fake_rhythm(monkeypatch):
     """
     Every pipeline job gets a fixed rhythm result instead of running allin1 /

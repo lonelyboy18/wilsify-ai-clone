@@ -26,6 +26,7 @@ wilsify-ai/
 ### 1. Universal Audio Analysis Pipeline
 - **Real Signal Processing**: Full Constant-Q Transform (CQT) chromagram analysis, spectral flux onset detection, and Krumhansl-Kessler tonal centroid key correlation (no mock or canned data).
 - **Sub-Beat Chord Timeline**: Distinguishes `main`, `passing`, and `filler` chords with sub-second accuracy across major, minor, 7th, m7th, diminished, and slash chords.
+- **Wavo 1 (internal id: `onnx_v1`)**: The display name of the optional ONNX analysis engine, chosen with `ANALYSIS_ENGINE=onnx_v1`. It does not replace v2, which stays the default.
 - **Stem Separation**: Deep neural audio source separation via Demucs (`htdemucs`) isolating vocals, drums, bass, and accompaniment.
 - **Fingerstyle Intro & Hand Guide**: Provides left-hand and right-hand fingerings (`1-2-3-4` / `p-i-m-a`), fret positions, and string assignments.
 - **Self-Learning Offline Distillation**: Caches learned chord transition likelihoods and corrections into `learned_harmony_rules.json`.

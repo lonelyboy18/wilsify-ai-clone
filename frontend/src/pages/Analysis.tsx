@@ -26,6 +26,7 @@ import {
   DEFAULT_DIFFICULTY_BADGE,
   DIFFICULTY_BADGES,
   describeKeyConfidence,
+  engineDisplayName,
 } from "../lib/analysisDisplay";
 import { buildLeadSheet } from "../lib/leadSheet";
 import { MeterCard, TempoCard } from "../components/analysis/RhythmCards";
@@ -263,6 +264,7 @@ export function Analysis() {
   }
 
   const wilsifyAi = analysis.wilsifyAi ?? analysis.wilsifyAiInsights;
+  const engineName = engineDisplayName(analysis.engine);
   const aiSummaryText = wilsifyAi?.aiSummary ?? analysis.aiSummary;
   const aiPatternText = wilsifyAi?.strummingOrPickingPattern ?? analysis.strummingOrPickingPattern;
   const aiCapoText = wilsifyAi?.capoRecommendation ?? analysis.capoRecommendation;
@@ -502,6 +504,9 @@ export function Analysis() {
                 </span>
               )}
             </div>
+            {engineName && (
+              <span className="text-[0.6875rem] text-[var(--color-ns-muted)]">Powered by {engineName}</span>
+            )}
           </div>
 
           {aiSummaryText && (
