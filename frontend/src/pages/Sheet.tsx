@@ -965,7 +965,7 @@ export function Sheet() {
     if (IMAGE_FILE.test(file.name) || file.type.startsWith("image/")) {
       setIsProcessing(true);
       setScanning(true);
-      setProgress({ stage: "Initializing RapidOCR & OMR scan...", percent: 2, elapsed: 0, eta: 20 });
+      setProgress({ stage: "Initializing RapidOCR & OMR scan...", percent: 2, elapsed: 0, eta: 75 });
 
       try {
         const form = new FormData();
@@ -1083,6 +1083,10 @@ export function Sheet() {
           Upload a song and the AI transcribes high-precision vocal melodies and chord accompaniments, or pick Guitar TAB
           to get every plucked note of a guitar performance on its string and fret. Or open an existing MusicXML file, or
           a photo/scan of printed sheet music (png, jpg, webp).
+        </p>
+        <p className="mt-1 text-xs text-[var(--color-ns-muted)]">
+          Sheet photos: one page at a time, flat and well lit. A melody page takes about a minute. Piano pages take a few
+          minutes and can have some wrong notes, so check them against the paper.
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <CustomSelect

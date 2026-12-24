@@ -70,6 +70,27 @@ Useful options
 Every run saves each engine's normalised output to `reports/<run_id>_predictions/`, so
 after adding ground truth to the manifest you can re-score old runs instantly.
 
+## Music other people labelled (no labelling by ear)
+
+`open_music.py` scores the engines on 200 openly licensed pieces with expert or exact labels: GuitarSet (180 real guitar
+recordings, CC BY 4.0) and tinyAAM (20 generated full-band songs, CC BY 4.0). Measuring only. Players 03-05 are the test
+set: never tune on them.
+
+```powershell
+python -m evaluation.open_music --download --engines v2,onnx_v1
+```
+
+24 Dec 2026, share right in %:
+
+| engine | music | tempo (4%) | or half/double | key | time signature | beats | chord root | major/minor chord |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| v2 | guitar, test players (90) | 64.4 | 71.1 | 68.9 | 76.7 | 54.0 | 55.9 | 53.3 |
+| onnx_v1 | guitar, test players (90) | 58.9 | 82.2 | 71.1 | 83.3 | 60.1 | 66.0 | 61.2 |
+| v2 | full band (20) | 75.0 | 85.0 | 45.0 | 90.0 | 80.4 | 88.4 | 83.3 |
+| onnx_v1 | full band (20) | 65.0 | 95.0 | 55.0 | 90.0 | 87.6 | 95.6 | 93.0 |
+
+Chords are compared with the lead sheet the players were given, not with every note they played.
+
 ## Offline, private, read-only
 
 * Audio is never uploaded: only the backend's own services run, locally.

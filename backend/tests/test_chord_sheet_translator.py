@@ -12,7 +12,25 @@ import pytest
 from fastapi.testclient import TestClient
 
 import main
-from services import lyrics_translator
+from services import lyrics_translator, offline_translate
+
+
+@pytest.fixture(autouse=True)
+def own_cache(monkeypatch, tmp_path):
+    """No online or offline model, and never the app's own cache file."""
+    monkeypatch.setenv("TESTING", "1")
+    monkeypatch.setattr(lyrics_translator, "CACHE_FILE", str(tmp_path / "cache.json"))
+
+
+def fake_model(monkeypatch, answers):
+    calls = []
+
+    def translate(texts, source, target):
+        calls.append((list(texts), source, target))
+        return [answers.get(t, t) for t in texts]
+
+    monkeypatch.setattr(offline_translate, "translate", translate)
+    return calls
 
 
 def test_language_detection():
@@ -136,3 +154,62 @@ def test_api_translate_endpoint():
     t_line = data["translated_lines"][0]
     assert len(t_line["chords"]) == 3
     assert [c["chord"] for c in t_line["chords"]] == ["G", "C", "D"]
+
+
+RIVER = [{"id": "1", "text": "The river is quiet tonight", "chords": [{"chord": "G"}, {"chord": "C"}], "startTime": 0, "endTime": 4}]
+
+
+def test_without_gemini_the_offline_model_translates(monkeypatch):
+    calls = fake_model(monkeypatch, {"The river is quiet tonight": "नदी आज रात शांत है"})
+    out = lyrics_translator.translate_chord_sheet(RIVER, "hi", "en")
+    line = out["translated_lines"][0]
+    assert line["text"] == "नदी आज रात शांत है" and line["romanized_text"].startswith("nad")
+    assert [c["chord"] for c in line["chords"]] == ["G", "C"]
+    lyrics_translator.translate_chord_sheet(RIVER, "hi", "en")
+    assert len(calls) == 1  # the second one came from the cache
+
+
+@pytest.mark.parametrize("target", ["hi", "es", "kok"])
+def test_english_is_never_returned_as_a_translation(target):
+    with pytest.raises(lyrics_translator.TranslationUnavailable):
+        lyrics_translator.translate_chord_sheet(RIVER, target, "en")
+    assert lyrics_translator._load_cache() == {}
+
+
+def test_half_translated_lines_are_refused():
+    assert lyrics_translator._offline_translate_line("I love the night", "es") == ""
+    assert lyrics_translator._offline_translate_line("Amazing grace, how sweet the sound", "es") == "Gracia sublime Qué dulce es el son"
+
+
+def test_an_old_cache_entry_that_was_never_translated_is_ignored(monkeypatch):
+    key = lyrics_translator._cache_key(RIVER, "en", "hi")
+    lyrics_translator._save_cache({key: {"translated_lines": [{"id": "1", "text": "The river is quiet tonight"}]}})
+    fake_model(monkeypatch, {"The river is quiet tonight": "नदी आज रात शांत है"})
+    assert lyrics_translator.translate_chord_sheet(RIVER, "hi", "en")["translated_lines"][0]["text"] == "नदी आज रात शांत है"
+
+
+def test_sounds_and_names_may_stay_the_same(monkeypatch):
+    lines = [{"id": "1", "text": "Oh oh oh"}, {"id": "2", "text": "I am walking home"}]
+    fake_model(monkeypatch, {"I am walking home": "Voy caminando a casa"})
+    assert [l["text"] for l in lyrics_translator.translate_chord_sheet(lines, "es", "en")["translated_lines"]] == ["Oh oh oh", "Voy caminando a casa"]
+
+
+def test_api_says_why_there_is_no_translation():
+    r = TestClient(main.app).post("/api/lyrics/translate", json={"lines": RIVER, "target_lang": "kok", "source_lang": "en"})
+    assert r.status_code == 503 and "Konkani" in r.json()["detail"]
+
+
+def test_first_use_downloads_in_the_background(monkeypatch):
+    pytest.importorskip("transformers")
+    pytest.importorskip("sentencepiece")
+    import threading
+
+    started = threading.Event()
+    monkeypatch.delenv("TESTING")
+    monkeypatch.setattr(offline_translate, "_loaded", None)
+    monkeypatch.setattr(offline_translate, "_download", None)
+    monkeypatch.setattr(offline_translate, "_local_folder", lambda: None)
+    monkeypatch.setattr(offline_translate, "_fetch", started.set)
+    with pytest.raises(offline_translate.NotReady, match="few minutes"):
+        offline_translate.translate(["hello there"], "en", "hi")
+    assert started.wait(5)

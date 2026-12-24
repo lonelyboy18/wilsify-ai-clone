@@ -11,9 +11,11 @@ French, Portuguese, German, Korean, Japanese, and Arabic.
 Provides phonetic Romanization for non-Latin scripts (Devanagari, Hangul, Kana)
 so any musician can sing along immediately.
 
-Uses Wilsify AI (gemini-2.5-flash via google-genai) as the primary engine with
-local disk caching (backend/data/lyrics_translation_cache.json) and a 100%
-offline proportional fallback engine when offline or out of quota.
+Uses Wilsify AI (gemini-2.5-flash via google-genai) as the primary engine, and
+an offline model (offline_translate.py) when Gemini is unavailable or out of
+quota. Finished translations are cached in backend/data/lyrics_translation_cache.json.
+If neither can translate, it raises TranslationUnavailable: untranslated words
+are never returned, or cached, as a translation.
 """
 
 from __future__ import annotations
@@ -25,6 +27,8 @@ import os
 import re
 import unicodedata
 from typing import Any
+
+from services import offline_translate
 
 logger = logging.getLogger("wilsify.lyrics_translator")
 
@@ -47,6 +51,31 @@ SUPPORTED_LANGUAGES: dict[str, str] = {
 }
 
 NON_LATIN_LANGS = {"hi", "kok", "mr", "ta", "ko", "ja", "ar"}
+
+
+class TranslationUnavailable(Exception):
+    """No engine could translate these lyrics now. The message is safe to show to a user."""
+
+
+def _is_translated(original: str, translated: str, target_lang: str) -> bool:
+    """False for a line that came back unchanged, or half in Latin letters when the language doesn't use them."""
+    words = re.findall(r"[^\W\d_]+", original)
+    if not words:
+        return True
+    if not translated.strip():
+        return False
+    if target_lang in NON_LATIN_LANGS:
+        letters = [ch for ch in translated if ch.isalpha()]
+        latin = sum(ch.isascii() for ch in letters)
+        return bool(letters) and latin <= len(letters) * 0.4
+    # short lines ("Oh oh oh", "Maria") can be the same in both languages
+    return len(words) < 4 or translated.strip().casefold() != original.strip().casefold()
+
+
+def _mostly_translated(originals: list[str], translated: list[str], target_lang: str) -> bool:
+    sung = [(o, t) for o, t in zip(originals, translated) if re.search(r"[^\W\d_]", o)]
+    good = sum(_is_translated(o, t, target_lang) for o, t in sung)
+    return len(originals) == len(translated) and good >= len(sung) * 0.8
 
 # ─── Language Detection ────────────────────────────────────────────────────────
 
@@ -131,7 +160,7 @@ DEVANAGARI_MAP = {
     "प": "p", "फ": "ph", "ब": "b", "भ": "bh", "म": "m",
     "य": "y", "र": "r", "ल": "l", "व": "v", "श": "sh", "ष": "sh", "स": "s", "ह": "h",
     "ा": "aa", "ि": "i", "ी": "ee", "ु": "u", "ू": "oo", "ृ": "ri",
-    "े": "e", "ै": "ai", "ो": "o", "ौ": "au", "ं": "n", "ः": "h", "्": "",
+    "े": "e", "ै": "ai", "ो": "o", "ौ": "au", "ं": "n", "ँ": "n", "ः": "h", "्": "", "।": ".",
 }
 
 HANGUL_INITIALS = ["g", "kk", "n", "d", "tt", "r", "m", "b", "pp", "s", "ss", "", "j", "jj", "ch", "k", "t", "p", "h"]
@@ -300,25 +329,24 @@ WORD_MAP: dict[str, dict[str, str]] = {
 
 
 def _offline_translate_line(text: str, target_lang: str) -> str:
-    """Translates a single line using phrase matches or word substitutions."""
-    low = text.lower().strip()
-    # Check known complete phrases
+    """The line from the phrase and word lists above, or "" unless every word is covered: half a translation is wrong."""
+    parts = [(text.lower().strip(), False)]  # (text, already translated)
     for phrase, translations in DICTIONARY_MAP.items():
-        if phrase in low and target_lang in translations:
-            low = low.replace(phrase, translations[target_lang])
-            return low
-
-    # Fallback: token-by-token replacement
-    words = text.split()
-    translated_tokens = []
-    for w in words:
-        clean = re.sub(r"[^\w]", "", w.lower())
-        if clean in WORD_MAP and target_lang in WORD_MAP[clean]:
-            trans = WORD_MAP[clean][target_lang]
-            translated_tokens.append(trans)
-        else:
-            translated_tokens.append(w)
-    return " ".join(translated_tokens)
+        if target_lang not in translations:
+            continue
+        split = []
+        for part, done in parts:
+            pieces = [part] if done else re.split(rf"\b{re.escape(phrase)}\b", part)
+            for n, piece in enumerate(pieces):
+                split += ([(translations[target_lang], True)] if n else []) + [(piece, done)]
+        parts = split
+    out = []
+    for part, done in parts:
+        for word in [part] if done else re.findall(r"[^\W\d_][\w']*", part):
+            if not done and target_lang not in WORD_MAP.get(word, {}):
+                return ""
+            out.append(word if done else WORD_MAP[word][target_lang])
+    return " ".join(out)
 
 
 # ─── Cache Management ────────────────────────────────────────────────────────
@@ -454,9 +482,12 @@ def translate_chord_sheet(
     # 2. Check Cache
     c_key = _cache_key(lines, source_code, target_code)
     cache = _load_cache()
-    if c_key in cache:
+    originals = [l.get("text", "") for l in lines]
+    hit = cache.get(c_key)
+    # older versions also cached lyrics that were never translated: ignore those
+    if hit and _mostly_translated(originals, [l.get("text", "") for l in hit.get("translated_lines", [])], target_code):
         logger.info("Serving translated lyrics from local cache.")
-        return cache[c_key]
+        return hit
 
     # 3. Try Gemini Translation
     gemini_lines = _translate_with_gemini(lines, source_name, target_code, target_name)
@@ -465,7 +496,23 @@ def translate_chord_sheet(
     translated_lines: list[dict] = []
     gemini_by_id = {g.get("id"): g for g in (gemini_lines or [])}
 
-    for orig in lines:
+    # Lines Gemini didn't translate: the offline model, then the small phrase list
+    missing = [i for i, l in enumerate(lines) if not (gemini_by_id.get(l.get("id", "")) or {}).get("text")]
+    offline = {i: _offline_translate_line(originals[i], target_code) for i in missing}
+    why = f"{target_name} translation needs the online AI, which isn't available right now."
+    if missing and offline_translate.supports(source_code, target_code):
+        try:
+            offline = dict(zip(missing, offline_translate.translate([originals[i] for i in missing], source_code, target_code)))
+        except offline_translate.NotReady as e:
+            why = str(e)
+        except Exception as e:
+            logger.exception("Offline translation failed: %s", e)
+            why = "These lyrics couldn't be translated right now. Try again in a moment."
+    finished = [(gemini_by_id.get(l.get("id", "")) or {}).get("text") or offline.get(i, "") for i, l in enumerate(lines)]
+    if not _mostly_translated(originals, finished, target_code):
+        raise TranslationUnavailable(why)
+
+    for line_no, orig in enumerate(lines):
         line_id = orig.get("id", "")
         orig_text = orig.get("text", "")
         orig_chords = orig.get("chords", [])
@@ -487,7 +534,7 @@ def translate_chord_sheet(
             )
         else:
             # Offline Fallback
-            trans_text = _offline_translate_line(orig_text, target_code)
+            trans_text = offline[line_no]
             raw_words = trans_text.split()
             romanized_text = romanize_text(trans_text, target_code) if target_code in NON_LATIN_LANGS else None
             raw_rom_words = romanized_text.split() if romanized_text else None

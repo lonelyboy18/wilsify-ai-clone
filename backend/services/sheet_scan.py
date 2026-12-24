@@ -1,11 +1,12 @@
 """
 Photo / scan of printed sheet music -> MusicXML (optical music recognition).
 
-Runs homr (https://github.com/liebharc/homr, AGPL-3.0, ONNX models downloaded on first use) in a child process: it is
-CPU-heavy, prints a lot, and a crash in it must not take the API down. One scan at a time.
-Enriched with RapidOCR for high-precision title, composer, tempo, chords, and multi-part labeling.
+Runs Score Reader (https://github.com/Luckolite/Score-Reader, Apache-2.0 code and weights) as its own program: it needs
+Python 3.11, TensorFlow and Java 17, so it lives in a separate environment (see requirements.txt), and a crash in it
+must not take the API down. One scan at a time. RapidOCR adds the title, composer, tempo and part names.
 """
 
+import json
 import logging
 import os
 import re
@@ -16,9 +17,11 @@ import tempfile
 import threading
 import xml.etree.ElementTree as ET
 
+from services import sheet_photo, sheet_repair
+
 logger = logging.getLogger(__name__)
 
-SCAN_TIMEOUT_SECONDS = 15 * 60  # first run also downloads the models
+SCAN_TIMEOUT_SECONDS = 10 * 60
 _scan_lock = threading.Lock()
 
 
@@ -308,50 +311,106 @@ def restructure_sequential_staves_to_parts(xml_str: str, ocr_data: dict) -> str:
         return xml_str
 
 
-def _homr_command(image_path: str) -> list[str]:
-    exe = shutil.which("homr") or os.path.join(os.path.dirname(sys.executable), "homr.exe" if os.name == "nt" else "homr")
-    if os.path.exists(exe):
-        return [exe, image_path]
-    return [sys.executable, "-c", "from homr.main import main; main()", image_path]
+def reader_command() -> str | None:
+    """The score-reader program: SHEET_READER_CMD if set, else the one on PATH. None when it isn't installed."""
+    named = os.environ.get("SHEET_READER_CMD", "").strip()
+    return shutil.which(named or "score-reader")
+
+
+def _read_page(reader: str, image: str, work: str, meter: str = "", notes: list | None = None) -> tuple[str | None, dict | None]:
+    """Runs the reader once: (MusicXML, its first page of JSON), or (None, None) when it finds no music."""
+    out, data = os.path.join(work, "page.musicxml"), os.path.join(work, "page.json")
+    for old in (out, data):
+        if os.path.exists(old):
+            os.remove(old)
+    extra = []
+    if meter:
+        known = os.path.join(work, "annotations.json")
+        with open(known, "w", encoding="utf-8") as f:
+            json.dump(notes, f)
+        extra = ["--meter", meter, "--annotations", known]
+    proc = subprocess.run(
+        [reader, image, "-o", data, "--musicxml", out, "--threads", str(min(8, os.cpu_count() or 2)), *extra],
+        cwd=work, capture_output=True, text=True, errors="replace", timeout=SCAN_TIMEOUT_SECONDS,
+    )
+    if proc.returncode != 0 or not os.path.exists(out):
+        logger.error("score-reader failed (%s): %s", proc.returncode, (proc.stderr or proc.stdout)[-1500:])
+        return None, None
+    with open(out, encoding="utf-8") as f:
+        xml = f.read()
+    try:
+        with open(data, encoding="utf-8") as f:
+            return xml, json.load(f)["pages"][0]
+    except (OSError, ValueError, KeyError, IndexError):
+        return xml, None
+
+
+def _repair(xml: str, page: dict, image: str) -> tuple[str, dict]:
+    import cv2
+
+    return sheet_repair.fix(xml, page, cv2.imread(image, cv2.IMREAD_GRAYSCALE))
+
+
+def _add_chords(xml: str, page: dict, image: str) -> str:
+    import cv2
+    from rapidocr import RapidOCR
+
+    return sheet_photo.put_chords(xml, sheet_photo.chord_symbols(cv2.imread(image, cv2.IMREAD_GRAYSCALE), page, RapidOCR()))
 
 
 def scan(image_path: str, on_progress=None) -> str:
     """Reads one image (png/jpg/webp/bmp/tiff) and returns enriched MusicXML text."""
     report = on_progress or (lambda _stage, _pct, _eta=None: None)
 
-    report("ocr", 15, 30.0)
+    reader = reader_command()
+    if reader is None:
+        raise ImportError("score-reader is not installed")
+
+    report("ocr", 15, 90.0)
     ocr_data = extract_sheet_text(image_path)
 
-    try:
-        import homr  # noqa: F401
-    except ImportError:
-        raise ImportError("homr is not installed")
-
-    report("omr", 40, 20.0)
+    report("omr", 40, 75.0)
     with tempfile.TemporaryDirectory(prefix="wilsify_omr_") as work:
         ext = os.path.splitext(image_path)[1].lower() or ".png"
         local = os.path.join(work, f"page{ext}")
         shutil.copyfile(image_path, local)
+        ready = os.path.join(work, "ready.png")
+        try:
+            if sheet_photo.prepare(local, ready):
+                local = ready
+        except Exception as e:  # read the original instead
+            logger.warning("Could not prepare the sheet photo: %s", e)
         with _scan_lock:
             try:
-                proc = subprocess.run(
-                    _homr_command(local), cwd=work, capture_output=True, text=True, timeout=SCAN_TIMEOUT_SECONDS,
-                )
+                xml, page = _read_page(reader, local, work)
+                if xml is None and local == ready:  # the prepared page can't be read: try the original
+                    local = os.path.join(work, f"page{ext}")
+                    xml, page = _read_page(reader, local, work)
+                meter = sheet_photo.guess_meter(page) if page else None
+                if meter:
+                    report("omr", 65, 60.0)
+                    again, page_again = _read_page(reader, local, work, meter, sheet_photo.annotations(page, meter))
+                    if again:
+                        xml, page = again, page_again
             except subprocess.TimeoutExpired:
                 raise SheetScanError("Reading that page took too long. Try a smaller, sharper photo of one page.")
-        out = os.path.join(work, "page.musicxml")
-        if proc.returncode != 0 or not os.path.exists(out):
-            logger.error("homr failed (%s): %s", proc.returncode, (proc.stderr or proc.stdout)[-1500:])
+        if xml is None:
             raise SheetScanError("Couldn't find any music in that picture. Use a straight, well-lit photo of one page of printed notes.")
-        with open(out, encoding="utf-8") as f:
-            xml = f.read()
+        if page:
+            try:
+                xml, page = _repair(xml, page, local)
+            except Exception as e:  # the reader's own result still plays
+                logger.warning("Could not correct the sheet: %s", e)
+            try:
+                xml = _add_chords(xml, page, local)
+            except Exception as e:
+                logger.warning("Could not read the chord names: %s", e)
 
     if "<note" not in xml:
         raise SheetScanError("Couldn't find any notes in that picture. Use a straight, well-lit photo of one page of printed notes.")
 
     report("enrich", 85, 3.0)
-    # Restructure sequential measures into parallel parts if multiple staves were flattened
-    xml = restructure_sequential_staves_to_parts(xml, ocr_data)
-    enriched_xml = inject_ocr_into_musicxml(xml, ocr_data)
+    # Score Reader already separates the parts and puts each chord symbol on its beat
+    enriched_xml = inject_ocr_into_musicxml(xml, {**ocr_data, "chords": []})
     report("complete", 100, 0.0)
     return enriched_xml

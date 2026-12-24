@@ -57,7 +57,7 @@ from services.media_fetch import LINK_FALLBACK_MESSAGE, MediaFetchError, YOUTUBE
 from services.midi_export import build_midi_bytes
 from services.pdf_export import build_chord_chart_pdf, build_lead_sheet_pdf
 from services.pitch_shift import pitch_shift_to_m4a
-from services import lyrics_transcribe, lyrics_translator, sheet_generation, sheet_scan, stem_separation
+from services import license_guard, lyrics_transcribe, lyrics_translator, sheet_generation, sheet_scan, stem_separation
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("wilsify")
@@ -121,6 +121,7 @@ async def lifespan(app: FastAPI):
     if "pytest" in sys.modules or os.environ.get("TESTING") == "1":
         yield
         return
+    license_guard.log_status()
     try:
         import numpy as np
 
@@ -477,6 +478,18 @@ class AnalysisCancelled(Exception):
     """The client went away (pressed Cancel) — stop working on its upload."""
 
 
+def _analyze_with_selected_engine(wav_path: str, report) -> dict:
+    """v2, unless ANALYSIS_ENGINE=onnx_v1 is set and its model file is on this machine."""
+    if os.environ.get("ANALYSIS_ENGINE", "v2").strip().lower() == "onnx_v1":
+        from services.onnx_v1 import engine
+
+        try:
+            return engine.analyze(wav_path, report)
+        except engine.ModelUnavailable as e:
+            logger.warning("onnx_v1 is selected but unavailable (%s); using v2.", e)
+    return analyze(wav_path, report)
+
+
 def _run_analysis(tmp_input_path: str, original_name: str, size: int, progress=None) -> dict:
     """
     Decode + analyze one saved upload. Raises HTTPException with a
@@ -499,7 +512,7 @@ def _run_analysis(tmp_input_path: str, original_name: str, size: int, progress=N
         except AudioExtractionError as e:
             logger.info("Playback normalization skipped for %r: %s", safe_name, e)
         wav_path = extract_audio_to_wav(source_path)
-        result = analyze(wav_path, report)
+        result = _analyze_with_selected_engine(wav_path, report)
         elapsed = round(time.time() - start, 2)
 
         difficulty = rate_difficulty(
@@ -1047,6 +1060,8 @@ def lyrics_translate(req: LyricsTranslateRequest):
             target_lang=req.target_lang,
             source_lang=req.source_lang or "auto",
         )
+    except lyrics_translator.TranslationUnavailable as e:
+        raise HTTPException(status_code=503, detail=str(e))
     except Exception as e:
         logger.exception("Lyrics translation error: %s", e)
         raise HTTPException(status_code=500, detail=f"Lyrics translation failed: {e}")
@@ -1078,6 +1093,10 @@ class StemSeparateRequest(BaseModel):
 @app.post("/api/stems/analyze")
 async def stems_analyze(file: UploadFile = File(...)):
     """Stores the upload for a later /separate call and lists the stems we can produce."""
+    try:
+        stem_separation.require_allowed()  # say so before anything is stored
+    except stem_separation.StemsBlocked as e:
+        raise HTTPException(status_code=503, detail=str(e))
     stem_separation.sweep_expired()
     ext = _validate_upload_type(file)
     tmp_input_path, _size = await _save_upload(file, ext)
@@ -1105,6 +1124,8 @@ async def stems_analyze(file: UploadFile = File(...)):
 def stems_separate(req: StemSeparateRequest):
     try:
         job_id = stem_separation.start_job(req.upload_id, req.stems, req.format)
+    except stem_separation.StemsBlocked as e:
+        raise HTTPException(status_code=503, detail=str(e))
     except stem_separation.StemError as e:
         raise HTTPException(status_code=404, detail=str(e))
     return {"job_id": job_id}
@@ -1326,7 +1347,7 @@ def _run_sheet_scan_job(jid: str, path: str, title: str) -> None:
             "eta": 0.0,
             "result": None,
             "error": "Reading sheet pictures isn't installed on this server yet. "
-            "Developers: pip install homr (AGPL-3.0, local testing only).",
+            "Developers: see the sheet scanning notes in requirements.txt.",
         }
     except Exception:
         logger.exception("Sheet scan failed for %r", title)

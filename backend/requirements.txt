@@ -14,19 +14,21 @@ PyJWT[crypto]>=2.8,<3
 # Stem separation. Install the CPU build of torch first, or pip pulls the ~2 GB CUDA one:
 #   pip install torch --index-url https://download.pytorch.org/whl/cpu
 demucs>=4.1,<5
-# Lyrics transcription (Whisper) and the BTC chord model; model weights download on first use.
+# Offline lyrics translation (M2M100, MIT) and the BTC chord model; model weights download on first use.
 transformers>=5,<6
-# Word-timed lyrics for the Live Timeline (MIT; CTranslate2 Whisper, int8 on CPU). Optional at
-# runtime: without it the timeline still works and reports lyrics as unavailable.
+sentencepiece>=0.2,<1
+# Word-timed lyrics (MIT; CTranslate2 Whisper, int8 on CPU). Without it lyrics are reported as unavailable.
 faster-whisper>=1.1,<2
 # Sheet generation. basic-pitch pins a TensorFlow that has no Python 3.13 build, so install it
 # without its deps (it then runs its bundled ONNX model through onnxruntime):
 #   pip install --no-deps basic-pitch==0.4.0
 onnxruntime>=1.20
-# Sheet scanning (photo of printed music -> MusicXML) needs homr, which is AGPL-3.0: running it on our
-# server would oblige us to publish Wilsify's source, so it is NOT installed here. Local testing only:
-#   pip install "homr>=0.7"
-# Without it the scan endpoint answers "not available yet". Replace with a permissive OMR engine before release.
+# Sheet scanning (photo of printed music -> MusicXML) runs Score Reader (Apache-2.0, code and weights). It needs Java 17+
+# and Python 3.11 with its own numpy and TensorFlow, so give it a separate environment, never this one:
+#   py -3.11 -m venv reader-venv
+#   reader-venv\Scripts\python -m pip install "score-reader==0.2.5"
+# then set SHEET_READER_CMD to the full path of reader-venv\Scripts\score-reader.exe in .env. Without it the scan
+# endpoint answers "not installed". Do not use homr here: it is AGPL-3.0.
 pretty-midi>=0.2.9
 mir-eval>=0.6
 resampy>=0.2.2,<0.4.3

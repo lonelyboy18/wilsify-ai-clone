@@ -66,6 +66,7 @@ export function ChordSheetPreview({
   const [targetLang, setTargetLang] = useState<string>("original");
   const [showRomanized, setShowRomanized] = useState<boolean>(true);
   const [translating, setTranslating] = useState<boolean>(false);
+  const [translateError, setTranslateError] = useState<string | null>(null);
   const [translations, setTranslations] = useState<Record<string, Record<string, TranslatedLine>>>({});
 
   const onLyrics = useCallback(() => setLyricsVersion((v) => v + 1), []);
@@ -98,6 +99,7 @@ export function ChordSheetPreview({
   // Translation handling
   const handleTargetChange = async (newTarget: string) => {
     setTargetLang(newTarget);
+    setTranslateError(null);
     if (newTarget === "original") return;
     if (translations[newTarget]) return; // already cached locally!
 
@@ -137,6 +139,8 @@ export function ChordSheetPreview({
       setTranslations((prev) => ({ ...prev, [newTarget]: map }));
     } catch (e) {
       console.error("Translation error:", e);
+      setTranslateError(e instanceof Error ? e.message : "Couldn't translate lyrics.");
+      setTargetLang("original"); // don't show the original lyrics under another language's name
     } finally {
       setTranslating(false);
     }
@@ -393,6 +397,11 @@ export function ChordSheetPreview({
             <span className="inline-flex items-center gap-1.5 text-xs text-[var(--color-ns-purple-light)] animate-pulse">
               <span className="h-2 w-2 rounded-full bg-[var(--color-ns-purple-light)]" />
               Translating lyrics & aligning chords…
+            </span>
+          )}
+          {translateError && !translating && (
+            <span role="alert" className="text-xs text-[var(--color-ns-amber)]">
+              {translateError}
             </span>
           )}
 

@@ -2,8 +2,8 @@
 Lyrics from the song's own audio.
 
 The vocals are isolated with Demucs (the same separator as the Stem Splitter)
-and transcribed with a multilingual Whisper speech model (Hugging Face transformers)
-plus an optional Wilsify AI verification pass (gemini-2.5-flash via google-genai SDK).
+and transcribed with multilingual Whisper through faster-whisper (MIT). Setting LYRICS_ASR_MODEL runs that Hugging Face
+model through transformers instead. Then comes an optional Wilsify AI verification pass (gemini-2.5-flash via google-genai SDK).
 
 Preserves consonant transients (s, t, k, p, b) via high-passed mix blend (88% vocal + 12% mix),
 peak-normalized to -1.0 dBFS, filtered with a -46.0 dB vocal activity floor with 150ms collar padding,
@@ -21,12 +21,11 @@ import uuid
 
 import numpy as np
 
-from services import stem_separation
+from services import license_guard, stem_separation
 from services.audio_extract import AudioExtractionError
 
 logger = logging.getLogger(__name__)
 
-ASR_MODEL = os.environ.get("LYRICS_ASR_MODEL", "openai/whisper-small").strip() or "openai/whisper-small"
 ASR_RATE = 16000
 SAMPLE_RATE = stem_separation.SAMPLE_RATE
 MAX_SECONDS = 20 * 60  # same cap as YouTube imports
@@ -116,12 +115,19 @@ def is_hallucination(text: str) -> bool:
 # ─── Audio → words ──────────────────────────────────────────────────────────
 
 
+def custom_asr_model() -> str:
+    """The Hugging Face model named in LYRICS_ASR_MODEL, or "" for the default (faster-whisper)."""
+    return "" if license_guard.safe_mode() else os.environ.get("LYRICS_ASR_MODEL", "").strip()
+
+
 def _load_asr():
     global _asr
+    if license_guard.safe_mode():  # LYRICS_ASR_MODEL can name any model; safe mode only uses faster-whisper
+        raise LyricsError("This lyrics model isn't available on this server (commercial safe mode).")
     if _asr is None:
         from transformers import pipeline  # heavy import: only when a job runs
 
-        model_name = os.environ.get("LYRICS_ASR_MODEL", "openai/whisper-small").strip() or "openai/whisper-small"
+        model_name = custom_asr_model() or "openai/whisper-small"
         logger.info("Loading lyrics model %s", model_name)
         try:
             _asr = pipeline("automatic-speech-recognition", model=model_name, device="cpu", chunk_length_s=30)
@@ -140,17 +146,27 @@ def to_asr_rate(mono: np.ndarray, rate: int = SAMPLE_RATE) -> np.ndarray:
     return resample_poly(mono, ASR_RATE // g, rate // g).astype(np.float32)
 
 
+def _transcribe_words_faster_whisper(audio16k: np.ndarray, language_hint: str | None) -> tuple[list[dict], str]:
+    from services.pipeline import audio_intelligence
+
+    hint = (language_hint or "").strip().lower()
+    try:
+        words, language = audio_intelligence.transcribe_vocals(audio16k, ASR_RATE, language=hint or None)
+    except audio_intelligence.LyricsUnavailable as e:
+        raise LyricsError("Lyrics transcription isn't installed on this server (needs faster-whisper).") from e
+    return [{k: w[k] for k in ("word", "start", "end")} for w in words], language or language_hint or "auto"
+
+
 def transcribe_words(vocals16k: np.ndarray, language_hint: str | None = None) -> tuple[list[dict], str]:
     """
     Multilingual Whisper with word timestamps → ([{word, start, end}], detected_language).
     Automatic language detection enabled unless language_hint is explicitly set.
     """
+    if not custom_asr_model():
+        return _transcribe_words_faster_whisper(vocals16k, language_hint)
     asr = _load_asr()
-    gen_kwargs = {
-        "task": "transcribe",
-        "condition_on_previous_text": False,
-        "no_speech_threshold": 0.6,
-    }
+    # transformers 5 raises on options it doesn't know, such as condition_on_previous_text
+    gen_kwargs = {"task": "transcribe"}
     if language_hint and language_hint.strip().lower() not in ("auto", "none", ""):
         gen_kwargs["language"] = language_hint.strip().lower()
 
@@ -419,16 +435,20 @@ def transcribe_file(
     def sep(pct):
         progress(5 + pct * 0.55, "Isolating the vocals…")
 
-    stems = stem_separation.separate(wav, sep, stem_separation.MODEL_4)
-    vocals_raw = stems["vocals"].mean(axis=0)
+    if license_guard.is_blocked("htdemucs"):
+        vocals = wav  # no separator allowed: transcribe the whole mix
+    else:
+        vocals = stem_separation.separate(wav, sep, stem_separation.MODEL_4)["vocals"]
+    vocals_raw = vocals.mean(axis=0)
     mix_raw = wav.mean(axis=0)
+    model_name = custom_asr_model() or "faster-whisper"
 
-    if stem_separation.level_db(stems["vocals"], wav) < NO_VOCALS_DB:
+    if stem_separation.level_db(vocals, wav) < NO_VOCALS_DB:
         return {
             "lines": [],
             "words": 0,
             "noVocals": True,
-            "model": ASR_MODEL,
+            "model": model_name,
             "language": language_hint or "auto",
             "seconds": round(time.perf_counter() - started, 1),
         }
@@ -453,7 +473,7 @@ def transcribe_file(
         "lines": lines,
         "words": len(snapped_words),
         "noVocals": not lines,
-        "model": ASR_MODEL,
+        "model": model_name,
         "language": lang_name,
         "detected_language_code": lang_code,
         "detected_language_name": lang_name,

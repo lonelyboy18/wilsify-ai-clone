@@ -243,3 +243,29 @@ def test_a_crashing_transcription_fails_cleanly(client, tmp_path, monkeypatch):
         job = client.post("/api/lyrics/transcribe/upload", files={"file": ("x.wav", f, "audio/wav")}).json()["job_id"]
     status = _poll(client, job)
     assert status["status"] == "failed" and status["error"] == "Lyrics transcription failed for this song."
+
+
+def test_lyrics_use_faster_whisper_unless_another_model_is_named(monkeypatch):
+    from services.pipeline import audio_intelligence
+
+    monkeypatch.setenv("COMMERCIAL_SAFE_MODE", "0")
+    monkeypatch.delenv("LYRICS_ASR_MODEL", raising=False)
+    monkeypatch.setattr(lt, "_load_asr", lambda: pytest.fail("transformers must not load by default"))
+    monkeypatch.setattr(audio_intelligence, "transcribe_vocals",
+                        lambda audio, sr, language=None: ([{"word": "hello", "start": 0.1, "end": 0.5, "probability": 0.9}], "en"))
+    assert lt.transcribe_words(np.ones(16000, dtype=np.float32)) == ([{"word": "hello", "start": 0.1, "end": 0.5}], "en")
+
+
+def test_a_named_model_only_gets_options_transformers_accepts(monkeypatch):
+    """transformers 5 raises on unknown options; condition_on_previous_text crashed every song with singing in it."""
+    monkeypatch.setenv("COMMERCIAL_SAFE_MODE", "0")
+    monkeypatch.setenv("LYRICS_ASR_MODEL", "openai/whisper-base")
+    seen = {}
+
+    def asr(_audio, return_timestamps=None, generate_kwargs=None):
+        seen.update(generate_kwargs)
+        return {"chunks": [{"text": " hi", "timestamp": (0.0, 0.4)}]}
+
+    monkeypatch.setattr(lt, "_load_asr", lambda: asr)
+    assert lt.transcribe_words(np.ones(16000, dtype=np.float32), "en")[0][0]["word"] == "hi"
+    assert set(seen) <= {"task", "language"}
