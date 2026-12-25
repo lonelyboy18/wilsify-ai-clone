@@ -56,3 +56,33 @@ progression 3, and 150 generated songs) and was fixed before the test data was l
 The first two rows are the fairest: all players in GuitarSet play the same 30 pieces. Reference clips: key 18 of 19, as before.
 Worse: one full-band time signature, and "key or its relative" on full band (80 to 65). Generated songs, per frame: root 0.949
 to 0.942, symbol 0.848 to 0.831.
+
+## 25 Dec 2026: version 1.2, extra-note chords
+
+Goal: name 7, maj7, m7, sus, add9 and quick passing chords better. `synth_dataset.py --rich` made 4,000 songs where most chords
+have an extra note and many bars hold a chord of half a beat to one beat. Version 1.1 was fine-tuned for 5 epochs (guitar clips
+twice, 600 older songs, 1,600 rich songs per epoch; more weight on quality and change). Blends of 40, 70 and 100% new were
+compared after decoding on player 00-02's progression 3, 150 generated songs and 150 rich songs. 70% was picked by hand: 100%
+named more extra notes but also put them on plain chords (15% of plain chords in rich songs, against 11%). This was fixed
+before the test data was looked at. Tested once, share right in %:
+
+| | tempo (4%) | or half/double | key | time signature | beats | chord root | major/minor chord |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| New players, new progression (30): 1.1 | 66.7 | 86.7 | 96.7 | 93.3 | 77.5 | 76.6 | 74.6 |
+| New players, new progression (30): **1.2** | 80.0 | 93.3 | 96.7 | 100.0 | 81.0 | 78.4 | 76.1 |
+| All test players (90): 1.1 | 75.6 | 90.0 | 77.8 | 95.6 | 78.2 | 74.9 | 72.0 |
+| All test players (90): **1.2** | 82.2 | 93.3 | 80.0 | 98.9 | 82.6 | 76.3 | 74.2 |
+| Full band, tinyAAM (20): 1.1 | 70.0 | 95.0 | 55.0 | 85.0 | 87.7 | 96.3 | 94.1 |
+| Full band, tinyAAM (20): **1.2** | 70.0 | 95.0 | 65.0 | 85.0 | 87.2 | 96.1 | 93.5 |
+
+Full chord names on the test players, by seconds, against the chords both annotations agree on:
+
+| | all | extra-note chords | 7 | maj7 | m7 | sus2 | sus4 | dim |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1.1 | 62.6 | 47.1 | 67 | 31 | 34 | 0 | 10 | 69 |
+| **1.2** | 65.2 | 51.4 | 72 | 38 | 37 | 0 | 12 | 73 |
+
+An extra-note name is right 57% of the time, as before. Rich songs: full names 61.7 to 69.4, chords under half a second 30 to
+37. Those songs also helped to pick the blend. Reference clips: key 18 of 19, as before.
+Still weak: sus chords on real guitar (only 26 to 53 seconds to test on) and very quick chords. Changing the decoder's change
+cost did not help the quick ones, so its settings stayed. Real recordings of those chords are the next thing to try.

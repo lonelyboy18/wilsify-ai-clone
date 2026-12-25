@@ -99,5 +99,7 @@ def test_the_newest_model_on_this_machine_is_used(monkeypatch, tmp_path):
     assert e.model_path().endswith("wilsify_audio_v1.onnx")
     (tmp_path / "wilsify_audio_v1_1.onnx").write_bytes(b"")
     assert e.model_path().endswith("wilsify_audio_v1_1.onnx")
+    (tmp_path / "wilsify_audio_v1_2.onnx").write_bytes(b"")
+    assert e.model_path().endswith("wilsify_audio_v1_2.onnx")
     monkeypatch.setenv("WILSIFY_ONNX_MODEL", str(tmp_path / "mine.onnx"))
     assert e.model_path().endswith("mine.onnx")

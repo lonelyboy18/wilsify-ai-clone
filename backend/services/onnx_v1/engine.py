@@ -17,7 +17,8 @@ from services.onnx_v1 import decode, features
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ARTIFACTS = os.path.join(HERE, "..", "..", "..", "ml_training", "artifacts")
-MODELS = ("wilsify_audio_v1_1.onnx", "wilsify_audio_v1.onnx")  # the first one that is there: 1.1 also learned from real guitar
+# The first one that is there. 1.1 also learned from real guitar, 1.2 from more sevenths, sus, add9 and quick chords.
+MODELS = ("wilsify_audio_v1_2.onnx", "wilsify_audio_v1_1.onnx", "wilsify_audio_v1.onnx")
 WINDOW = 1024  # frames, 23.8 s
 OVERLAP = 128
 _lock = threading.Lock()

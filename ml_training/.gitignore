@@ -1,0 +1,11 @@
+# generated data, checkpoints and weights
+data/cache/
+data/raw/
+runs/
+artifacts/*.onnx
+eval_runs/
+.venv/
+*.pkl
+*.pt
+*.npy
+*.npz
