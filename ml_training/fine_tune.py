@@ -3,11 +3,11 @@ Teaches a trained model real guitar without forgetting full bands: a few epochs 
 then a blend of the old and the new weights. The blend is chosen on "guitar_pick" and the generated validation songs only.
 
     python -m ml_training.data.guitarset --source %USERPROFILE%\\wilsify-test-music\\guitarset --out ml_training/data/cache
-    python -m ml_training.fine_tune --init ml_training/artifacts/wilsify_audio_v1.pt --run ml_training/runs/guitar
-    python -m ml_training.export_onnx --checkpoint ml_training/runs/guitar/best.pt --out ml_training/artifacts/wilsify_audio_v1_1.onnx
+    python -m ml_training.fine_tune --init ml_training/artifacts/wavo_1_0.pt --run ml_training/runs/guitar
+    python -m ml_training.export_wavo --checkpoint ml_training/runs/guitar/best.pt --out ml_training/artifacts/wavo_1_1.wavo
 
 Version 1.2 adds songs full of sevenths, sus, add9 and quick chords. Make them with synth_dataset --rich (folders rich and
-rich_val), then: --init ml_training/artifacts/wilsify_audio_v1_1.pt --epochs 5 --songs 600 --rich 1600
+rich_val), then: --init ml_training/artifacts/wavo_1_1.pt --epochs 5 --songs 600 --rich 1600
 """
 import argparse
 import json

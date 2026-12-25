@@ -2,7 +2,7 @@
 Scores the analysis engines on openly licensed music that other people labelled, so nobody here has to label by ear.
 
     python -m evaluation.open_music --download                    # once, about 900 MB, checksums verified
-    python -m evaluation.open_music --engines v2,onnx_v1          # run (picks up where it stopped) and score
+    python -m evaluation.open_music --engines v2,wavo          # run (picks up where it stopped) and score
 
 GuitarSet (CC BY 4.0, https://zenodo.org/records/3371780): 180 recordings of six guitarists playing chords, with the lead
 sheet's chords, the key and the beats. tinyAAM (CC BY 4.0, https://zenodo.org/records/6771120): 20 generated full-band songs.
@@ -152,7 +152,7 @@ def aam(folder: str) -> list[dict]:
 
 def run(clips: list[dict], engine: str, folder: str) -> None:
     from evaluation import run_evaluation as harness
-    runner = {"v2": harness.run_v2, "onnx_v1": harness.run_onnx_v1, "pipeline": harness.make_pipeline_runner()}[engine]
+    runner = {"v2": harness.run_v2, "wavo": harness.run_wavo, "pipeline": harness.make_pipeline_runner()}[engine]
     where = os.path.join(folder, "predictions", engine)
     os.makedirs(where, exist_ok=True)
     for i, clip in enumerate(clips):

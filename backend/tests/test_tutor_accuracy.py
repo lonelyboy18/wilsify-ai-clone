@@ -46,7 +46,7 @@ def assert_voicing_is_right(c):
         assert finger == {-1: "x", 0: "o"}.get(fret, finger) and (fret <= 0 or finger in "1234"), c.name
 
 
-SONG = {  # shaped like the v2 / onnx_v1 result
+SONG = {  # shaped like the v2 / wavo result
     "title": "Test Song", "key": "G Major", "bpm": 74.0, "timeSignature": "4/4",
     "chordTimeline": [{"chord": c, "start": i * 3.2, "end": (i + 1) * 3.2} for i, c in enumerate(["G", "D/F#", "Em", "C"] * 4 + ["Am", "D"])],
 }

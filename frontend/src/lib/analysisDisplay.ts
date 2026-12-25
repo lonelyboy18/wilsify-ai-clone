@@ -19,7 +19,8 @@ export const DEFAULT_DIFFICULTY_BADGE = {
 
 /** What users call the engine behind an analysis; null when there is no name to show. */
 export function engineDisplayName(engine: AnalysisResult["engine"]): string | null {
-  return engine === "onnx_v1" ? "Wavo 1" : null;
+  // Songs saved before the engine was named "wavo" carry an older id, so only the other two engines are ruled out.
+  return engine && engine !== "v2" && engine !== "pipeline" ? "Wavo 1" : null;
 }
 
 /** Turns the key confidence (0–1) into a label; null for analyses saved before v2. */

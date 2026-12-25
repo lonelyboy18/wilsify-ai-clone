@@ -479,14 +479,14 @@ class AnalysisCancelled(Exception):
 
 
 def _analyze_with_selected_engine(wav_path: str, report) -> dict:
-    """v2, unless ANALYSIS_ENGINE=onnx_v1 is set and its model file is on this machine."""
-    if os.environ.get("ANALYSIS_ENGINE", "v2").strip().lower() == "onnx_v1":
-        from services.onnx_v1 import engine
+    """v2, unless ANALYSIS_ENGINE=wavo is set and its model file is on this machine."""
+    if os.environ.get("ANALYSIS_ENGINE", "v2").strip().lower() == "wavo":
+        from services.wavo import engine
 
         try:
             return engine.analyze(wav_path, report)
         except engine.ModelUnavailable as e:
-            logger.warning("onnx_v1 is selected but unavailable (%s); using v2.", e)
+            logger.warning("wavo is selected but unavailable (%s); using v2.", e)
     return analyze(wav_path, report)
 
 

@@ -77,7 +77,7 @@ recordings, CC BY 4.0) and tinyAAM (20 generated full-band songs, CC BY 4.0). Me
 set: never tune on them.
 
 ```powershell
-python -m evaluation.open_music --download --engines v2,onnx_v1
+python -m evaluation.open_music --download --engines v2,wavo
 ```
 
 24 Dec 2026, share right in %:
@@ -85,15 +85,15 @@ python -m evaluation.open_music --download --engines v2,onnx_v1
 | engine | music | tempo (4%) | or half/double | key | time signature | beats | chord root | major/minor chord |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | v2 | guitar, test players (90) | 64.4 | 71.1 | 68.9 | 76.7 | 54.0 | 55.9 | 53.3 |
-| onnx_v1 | guitar, test players (90) | 58.9 | 82.2 | 71.1 | 83.3 | 60.1 | 66.0 | 61.2 |
+| wavo | guitar, test players (90) | 58.9 | 82.2 | 71.1 | 83.3 | 60.1 | 66.0 | 61.2 |
 | v2 | full band (20) | 75.0 | 85.0 | 45.0 | 90.0 | 80.4 | 88.4 | 83.3 |
-| onnx_v1 | full band (20) | 65.0 | 95.0 | 55.0 | 90.0 | 87.6 | 95.6 | 93.0 |
-| onnx_v1, model 1.1 | guitar, test players (90) | 75.6 | 90.0 | 77.8 | 95.6 | 78.2 | 74.9 | 72.0 |
-| onnx_v1, model 1.1 | full band (20) | 70.0 | 95.0 | 55.0 | 85.0 | 87.7 | 96.3 | 94.1 |
-| onnx_v1, model 1.2 | guitar, test players (90) | 82.2 | 93.3 | 80.0 | 98.9 | 82.6 | 76.3 | 74.2 |
-| onnx_v1, model 1.2 | full band (20) | 70.0 | 95.0 | 65.0 | 85.0 | 87.2 | 96.1 | 93.5 |
+| wavo | full band (20) | 65.0 | 95.0 | 55.0 | 90.0 | 87.6 | 95.6 | 93.0 |
+| wavo, model 1.1 | guitar, test players (90) | 75.6 | 90.0 | 77.8 | 95.6 | 78.2 | 74.9 | 72.0 |
+| wavo, model 1.1 | full band (20) | 70.0 | 95.0 | 55.0 | 85.0 | 87.7 | 96.3 | 94.1 |
+| wavo, model 1.2 | guitar, test players (90) | 82.2 | 93.3 | 80.0 | 98.9 | 82.6 | 76.3 | 74.2 |
+| wavo, model 1.2 | full band (20) | 70.0 | 95.0 | 65.0 | 85.0 | 87.2 | 96.1 | 93.5 |
 
-Models 1.1 and 1.2 learned from players 00-02 (1.2 was scored on 25 Dec 2026). Saved predictions are reused: delete `predictions/onnx_v1` before scoring another model.
+Models 1.1 and 1.2 learned from players 00-02 (1.2 was scored on 25 Dec 2026). Saved predictions are reused: delete `predictions/wavo` before scoring another model.
 Chords are compared with the lead sheet the players were given, not with every note they played.
 
 ## Offline, private, read-only

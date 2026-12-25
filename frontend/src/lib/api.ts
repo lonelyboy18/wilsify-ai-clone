@@ -197,7 +197,7 @@ export interface AnalysisResult {
   mediaId?: string | null;
   // ── Pipeline analyses (POST /api/pipeline/jobs). All optional: v2 results lack them. ──
   /** Which backend engine produced this analysis; absent means v2. */
-  engine?: "v2" | "pipeline" | "onnx_v1";
+  engine?: "v2" | "pipeline" | "wavo";
   pipelineVersion?: number;
   /** Which model produced each part, e.g. { chords: "btc@cpu" }. */
   engines?: Record<string, string>;

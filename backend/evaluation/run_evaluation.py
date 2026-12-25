@@ -34,7 +34,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_MANIFEST = os.path.join(HERE, "reference_clips.json")
 DEFAULT_OUT_DIR = os.path.join(HERE, "reports")
 DEFAULT_CLIPS_DIR = clip_manifest.DEFAULT_CLIPS_DIR
-ENGINES = ("v2", "pipeline")
+ENGINES = ("v2", "pipeline")  # what a plain run compares
+ALL_ENGINES = (*ENGINES, "wavo")
 TRUTH_FIELDS = ("bpm", "time_signature", "key", "beats", "downbeats", "chords", "main_chord_progression",
                 "sections", "passing_chords", "fills", "expected_warnings")
 SCHEMA_VERSION = 1
@@ -42,6 +43,7 @@ SCHEMA_VERSION = 1
 # What each engine can produce. Anything else is "not scored", not "wrong".
 SUPPORTS = {
     "v2": {"bpm", "beats", "downbeats", "time_signature", "key", "chords"},
+    "wavo": {"bpm", "beats", "downbeats", "time_signature", "key", "chords"},
     "pipeline": {"bpm", "beats", "downbeats", "time_signature", "key", "chords", "sections", "passing", "fills",
                  "warnings", "cache"},
 }
@@ -127,6 +129,15 @@ def run_v2(audio_path: str, workdir: str) -> dict:
     audio = extract_wav(audio_path, workdir, sample_rate=analysis_engine.ANALYSIS_SR, timeout_seconds=180,
                         min_seconds=1.0, max_seconds=900)
     return normalize_v2(analysis_engine.analyze(audio.wav_path))
+
+
+def run_wavo(audio_path: str, workdir: str) -> dict:
+    from services.wavo import engine, features
+    from services.pipeline.ffmpeg_stage import extract_wav
+
+    audio = extract_wav(audio_path, workdir, sample_rate=features.SR, timeout_seconds=180, min_seconds=1.0,
+                        max_seconds=900)
+    return {**normalize_v2(engine.analyze(audio.wav_path)), "supports": sorted(SUPPORTS["wavo"])}
 
 
 def make_pipeline_runner(pipeline: Optional[Callable] = None, poll_seconds: float = 0.5) -> Runner:
@@ -316,7 +327,7 @@ def build_parser() -> argparse.ArgumentParser:
                    help="clip_manifest.json: maps TEST IDs to file names")
     p.add_argument("--manifest", default=DEFAULT_MANIFEST, help="reference_clips.json")
     p.add_argument("--out-dir", default=DEFAULT_OUT_DIR, help="where reports are written")
-    p.add_argument("--engines", default=",".join(ENGINES), help="comma list from: " + ", ".join(ENGINES))
+    p.add_argument("--engines", default=",".join(ENGINES), help="comma list from: " + ", ".join(ALL_ENGINES))
     p.add_argument("--clips", default="", help="comma list of clip ids to run (default: all)")
     p.add_argument("--baseline", default=None, help="report JSON to compare with (default: <out-dir>/latest.json)")
     p.add_argument("--from-predictions", default=None,
@@ -334,9 +345,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 
     engines = [e.strip() for e in args.engines.split(",") if e.strip()]
-    bad = [e for e in engines if e not in ENGINES]
+    bad = [e for e in engines if e not in ALL_ENGINES]
     if bad or not engines:
-        print(f"unknown engine(s): {bad or engines}; choose from {ENGINES}", file=sys.stderr)
+        print(f"unknown engine(s): {bad or engines}; choose from {ALL_ENGINES}", file=sys.stderr)
         return 2
     clips = load_manifest(args.manifest)
     if args.clips:
@@ -360,6 +371,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         pipeline_version = PIPELINE_VERSION
         if "v2" in engines:
             runners["v2"] = run_v2
+        if "wavo" in engines:
+            runners["wavo"] = run_wavo
         if "pipeline" in engines:
             runners["pipeline"] = make_pipeline_runner()
 

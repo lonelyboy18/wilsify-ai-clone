@@ -49,7 +49,7 @@ class Song(NamedTuple):
 
 
 def read_song(context) -> Song:
-    """Reads a v2 / onnx_v1 result, or the smaller object the app's pages send. Ignores anything malformed."""
+    """Reads a v2 / wavo result, or the smaller object the app's pages send. Ignores anything malformed."""
     ctx = context if isinstance(context, dict) else {}
     key = T.parse_key(ctx.get("key"))
     try:

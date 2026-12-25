@@ -17,6 +17,6 @@ python -c "import torch; assert torch.cuda.is_available(), 'no CUDA GPU found'; 
 [ -f $CACHE/train/meta_0.npz ] || python -m ml_training.data.synth_dataset --split train --count "$TRACKS" --out $CACHE/train
 # then, for real guitar: ml_training/fine_tune.py
 python -m ml_training.train --data $CACHE --run "$RUN" --epochs "$EPOCHS" --batch "$BATCH" --frames 688 --lr 1.5e-3
-python -m ml_training.export_onnx --checkpoint "$RUN/best.pt" --out ml_training/artifacts/wilsify_audio_v1.onnx
-python -m ml_training.score_synth --engine onnx_v1 --count 100
-cd backend && python -m evaluation.run_evaluation --engines v2,onnx_v1 --out-dir ../ml_training/eval_runs
+python -m ml_training.export_wavo --checkpoint "$RUN/best.pt" --out ml_training/artifacts/wavo_1_0.wavo
+python -m ml_training.score_synth --engine wavo --count 100
+cd backend && python -m evaluation.run_evaluation --engines v2,wavo --out-dir ../ml_training/eval_runs

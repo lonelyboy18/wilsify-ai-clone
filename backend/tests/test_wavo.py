@@ -1,9 +1,9 @@
-"""The opt-in onnx_v1 engine: feature layout, decoding, fallback. No trained model is needed."""
+"""The opt-in wavo engine: feature layout, decoding, fallback. No trained model is needed."""
 
 import numpy as np
 import pytest
 
-from services.onnx_v1 import decode, engine, features
+from services.wavo import decode, engine, features
 
 FPS = features.FPS
 
@@ -76,7 +76,7 @@ def test_beats_tempo_and_bar_length(bpm, per_bar):
 
 
 def test_missing_model_is_reported_not_crashed(monkeypatch, tmp_path):
-    monkeypatch.setenv("WILSIFY_ONNX_MODEL", str(tmp_path / "none.onnx"))
+    monkeypatch.setenv("WAVO_MODEL", str(tmp_path / "none.wavo"))
     assert engine.available() is False
     with pytest.raises(engine.ModelUnavailable):
         engine.analyze_from_array(_tone([57]), features.SR)
@@ -84,22 +84,22 @@ def test_missing_model_is_reported_not_crashed(monkeypatch, tmp_path):
 
 def test_api_falls_back_to_v2_when_the_model_is_missing(monkeypatch, tmp_path):
     main = pytest.importorskip("main")
-    monkeypatch.setenv("ANALYSIS_ENGINE", "onnx_v1")
-    monkeypatch.setenv("WILSIFY_ONNX_MODEL", str(tmp_path / "none.onnx"))
+    monkeypatch.setenv("ANALYSIS_ENGINE", "wavo")
+    monkeypatch.setenv("WAVO_MODEL", str(tmp_path / "none.wavo"))
     monkeypatch.setattr(main, "analyze", lambda path, report: {"engine": "v2"})
     assert main._analyze_with_selected_engine("x.wav", lambda *_: None) == {"engine": "v2"}
 
 
 def test_the_newest_model_on_this_machine_is_used(monkeypatch, tmp_path):
-    from services.onnx_v1 import engine as e
+    from services.wavo import engine as e
 
-    monkeypatch.delenv("WILSIFY_ONNX_MODEL", raising=False)
+    monkeypatch.delenv("WAVO_MODEL", raising=False)
     monkeypatch.setattr(e, "ARTIFACTS", str(tmp_path))
-    (tmp_path / "wilsify_audio_v1.onnx").write_bytes(b"")
-    assert e.model_path().endswith("wilsify_audio_v1.onnx")
-    (tmp_path / "wilsify_audio_v1_1.onnx").write_bytes(b"")
-    assert e.model_path().endswith("wilsify_audio_v1_1.onnx")
-    (tmp_path / "wilsify_audio_v1_2.onnx").write_bytes(b"")
-    assert e.model_path().endswith("wilsify_audio_v1_2.onnx")
-    monkeypatch.setenv("WILSIFY_ONNX_MODEL", str(tmp_path / "mine.onnx"))
-    assert e.model_path().endswith("mine.onnx")
+    (tmp_path / "wavo_1_0.wavo").write_bytes(b"")
+    assert e.model_path().endswith("wavo_1_0.wavo")
+    (tmp_path / "wavo_1_1.wavo").write_bytes(b"")
+    assert e.model_path().endswith("wavo_1_1.wavo")
+    (tmp_path / "wavo_1_2.wavo").write_bytes(b"")
+    assert e.model_path().endswith("wavo_1_2.wavo")
+    monkeypatch.setenv("WAVO_MODEL", str(tmp_path / "mine.wavo"))
+    assert e.model_path().endswith("mine.wavo")

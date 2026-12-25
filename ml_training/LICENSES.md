@@ -1,6 +1,6 @@
-# Licence record for onnx_v1
+# Licence record for wavo
 
-Everything that touched the weights in `artifacts/wilsify_audio_v1.onnx`. Checked 22 Dec 2026. Not legal advice.
+Everything that touched the weights in `artifacts/wavo_1_0.wavo`. Checked 22 Dec 2026. Not legal advice.
 
 ## Training data
 

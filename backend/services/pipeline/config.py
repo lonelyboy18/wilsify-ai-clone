@@ -3,6 +3,8 @@
 import os
 from dataclasses import dataclass
 
+from services import license_guard
+
 BACKEND_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # Bump when a stage's output changes, so cached results from older code are
@@ -63,6 +65,8 @@ def load_config(data_dir: str | None = None) -> PipelineConfig:
     engine = os.environ.get("ANALYSIS_ENGINE", "v2").strip().lower()
     rhythm = os.environ.get("PIPELINE_RHYTHM_ENGINE", "auto").strip().lower()
     chords = os.environ.get("PIPELINE_CHORD_ENGINE", "auto").strip().lower()
+    if engine == "pipeline" and license_guard.safe_mode():
+        engine = "v2"  # the pipeline is built on blocked models; the app then uses /api/analyze (v2 or wavo)
     return PipelineConfig(
         data_dir=data_dir or os.environ.get("PIPELINE_DATA_DIR") or os.path.join(BACKEND_DIR, "pipeline_data"),
         analysis_engine=engine if engine in ENGINES else "v2",

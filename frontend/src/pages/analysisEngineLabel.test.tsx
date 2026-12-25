@@ -24,10 +24,15 @@ beforeEach(() => {
 });
 
 describe("engine label on the analysis page", () => {
-  it("shows Wavo 1 for its results, never the internal name", async () => {
-    const main = await openAnalysis("onnx_v1");
+  it("shows Wavo 1 for its results", async () => {
+    const main = await openAnalysis("wavo");
     expect(main.getByText("Powered by Wavo 1")).toBeInTheDocument();
-    expect(document.body.textContent).not.toMatch(/onnx/i);
+  }, 60_000);
+
+  it("still shows it for songs saved under the engine's older id", async () => {
+    const main = await openAnalysis("older-id" as AnalysisResult["engine"]);
+    expect(main.getByText("Powered by Wavo 1")).toBeInTheDocument();
+    expect(document.body.textContent).not.toContain("older-id");
   }, 60_000);
 
   it.each(["v2", "pipeline", undefined] as const)("shows nothing new when the engine is %s", async (engine) => {

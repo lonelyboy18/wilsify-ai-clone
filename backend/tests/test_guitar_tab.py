@@ -1,7 +1,7 @@
 """
 Guitar TAB pipeline: social-link ingestion, polyphonic transcription, the
 string/fret Viterbi solver, articulations, and MusicXML with <technical> tags.
-Offline: Demucs is replaced by a pass-through; Basic Pitch runs locally (ONNX).
+Offline: Demucs is replaced by a pass-through; Basic Pitch runs locally.
 """
 import os
 import subprocess

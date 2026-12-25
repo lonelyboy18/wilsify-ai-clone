@@ -144,7 +144,7 @@ def test_stems_api_answers_clearly(safe):
 
 # ── what still works ───────────────────────────────────────────────────────
 
-def test_analysis_goes_to_v2_or_onnx_never_the_pipeline(safe, monkeypatch):
+def test_analysis_goes_to_v2_or_wavo_never_the_pipeline(safe, monkeypatch):
     monkeypatch.setenv("ANALYSIS_ENGINE", "pipeline")
     assert load_config().analysis_engine == "v2"
     y = tone(4.0)[0]
@@ -228,8 +228,8 @@ def test_requirements_do_not_install_agpl_or_blocked_packages():
     assert not names & {"homr", "madmom", "allin1", "lv-chordia", "lv_chordia", "essentia", "aubio"}
 
 
-def test_onnx_engine_needs_no_blocked_package():
-    folder = os.path.join(BACKEND, "services", "onnx_v1")
+def test_wavo_engine_needs_no_blocked_package():
+    folder = os.path.join(BACKEND, "services", "wavo")
     for name in os.listdir(folder):
         if name.endswith(".py"):
             with open(os.path.join(folder, name), encoding="utf-8") as f:

@@ -1,7 +1,7 @@
 """
-The onnx_v1 engine: same input and same result dictionary as services.analysis_engine.analyze.
+The wavo engine: same input and same result dictionary as services.analysis_engine.analyze.
 
-    WAV -> features.log_vqt -> ONNX network in overlapping 24 s windows -> decode.py -> result
+    WAV -> features.log_vqt -> Wavo network in overlapping 24 s windows -> decode.py -> result
 
 No stem separation. If the model file or onnxruntime is missing, ModelUnavailable is raised and
 main.py falls back to v2.
@@ -13,12 +13,12 @@ from typing import Callable, Optional
 import numpy as np
 
 from services import analysis_engine as v2
-from services.onnx_v1 import decode, features
+from services.wavo import decode, features
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ARTIFACTS = os.path.join(HERE, "..", "..", "..", "ml_training", "artifacts")
 # The first one that is there. 1.1 also learned from real guitar, 1.2 from more sevenths, sus, add9 and quick chords.
-MODELS = ("wilsify_audio_v1_2.onnx", "wilsify_audio_v1_1.onnx", "wilsify_audio_v1.onnx")
+MODELS = ("wavo_1_2.wavo", "wavo_1_1.wavo", "wavo_1_0.wavo")
 WINDOW = 1024  # frames, 23.8 s
 OVERLAP = 128
 _lock = threading.Lock()
@@ -30,7 +30,7 @@ class ModelUnavailable(RuntimeError):
 
 
 def model_path() -> str:
-    if named := os.environ.get("WILSIFY_ONNX_MODEL"):
+    if named := os.environ.get("WAVO_MODEL"):
         return os.path.abspath(named)
     paths = [os.path.abspath(os.path.join(ARTIFACTS, name)) for name in MODELS]
     return next((p for p in paths if os.path.isfile(p)), paths[0])
@@ -55,7 +55,7 @@ def _session():
             if not os.path.isfile(path):
                 raise ModelUnavailable(f"model file not found: {path}")
             opts = ort.SessionOptions()
-            opts.intra_op_num_threads = int(os.environ.get("WILSIFY_ONNX_THREADS", "0"))
+            opts.intra_op_num_threads = int(os.environ.get("WAVO_THREADS", "0"))
             try:
                 _sessions[path] = ort.InferenceSession(path, opts, providers=["CPUExecutionProvider"])
             except Exception as e:
@@ -182,10 +182,10 @@ def analyze_from_array(y: np.ndarray, sr: int, progress: Optional[Callable[[str,
     timeline = _timeline(segs, tonic, mode, duration, 60.0 / bpm)
     fingerstyle = {"detected": False, "patternName": "", "startTime": 0.0, "endTime": 0.0, "notes": []}
     ref = v2._run_offline_symbolic_referee(timeline, key, tonic, float(bpm), meter, fingerstyle, v2._load_learned_harmony_rules(),
-                                           source="onnx_v1")
+                                           source="wavo")
     card = {"verifiedKey": key_name, "verifiedTimeSignature": meter, "aiSummary": ref["ai_summary"],
             "strummingOrPickingPattern": ref["strumming_or_picking_pattern"], "capoRecommendation": ref["capo_recommendation"],
-            "playingTips": ref["playing_tips"], "source": "onnx_v1", "learnedRulesApplied": 0}
+            "playingTips": ref["playing_tips"], "source": "wavo", "learnedRulesApplied": 0}
     return {
         **key,
         "bpm": round(float(bpm), 1),
@@ -203,7 +203,7 @@ def analyze_from_array(y: np.ndarray, sr: int, progress: Optional[Callable[[str,
         "lowConfidenceThreshold": v2.LOW_CONFIDENCE,
         "lowConfidenceSegments": sum(1 for s in timeline if s["confidence"] < v2.LOW_CONFIDENCE),
         "analysisVersion": 2,
-        "engine": "onnx_v1",
+        "engine": "wavo",
         "stretchRatio": 1.0,
         "adaptiveSlowdown": {"applied": False, "stretchRatio": 1.0, "originalBpm": round(float(bpm), 1), "targetBpm": 90.0},
         "fingerstyleIntro": fingerstyle,

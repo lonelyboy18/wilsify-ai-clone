@@ -66,7 +66,7 @@ def _basic_pitch():
             from basic_pitch import ICASSP_2022_MODEL_PATH
             from basic_pitch.inference import Model
 
-            _models["bp"] = Model(ICASSP_2022_MODEL_PATH)  # ONNX runtime, no TensorFlow needed
+            _models["bp"] = Model(ICASSP_2022_MODEL_PATH)  # no TensorFlow needed
         return _models["bp"]
 
 

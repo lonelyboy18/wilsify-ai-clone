@@ -2,6 +2,7 @@
 data/cache/
 data/raw/
 runs/
+artifacts/*.wavo
 artifacts/*.onnx
 eval_runs/
 .venv/

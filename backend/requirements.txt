@@ -20,7 +20,7 @@ sentencepiece>=0.2,<1
 # Word-timed lyrics (MIT; CTranslate2 Whisper, int8 on CPU). Without it lyrics are reported as unavailable.
 faster-whisper>=1.1,<2
 # Sheet generation. basic-pitch pins a TensorFlow that has no Python 3.13 build, so install it
-# without its deps (it then runs its bundled ONNX model through onnxruntime):
+# without its deps (it then runs its bundled model through onnxruntime):
 #   pip install --no-deps basic-pitch==0.4.0
 onnxruntime>=1.20
 # Sheet scanning (photo of printed music -> MusicXML) runs Score Reader (Apache-2.0, code and weights). It needs Java 17+
