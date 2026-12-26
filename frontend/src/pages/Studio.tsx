@@ -14,7 +14,7 @@ import { PracticeWeekCard } from "../components/home/PracticeWeekCard";
 import { RecentAnalyses } from "../components/home/RecentAnalyses";
 import { QuickTools } from "../components/home/QuickTools";
 import { BottomBanner } from "../components/home/BottomBanner";
-import { MusicianToolkit } from "../components/home/MusicianToolkit";
+import { Reveal } from "../components/Motion";
 import type { UploadLocationState } from "./Upload";
 
 export function Studio() {
@@ -88,17 +88,27 @@ export function Studio() {
         </label>
       </form>
 
-      {/* 1. TOP ROW: HERO (Left) & YOUR PRACTICE THIS WEEK (Right) */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch">
-        <div className="lg:col-span-7 xl:col-span-8 flex flex-col">
-          <AnalyzeHero
-            onPickFile={() => handOff({})}
-            onDropFile={(file) => handOff({ file })}
+      <Reveal immediate delay={0}>
+        <AnalyzeHero
+          onPickFile={() => handOff({})}
+          onDropFile={(file) => handOff({ file })}
+          onTrySample={() => handOff({ sample: true })}
+        />
+      </Reveal>
+
+      {/* Saved songs and the practice banner on the left, this week's practice on the right */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+        <Reveal delay={40} className="flex flex-col gap-6 lg:col-span-7 xl:col-span-8">
+          <RecentAnalyses
+            items={data.recent}
+            totalCount={data.library.length}
+            onOpenItem={openSaved}
             onTrySample={() => handOff({ sample: true })}
           />
-        </div>
+          <BottomBanner />
+        </Reveal>
 
-        <div className="lg:col-span-5 xl:col-span-4 flex flex-col">
+        <Reveal immediate delay={75} className="lg:col-span-5 xl:col-span-4">
           <PracticeWeekCard
             week={data.week}
             weekSeconds={data.weekSeconds}
@@ -106,29 +116,12 @@ export function Studio() {
             xp={data.xp}
             hasAnyPractice={data.hasAnyPractice}
           />
-        </div>
+        </Reveal>
       </div>
 
-      {/* MUSICIAN TOOLKIT — CHORDS, TUNER & PRACTICE */}
-      <MusicianToolkit />
-
-      {/* 2. SECOND ROW: RECENT ANALYSES (Left) & QUICK TOOLS (Right) */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch">
-        <div className="lg:col-span-7 xl:col-span-8">
-          <RecentAnalyses
-            items={data.recent}
-            totalCount={data.library.length}
-            onOpenItem={openSaved}
-          />
-        </div>
-
-        <div className="lg:col-span-5 xl:col-span-4">
-          <QuickTools />
-        </div>
-      </div>
-
-      {/* 3. THIRD ROW: FULL-WIDTH BOTTOM PRACTICE BANNER */}
-      <BottomBanner />
+      <Reveal delay={60}>
+        <QuickTools />
+      </Reveal>
     </div>
   );
 }

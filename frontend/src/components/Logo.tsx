@@ -1,58 +1,28 @@
-export function Logo({
-  size = 32,
-  withText = true,
-  subtitle,
-}: {
-  size?: number;
-  withText?: boolean;
-  subtitle?: string;
-}) {
+import { useId } from "react";
+import { MARK_DETAILS, MARK_SHAPE, MARK_VIEWBOX, WORDMARK_AI, WORDMARK_VIEWBOX, WORDMARK_WILSIFY } from "./logoPaths";
+
+/** The Wilsify AI logo: the instrument "W", with or without the script name. `size` is the height of the mark. */
+export function Logo({ size = 32, withText = true }: { size?: number; withText?: boolean }) {
+  const gradient = useId();
   return (
-    <div className="flex items-center gap-3">
-      <div
-        className="flex items-center justify-center rounded-xl shadow-lg transition-transform hover:scale-105"
-        style={{
-          width: size,
-          height: size,
-          background: "linear-gradient(135deg, #6C4DFF 0%, #8B5CF6 100%)",
-          boxShadow: "0 4px 16px -2px rgba(108, 77, 255, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.25)",
-        }}
-      >
-        <svg
-          width={size * 0.58}
-          height={size * 0.58}
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="white"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M4 10v4" />
-          <path d="M8 6v12" />
-          <path d="M12 3v18" />
-          <path d="M16 7v10" />
-          <path d="M20 11v2" />
-        </svg>
-      </div>
+    <span className="logo inline-flex items-center gap-2.5">
+      <svg height={size} viewBox={MARK_VIEWBOX} className="logo-mark flex-shrink-0" style={{ width: size * 1.722 }} role={withText ? undefined : "img"} aria-hidden={withText || undefined} aria-label={withText ? undefined : "Wilsify AI"}>
+        <defs>
+          <linearGradient id={gradient} gradientUnits="userSpaceOnUse" x1="35" y1="106" x2="180" y2="5">
+            <stop offset="0" stopColor="light-dark(#0E2D82, #336EEE)" />
+            <stop offset="0.55" stopColor="light-dark(#1F6BDD, #4AA2FF)" />
+            <stop offset="1" stopColor="light-dark(#51C1FC, #95E3FF)" />
+          </linearGradient>
+        </defs>
+        <path d={MARK_SHAPE} fill={`url(#${gradient})`} fillRule="evenodd" />
+        <path d={MARK_DETAILS} fill="light-dark(#06123D, #17307A)" fillRule="evenodd" />
+      </svg>
       {withText && (
-        <div className="min-w-0">
-          <div className="flex items-center gap-1.5">
-            <span className="font-heading text-[1.125rem] font-extrabold tracking-tight text-[var(--color-ns-text)]">
-              Wilsify
-            </span>
-            <span className="rounded-md bg-gradient-to-r from-[var(--color-ns-purple)] to-[var(--color-ns-purple-light)] px-1.5 py-0.5 text-[0.625rem] font-extrabold uppercase tracking-wide text-white shadow-sm">
-              AI
-            </span>
-          </div>
-          {subtitle && (
-            <p className="truncate text-[0.625rem] font-medium text-[var(--color-ns-muted)]">
-              {subtitle}
-            </p>
-          )}
-        </div>
+        <svg height={size * 0.78} viewBox={WORDMARK_VIEWBOX} className="flex-shrink-0" style={{ width: size * 0.78 * 4.157 }} role="img" aria-label="Wilsify AI">
+          <path d={WORDMARK_WILSIFY} fill="light-dark(#0B1B4D, #FFFFFF)" fillRule="evenodd" />
+          <path d={WORDMARK_AI} fill="light-dark(#1E9BE0, #7FDCFF)" fillRule="evenodd" />
+        </svg>
       )}
-    </div>
+    </span>
   );
 }

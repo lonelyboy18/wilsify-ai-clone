@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { ReactNode, RefObject } from "react";
+import { flushSync } from "react-dom";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { MouseEvent, ReactNode, RefObject } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Logo } from "./Logo";
+import { PageTransition } from "./Motion";
 
 const CHORD_SYMBOL = /^[A-G][#b♯♭]?(?:maj|min|dim|aug|sus|add|m|M|\+|°|ø|\d|b|#|♭|♯)*(?:\/[A-G][#b♯♭]?)?$/;
 import { getLibrary, LIBRARY_CHANGED_EVENT } from "../lib/library";
@@ -14,7 +16,7 @@ import { SettingsSheet } from "./settings/SettingsSheet";
 interface NavItem {
   to: string;
   label: string;
-  icon: ReactNode;
+  icon?: ReactNode;
 }
 
 function icon(path: ReactNode, size = 18) {
@@ -36,49 +38,6 @@ const ICONS = {
   ),
   analysis: <path d="M4 18v-4m5 4V8m5 10v-7m5 7V5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />,
   practice: <polygon points="7 4.5 19 12 7 19.5 7 4.5" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />,
-  tuner: (
-    <>
-      <circle cx="12" cy="12" r="8" stroke="currentColor" strokeWidth="1.8" />
-      <path d="M12 7v5l3 3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-    </>
-  ),
-  chords: (
-    <>
-      <rect x="4" y="4" width="7" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.8" />
-      <rect x="13" y="4" width="7" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.8" />
-      <rect x="4" y="13" width="7" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.8" />
-      <rect x="13" y="13" width="7" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.8" />
-    </>
-  ),
-  library: (
-    <path d="M6 4h12v16l-6-3.5L6 20V4Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-  ),
-  assistant: (
-    <>
-      <path d="M12 3.5 13.8 9l5.7 1.5-5.7 1.6L12 17.5l-1.8-5.4-5.7-1.6L10.2 9 12 3.5Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-      <path d="M18.5 16.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7.7-2Z" fill="currentColor" />
-    </>
-  ),
-  progress: (
-    <path d="M3 3v18h18M7 14l4-4 4 4 5-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-  ),
-  community: (
-    <>
-      <circle cx="9" cy="8" r="3" stroke="currentColor" strokeWidth="1.8" />
-      <circle cx="17" cy="10" r="2.4" stroke="currentColor" strokeWidth="1.8" />
-      <path d="M3.5 19c.6-3 2.7-4.6 5.5-4.6s4.9 1.6 5.5 4.6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-      <path d="M14.5 19c.4-2 1.8-3.3 3.8-3.3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-    </>
-  ),
-  tools: (
-    <path
-      d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  ),
   settings: (
     <>
       <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.8" />
@@ -115,51 +74,41 @@ const ICONS = {
   ),
 };
 
-const NAV_GROUPS: { label: string | null; items: NavItem[] }[] = [
-  { label: "Home", items: [{ to: "/studio", label: "Home", icon: icon(ICONS.home) }] },
-  {
-    label: "Analyze",
-    items: [
-      { to: "/analysis", label: "Analysis", icon: icon(ICONS.analysis) },
-      { to: "/timeline", label: "Live Timeline", icon: icon(ICONS.practice) },
-      { to: "/stems", label: "Stem Splitter", icon: icon(ICONS.tools) },
-      { to: "/sheet", label: "Sheet Music", icon: icon(ICONS.chords) },
-      { to: "/song/current", label: "Chord Sheet", icon: icon(ICONS.chords) },
-      { to: "/library", label: "Library", icon: icon(ICONS.library) },
-      { to: "/assistant", label: "AI Assistant", icon: icon(ICONS.assistant) },
-    ],
-  },
-  {
-    label: "Practice",
-    items: [
-      { to: "/practice", label: "Practice", icon: icon(ICONS.practice) },
-      { to: "/tuner", label: "Tuner", icon: icon(ICONS.tuner) },
-      { to: "/chords", label: "Chords", icon: icon(ICONS.chords) },
-      { to: "/dashboard", label: "Progress", icon: icon(ICONS.progress) },
-    ],
-  },
-  { label: "Connect", items: [{ to: "/community", label: "Community", icon: icon(ICONS.community) }] },
+const MAIN_NAV: NavItem[] = [
+  { to: "/studio", label: "Home" },
+  { to: "/analysis", label: "Song analysis" },
+  { to: "/stems", label: "Stem splitter" },
+  { to: "/sheet", label: "Sheet music" },
+  { to: "/practice", label: "Practice" },
+  { to: "/tuner", label: "Tuner" },
+  { to: "/chords", label: "Chord library" },
+  { to: "/assistant", label: "AI tutor" },
+  { to: "/library", label: "My songs" },
 ];
 
-const FOOTER_ITEMS: NavItem[] = [
-  { to: "/tools", label: "All Tools", icon: icon(ICONS.tools) },
-  { to: "/settings", label: "Settings", icon: icon(ICONS.settings) },
+const MORE_NAV: NavItem[] = [
+  { to: "/timeline", label: "Live timeline" },
+  { to: "/song/current", label: "Chord sheet" },
+  { to: "/dashboard", label: "Progress" },
+  { to: "/community", label: "Community" },
+  { to: "/tools", label: "All tools" },
+  { to: "/settings", label: "Settings" },
 ];
 
 const SECTION_META: Record<string, { title: string; subtitle: string }> = {
   "/studio": { title: "", subtitle: "" },
-  "/analysis": { title: "Analysis", subtitle: "Chord timeline, chord & lyric sheet, and export — everything from one analysis." },
-  "/song/current": { title: "Chord Sheet", subtitle: "Synced chord timeline and lyrics." },
-  "/sheet": { title: "Sheet Music", subtitle: "Turn a song into sheet music you can play, transpose and export." },
-  "/stems": { title: "Stem Splitter", subtitle: "Split a song into the layers detected in it — vocals, drums, bass and more." },
-  "/library": { title: "Library", subtitle: "Saved analyses keep their chords, tab and stems together." },
+  "/analysis": { title: "Song analysis", subtitle: "Chord timeline, chord & lyric sheet, and export — everything from one analysis." },
+  "/song/current": { title: "Chord sheet", subtitle: "Synced chord timeline and lyrics." },
+  "/sheet": { title: "Sheet music", subtitle: "Turn a song into sheet music you can play, transpose and export." },
+  "/stems": { title: "Stem splitter", subtitle: "Split a song into the layers detected in it — vocals, drums, bass and more." },
+  "/library": { title: "My songs", subtitle: "Saved analyses keep their chords, tab and stems together." },
   "/community": { title: "Community", subtitle: "Community features are coming soon." },
   "/tools": { title: "Tools", subtitle: "Six tools, one library — see exactly what each one does." },
   "/upload": { title: "Upload & Analyze", subtitle: "Upload a song or video and Wilsify AI will analyze the real audio." },
   "/practice": { title: "Practice Mode", subtitle: "Practice along at your own speed, with live accuracy tracking." },
   "/assistant": { title: "", subtitle: "" },
   "/tuner": { title: "Tuner", subtitle: "Tune guitars, bass, folk and orchestral strings, harp — or any note." },
-  "/chords": { title: "Chord Library", subtitle: "Browse chords for guitar, bass, ukulele, keys, harp and more." },
+  "/chords": { title: "Chord library", subtitle: "Browse chords for guitar, bass, ukulele, keys, harp and more." },
   "/dashboard": { title: "Progress", subtitle: "Your practice history, streaks and weak chords." },
 };
 
@@ -200,11 +149,14 @@ function NavRow({
   item,
   active,
   badge,
+  quiet = false,
   onNavigate,
 }: {
   item: NavItem;
   active: boolean;
   badge?: number;
+  /** The second list: smaller, so the main tools stand out. */
+  quiet?: boolean;
   onNavigate?: () => void;
 }) {
   return (
@@ -212,40 +164,36 @@ function NavRow({
       to={item.to}
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
-      className={`group relative flex min-h-[40px] items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ns-purple-light)] ${
+      className={`nav-row motion-press relative flex items-center justify-between gap-2 rounded-xl px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ns-purple-light)] ${
+        quiet ? "min-h-[34px] text-[0.8125rem]" : "min-h-[42px] text-[0.9375rem]"
+      } ${
         active
-          ? "bg-gradient-to-r from-[var(--color-ns-purple)]/30 to-[var(--color-ns-purple-light)]/15 text-[var(--color-ns-text)] border border-[var(--color-ns-purple)]/40 shadow-[0_2px_12px_rgba(108,77,255,0.25)]"
-          : "text-[var(--color-ns-muted)] hover:bg-white/[0.04] hover:text-[var(--color-ns-text)]"
+          ? "font-bold text-[var(--nav-active-fg)]"
+          : "font-semibold text-[var(--color-ns-muted)] hover:bg-[var(--color-ns-raised)] hover:text-[var(--color-ns-text)]"
       }`}
     >
-      {active && (
-        <span
-          aria-hidden="true"
-          className="absolute -left-3 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-[var(--color-ns-purple-light)] shadow-[0_0_8px_#8B5CF6]"
-        />
-      )}
-      <span className="flex min-w-0 items-center gap-3">
-        <span className={`shrink-0 ${active ? "text-[var(--color-ns-purple-light)] drop-shadow-[0_0_6px_rgba(139,92,246,0.6)]" : "text-[var(--color-ns-muted)] group-hover:text-[var(--color-ns-text)]"}`}>
-          {item.icon}
-        </span>
-        <span className="truncate">{item.label}</span>
-      </span>
-      {item.to === "/community" && (
-        <span className="shrink-0 whitespace-nowrap rounded-full border border-[var(--color-ns-amber)]/40 bg-[var(--color-ns-amber)]/10 px-1.5 py-0.5 text-[0.625rem] font-semibold leading-none text-[var(--color-ns-amber)]" title="Coming soon">
-          Soon
-        </span>
-      )}
-      {badge !== undefined && badge > 0 && (
-        <span
-          className={`flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[0.6875rem] font-bold ${
-            active ? "bg-[var(--color-ns-purple)]/30 text-[var(--color-ns-text)] border border-[var(--color-ns-purple)]/40" : "bg-white/[0.06] text-[var(--color-ns-muted)]"
-          }`}
-        >
-          {badge}
-        </span>
-      )}
+      <span className="truncate">{item.label}</span>
+      {item.to === "/community" && <span className="shrink-0 text-[0.6875rem] font-semibold text-[var(--color-ns-dim)]">Soon</span>}
+      {badge !== undefined && badge > 0 && <span className="shrink-0 text-[0.8125rem] font-bold tabular-nums">{badge}</span>}
     </Link>
   );
+}
+
+/** The theme on screen, and a setter that opens the new theme as a circle from `from`, where the browser can. */
+function useThemeSwitch() {
+  const { resolvedTheme, update, reduceMotion } = useSettings();
+  function setTheme(next: "light" | "dark", from: HTMLElement) {
+    const apply = () => update("app", { appearance: next });
+    if (reduceMotion || typeof document.startViewTransition !== "function") apply();
+    else {
+      const box = from.getBoundingClientRect();
+      const root = document.documentElement.style;
+      root.setProperty("--reveal-x", `${box.left + box.width / 2}px`);
+      root.setProperty("--reveal-y", `${box.top + box.height / 2}px`);
+      document.startViewTransition(() => flushSync(apply));
+    }
+  }
+  return { theme: resolvedTheme, setTheme };
 }
 
 function SidebarContent({
@@ -263,83 +211,64 @@ function SidebarContent({
   avatar: string | null;
   onNavigate?: () => void;
 }) {
+  const list = useRef<HTMLDivElement>(null);
+  const pill = useRef<HTMLSpanElement>(null);
+
+  // One highlight that slides to the page you are on.
+  useLayoutEffect(() => {
+    const place = () => {
+      const row = list.current?.querySelector<HTMLElement>('[aria-current="page"]');
+      const el = pill.current;
+      if (!el) return;
+      el.style.opacity = row ? "1" : "0";
+      if (!row) return;
+      el.style.transform = `translateY(${row.offsetTop}px)`;
+      el.style.height = `${row.offsetHeight}px`;
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [pathname]);
+
   return (
-    <div className="flex flex-col h-full justify-between">
-      <div>
-        <Link
-          to="/upload"
-          onClick={onNavigate}
-          className="ns-btn-primary mb-6 flex w-full items-center justify-center gap-2 rounded-full py-2.5 text-sm font-bold shadow-[0_6px_20px_rgba(108,77,255,0.45)] hover:shadow-[0_8px_24px_rgba(108,77,255,0.65)]"
-        >
-          {icon(ICONS.plus, 16)}
-          <span>Analyze a Song</span>
-        </Link>
-
-        <nav aria-label="Main" className="flex flex-col gap-5">
-          {NAV_GROUPS.map((group) => (
-            <div key={group.label ?? "root"}>
-              {group.label && (
-                <p className="mb-1.5 px-3 text-[0.6562rem] font-bold uppercase tracking-[0.14em] text-[var(--color-ns-dim)]">
-                  {group.label}
-                </p>
-              )}
-              <div className="flex flex-col gap-0.5">
-                {group.items.map((item) => (
-                  <NavRow
-                    key={item.to}
-                    item={item}
-                    active={isActiveItem(pathname, item.to)}
-                    badge={item.to === "/library" ? libraryCount : undefined}
-                    onNavigate={onNavigate}
-                  />
-                ))}
-              </div>
-            </div>
-          ))}
-        </nav>
-      </div>
-
-      <div className="mt-6">
-        <p className="mb-1.5 px-3 text-[0.6562rem] font-bold uppercase tracking-[0.14em] text-[var(--color-ns-dim)]">Tools</p>
+    <div className="flex min-h-0 flex-1 flex-col">
+      <nav aria-label="Main" className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 pb-3">
+       <div ref={list} className="relative">
+        <span ref={pill} aria-hidden="true" className="nav-pill absolute inset-x-0 top-0 rounded-xl bg-[var(--nav-active-bg)]" />
         <div className="flex flex-col gap-0.5">
-          {FOOTER_ITEMS.map((item) => (
-            <NavRow key={item.to} item={item} active={isActiveItem(pathname, item.to)} onNavigate={onNavigate} />
+          {MAIN_NAV.map((item) => (
+            <NavRow
+              key={item.to}
+              item={item}
+              active={isActiveItem(pathname, item.to)}
+              badge={item.to === "/library" ? libraryCount : undefined}
+              onNavigate={onNavigate}
+            />
           ))}
         </div>
-
-        {/* Promo card matching reference screenshot */}
-        <div className="mt-4 rounded-xl border border-[var(--color-ns-border)] bg-gradient-to-br from-[var(--color-ns-card)] to-[var(--color-ns-raised)] p-3 shadow-md relative overflow-hidden">
-          <div className="flex items-center gap-3">
-            <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[var(--color-ns-purple)] to-[var(--color-ns-purple-light)] text-white shadow-sm">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M9 18V5l12-2v13" />
-                <circle cx="6" cy="18" r="3" />
-                <circle cx="18" cy="16" r="3" />
-              </svg>
-            </span>
-            <div className="min-w-0">
-              <p className="text-xs font-bold text-[var(--color-ns-text)]">Better practice.</p>
-              <p className="text-[0.6875rem] text-[var(--color-ns-muted)]">Bigger progress.</p>
-            </div>
-          </div>
-          <div className="mt-2 h-3 w-full opacity-40">
-            <svg viewBox="0 0 100 16" preserveAspectRatio="none" className="h-full w-full stroke-[var(--color-ns-purple-light)] fill-none">
-              <path d="M0,8 Q25,0 50,8 T100,8" strokeWidth="2.5" />
-            </svg>
-          </div>
+        <div className="mt-3 flex flex-col border-t border-[var(--color-ns-border)] pt-3">
+          {MORE_NAV.map((item) => (
+            <NavRow key={item.to} item={item} active={isActiveItem(pathname, item.to)} quiet onNavigate={onNavigate} />
+          ))}
         </div>
+       </div>
+      </nav>
 
+      <div className="flex-shrink-0 pt-3">
+        <Link to="/upload" onClick={onNavigate} className="ns-btn-primary motion-press min-h-[48px] w-full text-[0.9375rem]">
+          Analyze a Song
+        </Link>
         <Link
           to="/settings/profile"
           onClick={onNavigate}
-          className="mt-3 flex items-center gap-3 rounded-xl border border-[var(--color-ns-border)] bg-[var(--color-ns-card)] p-2.5 transition-colors hover:border-[var(--color-ns-border-strong)] hover:bg-[var(--color-ns-raised)]"
+          className="mt-2 flex items-center gap-2.5 rounded-xl p-2 transition-colors hover:bg-[var(--color-ns-raised)]"
         >
-          <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--color-ns-raised)] text-xs font-bold text-[var(--color-ns-text)] ring-1 ring-[var(--color-ns-border-strong)]">
+          <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--nav-active-bg)] text-xs font-bold text-[var(--nav-active-fg)]">
             <AvatarContent name={name} avatar={avatar} />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-xs font-bold text-[var(--color-ns-text)]">{name || "Musician"}</span>
-            <span className="block truncate text-[0.6875rem] text-[var(--color-ns-muted)]">{subtitle}</span>
+            <span className="block truncate text-[0.8125rem] font-bold text-[var(--color-ns-text)]">{name || "Musician"}</span>
+            <span className="block truncate text-xs text-[var(--color-ns-dim)]">{subtitle}</span>
           </span>
         </Link>
       </div>
@@ -353,7 +282,7 @@ function BottomLink({ item, pathname }: { item: NavItem; pathname: string }) {
     <Link
       to={item.to}
       aria-current={active ? "page" : undefined}
-      className={`flex flex-1 flex-col items-center gap-1 py-1.5 text-[0.6875rem] font-semibold transition-colors ${
+      className={`motion-press flex flex-1 flex-col items-center gap-1 py-1.5 text-[0.75rem] font-bold ${
         active ? "text-[var(--color-ns-purple-light)]" : "text-[var(--color-ns-muted)] hover:text-[var(--color-ns-text)]"
       }`}
     >
@@ -383,6 +312,7 @@ function AvatarContent({ name, avatar }: { name: string; avatar: string | null }
 function HeaderActions({ name, subtitle, avatar, pathname }: { name: string; subtitle: string; avatar: string | null; pathname: string }) {
   const [open, setOpen] = useState<"notifications" | "profile" | null>(null);
   const { user, logout } = useAuth();
+  const { theme: resolvedTheme, setTheme } = useThemeSwitch();
   const navigate = useNavigate();
   const notifRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
@@ -395,8 +325,31 @@ function HeaderActions({ name, subtitle, avatar, pathname }: { name: string; sub
     setOpen(null);
   }, [pathname]);
 
+  function toggleTheme(e: MouseEvent<HTMLButtonElement>) {
+    setTheme(resolvedTheme === "light" ? "dark" : "light", e.currentTarget);
+  }
+
   return (
     <>
+      <button
+        type="button"
+        onClick={toggleTheme}
+        aria-label={resolvedTheme === "light" ? "Switch to dark theme" : "Switch to light theme"}
+        title={resolvedTheme === "light" ? "Switch to dark theme" : "Switch to light theme"}
+        className="motion-press flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--color-ns-border)] bg-[var(--color-ns-bg-2)] text-[var(--color-ns-muted)] transition-colors hover:border-[var(--color-ns-border-strong)] hover:text-[var(--color-ns-text)]"
+      >
+        {resolvedTheme === "light" ? (
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+          </svg>
+        ) : (
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" />
+          </svg>
+        )}
+      </button>
+
       <div ref={notifRef} className="relative">
         <button
           type="button"
@@ -565,11 +518,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="ns-scope flex min-h-screen bg-[var(--color-ns-bg)] text-[var(--color-ns-text)]">
       {/* Desktop sidebar — visible at md (768px) and up */}
-      <aside className="sticky top-0 hidden h-screen w-[248px] flex-shrink-0 flex-col overflow-y-auto border-r border-[var(--color-ns-border)] bg-[var(--color-ns-bg-2)] px-4 py-5 md:flex">
-        <Link to="/studio" className="mb-6 flex items-center px-1 transition-opacity hover:opacity-90">
-          <Logo size={32} withText={true} subtitle="AI that hears your stems" />
+      <aside className="sticky top-0 hidden h-screen w-[240px] flex-shrink-0 flex-col bg-[var(--color-ns-bg-2)] px-4 pb-3 pt-5 md:flex">
+        <Link to="/studio" className="mb-5 flex flex-shrink-0 items-center px-1">
+          <Logo size={37} />
         </Link>
-        <div className="flex flex-1 flex-col justify-between">
+        <div className="flex min-h-0 flex-1 flex-col">
           <SidebarContent
             pathname={location.pathname}
             libraryCount={libraryCount}
@@ -584,10 +537,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       {mobileNavOpen && (
         <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
           <div className="animate-fadeIn absolute inset-0 bg-black/75 backdrop-blur-sm" onClick={() => setMobileNavOpen(false)} />
-          <aside className="relative flex h-full w-[280px] flex-col overflow-y-auto border-r border-[var(--color-ns-border)] bg-[var(--color-ns-bg-2)] px-4 py-5">
+          <aside className="motion-drawer relative flex h-full w-[280px] flex-col border-r border-[var(--color-ns-border)] bg-[var(--color-ns-bg-2)] px-4 py-5 shadow-2xl">
             <div className="mb-6 flex items-center justify-between px-1">
               <Link to="/studio" onClick={() => setMobileNavOpen(false)}>
-                <Logo size={30} withText={true} subtitle="AI that hears your stems" />
+                <Logo size={37} />
               </Link>
               <button
                 type="button"
@@ -600,7 +553,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </svg>
               </button>
             </div>
-            <div className="flex flex-1 flex-col justify-between">
+            <div className="flex min-h-0 flex-1 flex-col">
               <SidebarContent
                 pathname={location.pathname}
                 libraryCount={libraryCount}
@@ -620,13 +573,13 @@ export function AppShell({ children }: { children: ReactNode }) {
           isChat ? "h-[100dvh] overflow-hidden pb-16 md:pb-0" : "min-h-screen pb-24 md:pb-10"
         }`}
       >
-        <header className="sticky top-0 z-30 flex h-12 sm:h-14 items-center justify-between gap-2.5 border-b border-[var(--color-ns-border)]/80 bg-[var(--color-ns-bg)]/85 px-3 py-2 backdrop-blur-xl sm:px-6 md:px-8">
+        <header className="sticky top-0 z-30 flex h-14 sm:h-16 items-center justify-between gap-3 border-b border-[var(--color-ns-border)] bg-[var(--color-ns-bg)]/90 px-4 backdrop-blur-xl sm:px-6 md:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               aria-label="Open menu"
               onClick={() => setMobileNavOpen(true)}
-              className="flex h-8 w-8 sm:h-9 sm:w-9 flex-shrink-0 items-center justify-center rounded-xl border border-[var(--color-ns-border)] bg-[var(--color-ns-bg-2)] text-[var(--color-ns-text)] transition-colors hover:border-[var(--color-ns-border-strong)] md:hidden"
+              className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg border border-[var(--color-ns-border)] bg-[var(--color-ns-card)] text-[var(--color-ns-text)] transition-colors hover:border-[var(--color-ns-border-strong)] md:hidden"
             >
               <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                 <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
@@ -634,33 +587,31 @@ export function AppShell({ children }: { children: ReactNode }) {
             </button>
             {isHome ? (
               <div className="min-w-0">
-                <h1 className="truncate font-heading text-base font-bold text-[var(--color-ns-text)] sm:text-xl">
-                  {greeting()}, {firstNameOf(profile.displayName)}{" "}
-                  <span aria-hidden="true">👋</span>
+                <h1 className="truncate font-heading text-base font-bold text-[var(--color-ns-text)] sm:text-lg">
+                  {greeting()}, {firstNameOf(profile.displayName)}
                 </h1>
-                <p className="mt-0.5 hidden truncate text-[0.8125rem] text-[var(--color-ns-muted)] sm:block">
-                  Ready to analyse your next song?
+                <p className="hidden truncate text-xs text-[var(--color-ns-muted)] sm:block">
+                  Ready to analyze your next track?
                 </p>
               </div>
             ) : meta.title ? (
               <div className="min-w-0">
-                <h1 className="truncate font-heading text-lg font-bold text-[var(--color-ns-text)]">{meta.title}</h1>
+                <h1 className="truncate font-heading text-base font-bold text-[var(--color-ns-text)] sm:text-lg">{meta.title}</h1>
                 {meta.subtitle && (
-                  <p className="mt-0.5 hidden truncate text-xs text-[var(--color-ns-muted)] sm:block">{meta.subtitle}</p>
+                  <p className="hidden truncate text-xs text-[var(--color-ns-muted)] sm:block">{meta.subtitle}</p>
                 )}
               </div>
             ) : (
               <Link to="/studio" className="flex items-center gap-2 md:hidden">
-                <Logo size={26} withText={false} />
-                <span className="font-heading text-base font-bold text-[var(--color-ns-text)]">Wilsify</span>
+                <Logo size={26} />
               </Link>
             )}
           </div>
 
-          <div className="flex flex-shrink-0 items-center gap-2 sm:gap-3">
+          <div className="flex flex-shrink-0 items-center gap-2 sm:gap-2.5">
             <form onSubmit={handleSearch} role="search" className="hidden lg:block">
-              <label className="flex cursor-text items-center gap-2.5 rounded-full border border-[var(--color-ns-border)] bg-[var(--color-ns-bg-2)]/90 px-3.5 py-1.5 backdrop-blur-md transition-all focus-within:border-[var(--color-ns-purple)]/70 focus-within:bg-[var(--color-ns-raised)] focus-within:shadow-[0_0_0_3px_rgba(108,77,255,0.18)]">
-                <span className="text-[var(--color-ns-muted)]">{icon(ICONS.search, 14)}</span>
+              <label className="flex cursor-text items-center gap-2 rounded-lg border border-[var(--color-ns-border)] bg-[var(--color-ns-card)] px-3 py-1.5 transition-colors focus-within:border-[var(--color-ns-purple)]/70 focus-within:bg-[var(--color-ns-raised)]">
+                <span className="text-[var(--color-ns-dim)]">{icon(ICONS.search, 14)}</span>
                 <input
                   ref={searchInputRef}
                   type="search"
@@ -668,10 +619,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                   onChange={(e) => setQuery(e.target.value)}
                   onKeyDown={(e) => e.key === "Escape" && e.currentTarget.blur()}
                   aria-label="Search songs, chords, or questions"
-                  placeholder="Search songs, chords, or questions…"
-                  className="w-48 bg-transparent text-[0.8125rem] text-[var(--color-ns-text)] placeholder:text-[var(--color-ns-dim)] focus:outline-none focus-visible:rounded-none focus-visible:shadow-none [&::-webkit-search-cancel-button]:hidden xl:w-64"
+                  placeholder="Search songs or chords…"
+                  className="w-48 bg-transparent text-[0.8125rem] text-[var(--color-ns-text)] placeholder:text-[var(--color-ns-dim)] focus:outline-none focus-visible:rounded-none focus-visible:shadow-none [&::-webkit-search-cancel-button]:hidden xl:w-60"
                 />
-                <kbd className="rounded border border-[var(--color-ns-border)] bg-[var(--color-ns-raised)] px-1.5 py-0.5 text-[0.625rem] font-mono text-[var(--color-ns-muted)]">
+                <kbd className="rounded border border-[var(--color-ns-border)] bg-[var(--color-ns-bg-2)] px-1.5 py-0.5 text-[0.625rem] font-mono text-[var(--color-ns-dim)]">
                   Ctrl K
                 </kbd>
               </label>
@@ -715,7 +666,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         )}
 
-        <main className={`min-w-0 flex-1 ${isChat ? "min-h-0" : ""}`}>{children}</main>
+        <main className={`min-w-0 flex-1 ${isChat ? "min-h-0 flex flex-col" : ""}`}>
+          <PageTransition routeKey={location.pathname}>{children}</PageTransition>
+        </main>
       </div>
 
       {/* Mobile bottom navigation with raised center upload action */}
@@ -728,7 +681,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link
               to="/upload"
               aria-label="Analyze a song"
-              className="-mt-3.5 flex h-11 w-11 items-center justify-center rounded-2xl border border-white/20 bg-gradient-to-br from-[var(--color-ns-purple)] to-[var(--color-ns-purple-light)] text-white shadow-[0_6px_16px_-4px_rgba(108,77,255,0.7)] transition-transform active:scale-95"
+              className="-mt-3 flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-[var(--color-ns-purple)] text-white shadow-md transition-transform active:scale-95"
             >
               {icon(ICONS.plus, 18)}
             </Link>

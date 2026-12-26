@@ -6,6 +6,7 @@ import type { AnalysisResult, ChordSegment } from "../../lib/api";
 import {
   beatInBar,
   chordColors,
+  chordFill,
   findNextSegmentIndex,
   findHeldSegmentIndex,
   formatTime,
@@ -274,7 +275,7 @@ export function LiveChordSync({
               style={{
                 left: `${(seg.start / duration) * 100}%`,
                 width: `${((seg.end - seg.start) / duration) * 100}%`,
-                background: chordColors(seg.chord).border,
+                background: chordFill(seg.chord).bg,
               }}
             />
           ))

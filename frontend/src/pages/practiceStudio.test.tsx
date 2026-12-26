@@ -255,7 +255,7 @@ describe("Leaving Practice cleans up", () => {
     await waitFor(() => expect(audio.analyserReads.count).toBeGreaterThan(0)); // the analyser loop is running
 
     // Leave the page.
-    await user.click(screen.getAllByRole("link", { name: /^Library/ })[0]);
+    await user.click(screen.getAllByRole("link", { name: /^My songs/ })[0]);
     await screen.findByRole("heading", { name: "Song Library" });
 
     // Scheduler stopped: nothing left running, every interval that was started was cleared.
@@ -280,7 +280,7 @@ describe("Leaving Practice cleans up", () => {
     expect(HTMLMediaElement.prototype.play).toHaveBeenCalled();
     const pausesBefore = vi.mocked(HTMLMediaElement.prototype.pause).mock.contexts.filter((c) => c === audioEl).length;
 
-    await user.click(screen.getAllByRole("link", { name: /^Library/ })[0]);
+    await user.click(screen.getAllByRole("link", { name: /^My songs/ })[0]);
     await screen.findByRole("heading", { name: "Song Library" });
 
     const pausesAfter = vi.mocked(HTMLMediaElement.prototype.pause).mock.contexts.filter((c) => c === audioEl).length;
@@ -293,7 +293,7 @@ describe("Leaving Practice cleans up", () => {
     await user.click(page().getByRole("button", { name: "Start Metronome" }));
     expect(intervals.active.size).toBe(1);
 
-    await user.click(screen.getAllByRole("link", { name: /^Library/ })[0]);
+    await user.click(screen.getAllByRole("link", { name: /^My songs/ })[0]);
     await screen.findByRole("heading", { name: "Song Library" });
     expect(intervals.active.size).toBe(0);
 

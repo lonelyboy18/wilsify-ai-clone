@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useMvp } from "../lib/MvpContext";
+import { Reveal } from "../components/Motion";
 
 interface ToolCard {
   name: string;
@@ -114,28 +115,25 @@ export function Tools() {
   ];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 md:px-8">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 md:px-8">
       {/* Header */}
-      <div className="mb-8">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-primary">
-          Integrated Musician Suite
-        </span>
-        <h1 className="mt-3 font-heading text-3xl font-bold tracking-tight text-[var(--color-ns-text)] sm:text-4xl">
+      <div className="mb-7 border-b border-[var(--color-ns-border)] pb-5">
+        <h1 className="font-heading text-2xl font-bold tracking-tight text-[var(--color-ns-text)] sm:text-3xl">
           All Studio Tools
         </h1>
         <p className="mt-1.5 max-w-2xl text-xs sm:text-sm text-[var(--color-ns-muted)]">
-          Eight specialized musician utilities connecting directly to your audio stems and MIR chord analysis.
+          Eight specialized utilities connected directly to your audio library and harmonic analysis engine.
         </p>
       </div>
 
       {/* Grid */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {tools.map((tool) => (
-          <Link
-            key={tool.name}
-            to={tool.to}
-            className="group flex flex-col justify-between rounded-2xl border border-[var(--color-ns-border)] bg-[var(--color-ns-card)] p-5 sm:p-6 shadow-sm transition-all hover:border-[var(--color-ns-border-strong)] hover:bg-[var(--color-ns-raised)] hover:-translate-y-0.5"
-          >
+        {tools.map((tool, index) => (
+          <Reveal key={tool.name} immediate delay={index * 45} className="flex">
+            <Link
+              to={tool.to}
+              className="motion-press group flex w-full flex-col justify-between rounded-2xl border border-[var(--color-ns-border)] bg-[var(--color-ns-card)] p-5 sm:p-6 shadow-sm transition-all hover:border-[var(--color-ns-border-strong)] hover:bg-[var(--color-ns-raised)] hover:-translate-y-0.5"
+            >
             <div>
               <div className="flex items-center justify-between">
                 <span
@@ -173,7 +171,8 @@ export function Tools() {
             <div className="mt-5 flex items-center gap-1.5 text-xs font-semibold text-primary group-hover:translate-x-1 transition-transform">
               Launch tool →
             </div>
-          </Link>
+            </Link>
+          </Reveal>
         ))}
       </div>
 

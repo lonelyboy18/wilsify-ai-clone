@@ -65,7 +65,7 @@ export function ChordSheet(props: Props) {
       ref={root}
       className="rounded-2xl border border-[var(--color-ns-border)] p-4 sm:p-6"
       style={{
-        colorScheme: light ? "light" : "dark",
+        colorScheme: light ? "light" : undefined, // otherwise follow the app theme
         background: light ? "#fbfaf7" : "var(--color-ns-card)",
         fontFamily: "'Plus Jakarta Sans', 'Inter', 'Noto Sans', 'Noto Sans Devanagari', system-ui, sans-serif",
         ["--color-ns-text" as string]: light ? "#16192b" : undefined,

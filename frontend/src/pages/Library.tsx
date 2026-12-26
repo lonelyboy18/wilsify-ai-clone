@@ -102,19 +102,16 @@ export function Library() {
       {/* Header section */}
       <div className="mb-6 flex flex-col justify-between gap-4 border-b border-[var(--color-ns-border)] pb-5 sm:flex-row sm:items-center">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center rounded-md border border-[var(--color-ns-amber)]/30 bg-[var(--color-ns-amber)]/10 px-2.5 py-0.5 text-[0.6875rem] font-semibold text-[var(--color-ns-amber)]">
-              Personal Collection
-            </span>
-            <span className="inline-flex items-center rounded-md border border-[var(--color-ns-border)] bg-[var(--color-ns-surface)] px-2.5 py-0.5 text-[0.6875rem] font-semibold text-[var(--color-ns-muted)]">
+          <div className="flex items-center gap-2.5">
+            <h1 className="font-heading text-xl sm:text-2xl font-bold tracking-tight text-[var(--color-ns-text)]">
+              Song Library
+            </h1>
+            <span className="inline-flex items-center rounded-md border border-[var(--color-ns-border)] bg-[var(--color-ns-raised)] px-2 py-0.5 font-mono text-[0.6875rem] font-semibold tabular-nums text-[var(--color-ns-muted)]">
               {items.length} {items.length === 1 ? "track" : "tracks"}
             </span>
           </div>
-          <h1 className="mt-2 font-heading text-xl sm:text-2xl font-semibold tracking-tight text-[var(--color-ns-text)]">
-            Song Library
-          </h1>
-          <p className="mt-0.5 text-xs sm:text-sm text-[var(--color-ns-muted)]">
-            Access your saved tracks, detected chord charts, and practice setups anytime.
+          <p className="mt-1 text-xs sm:text-sm text-[var(--color-ns-muted)]">
+            Access your saved tracks, chord sheets, and practice setups anytime.
           </p>
         </div>
 
@@ -122,7 +119,7 @@ export function Library() {
           <button
             type="button"
             onClick={() => navigate("/upload")}
-            className="btn-primary flex items-center gap-2 h-9 px-4 text-xs font-bold"
+            className="btn-primary min-h-[38px] px-4 py-2 text-xs"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <line x1="12" y1="5" x2="12" y2="19" />
@@ -134,16 +131,16 @@ export function Library() {
       </div>
 
       {/* Tabs & Search Row */}
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         {/* Category Tabs: All, Recent, Favorites, Practiced */}
-        <div className="flex h-9 items-center gap-1.5 rounded-xl border border-[var(--color-ns-border)] bg-[var(--color-ns-bg)] p-1">
+        <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[var(--color-ns-border)] bg-[var(--color-ns-bg-2)] p-1">
           <button
             type="button"
             onClick={() => setTab("all")}
-            className={`inline-flex h-7 items-center rounded-lg px-3 text-xs font-semibold transition-all ${
+            className={`inline-flex h-7 items-center rounded-lg px-3 text-xs font-semibold transition-colors ${
               tab === "all"
-                ? "bg-[var(--color-ns-amber)] text-[var(--color-ns-ink)] font-bold shadow-sm"
-                : "text-[var(--color-ns-muted)] hover:text-[var(--color-ns-text)]"
+                ? "border border-[var(--color-ns-border-strong)] bg-[var(--color-ns-raised)] text-[var(--color-ns-text)] shadow-sm"
+                : "border border-transparent text-[var(--color-ns-muted)] hover:text-[var(--color-ns-text)]"
             }`}
           >
             All ({items.length})
@@ -151,10 +148,10 @@ export function Library() {
           <button
             type="button"
             onClick={() => setTab("recent")}
-            className={`inline-flex h-7 items-center rounded-lg px-3 text-xs font-semibold transition-all ${
+            className={`inline-flex h-7 items-center rounded-lg px-3 text-xs font-semibold transition-colors ${
               tab === "recent"
-                ? "bg-[var(--color-ns-amber)] text-[var(--color-ns-ink)] font-bold shadow-sm"
-                : "text-[var(--color-ns-muted)] hover:text-[var(--color-ns-text)]"
+                ? "border border-[var(--color-ns-border-strong)] bg-[var(--color-ns-raised)] text-[var(--color-ns-text)] shadow-sm"
+                : "border border-transparent text-[var(--color-ns-muted)] hover:text-[var(--color-ns-text)]"
             }`}
           >
             Recent
@@ -162,26 +159,26 @@ export function Library() {
           <button
             type="button"
             onClick={() => setTab("favorites")}
-            className={`inline-flex h-7 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-all ${
+            className={`inline-flex h-7 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors ${
               tab === "favorites"
-                ? "bg-[var(--color-ns-amber)] text-[var(--color-ns-ink)] font-bold shadow-sm"
-                : "text-[var(--color-ns-muted)] hover:text-[var(--color-ns-text)]"
+                ? "border border-[var(--color-ns-border-strong)] bg-[var(--color-ns-raised)] text-[var(--color-ns-text)] shadow-sm"
+                : "border border-transparent text-[var(--color-ns-muted)] hover:text-[var(--color-ns-text)]"
             }`}
           >
             <span>Favorites</span>
-            {favCount > 0 && <span className="opacity-70 text-[0.625rem]">({favCount})</span>}
+            {favCount > 0 && <span className="font-mono text-[0.6875rem] text-[var(--color-ns-dim)]">({favCount})</span>}
           </button>
           <button
             type="button"
             onClick={() => setTab("practiced")}
-            className={`inline-flex h-7 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-all ${
+            className={`inline-flex h-7 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors ${
               tab === "practiced"
-                ? "bg-[var(--color-ns-amber)] text-[var(--color-ns-ink)] font-bold shadow-sm"
-                : "text-[var(--color-ns-muted)] hover:text-[var(--color-ns-text)]"
+                ? "border border-[var(--color-ns-border-strong)] bg-[var(--color-ns-raised)] text-[var(--color-ns-text)] shadow-sm"
+                : "border border-transparent text-[var(--color-ns-muted)] hover:text-[var(--color-ns-text)]"
             }`}
           >
             <span>Practiced</span>
-            {practicedCount > 0 && <span className="opacity-70 text-[0.625rem]">({practicedCount})</span>}
+            {practicedCount > 0 && <span className="font-mono text-[0.6875rem] text-[var(--color-ns-dim)]">({practicedCount})</span>}
           </button>
         </div>
 
@@ -206,7 +203,7 @@ export function Library() {
             onChange={(e) => setQuery(e.target.value)}
             aria-label="Filter your saved songs"
             placeholder="Search saved songs…"
-            className="h-9 w-full rounded-xl border border-[var(--color-ns-border)] bg-[var(--color-ns-bg-2)] pl-9 pr-8 text-xs text-[var(--color-ns-text)] placeholder:text-[var(--color-ns-muted)] focus:border-[var(--color-ns-amber)]/60 focus:outline-none transition-all"
+            className="h-9 w-full rounded-lg border border-[var(--color-ns-border)] bg-[var(--color-ns-card)] pl-9 pr-8 text-xs text-[var(--color-ns-text)] placeholder:text-[var(--color-ns-dim)] focus:border-[var(--color-ns-purple)]/60 focus:outline-none transition-colors"
           />
           {query && (
             <button

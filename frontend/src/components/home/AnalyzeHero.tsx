@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { chordFill } from "../../lib/chordSync";
+import { useSettings } from "../../lib/settings/settingsContext";
 import { ICON, Icon } from "./icons";
-import { AudioReactiveWaveform } from "./AudioReactiveWaveform";
 
-const FORMATS = ["MP3", "WAV", "M4A", "FLAC", "MP4", "MOV", "WEBM"];
-const WAVE_BARS = 26;
+const FORMATS = "MP3, WAV, M4A, FLAC, MP4, MOV or WEBM, up to 100 MB";
 
 interface AnalyzeHeroProps {
   onPickFile: () => void;
@@ -11,93 +11,232 @@ interface AnalyzeHeroProps {
   onTrySample: () => void;
 }
 
-/** Faded electric-guitar neck + body drawn behind the top-right of the hero card. */
-function GuitarBackdrop() {
-  const frets = Array.from({ length: 12 }, (_, i) => 70 + i * 34 - i * i * 0.6);
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 640 360"
-      preserveAspectRatio="xMaxYMin slice"
-      className="hero-art pointer-events-none absolute right-0 top-0 h-full w-[68%] opacity-70"
-    >
-      <defs>
-        <linearGradient id="heroNeck" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#1A1033" />
-          <stop offset="100%" stopColor="#2A1748" />
-        </linearGradient>
-        <radialGradient id="heroBody" cx="0.35" cy="0.45" r="0.7">
-          <stop offset="0%" stopColor="#2B1A4F" />
-          <stop offset="70%" stopColor="#140C2A" />
-          <stop offset="100%" stopColor="#0A0718" />
-        </radialGradient>
-        <linearGradient id="heroFadeGrad" x1="1" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="white" stopOpacity="1" />
-          <stop offset="55%" stopColor="white" stopOpacity="0.55" />
-          <stop offset="100%" stopColor="white" stopOpacity="0" />
-        </linearGradient>
-        <mask id="heroFade">
-          <rect width="640" height="360" fill="url(#heroFadeGrad)" />
-        </mask>
-      </defs>
+/** A short progression, coloured the way Wilsify colours a real song. */
+const PREVIEW = [
+  { symbol: "G", notes: "G, B, D", kind: "Major chord", start: 0, beats: 3 },
+  { symbol: "Em", notes: "E, G, B", kind: "Minor chord", start: 3, beats: 3 },
+  { symbol: "Cadd9", notes: "C, E, G, D", kind: "Major with an added note", start: 6, beats: 3 },
+  { symbol: "Am7", notes: "A, C, E, G", kind: "Minor with a 7th", start: 9, beats: 3 },
+  { symbol: "Dsus4", notes: "D, G, A", kind: "Quick passing chord", start: 12, beats: 1 },
+  { symbol: "D", notes: "D, F#, A", kind: "Major chord", start: 13, beats: 3 },
+];
+const BEATS = 16;
+const SWEEP_MS = 12_000;
+const chordAt = (beat: number) => Math.max(0, PREVIEW.findLastIndex((c) => c.start <= beat));
 
-      <g mask="url(#heroFade)">
-        {/* Body */}
-        <path
-          d="M560,-40 C640,-30 700,40 680,120 C665,180 610,200 560,190 C520,182 500,150 470,140 C440,130 430,90 460,60 C490,30 500,-45 560,-40 Z"
-          fill="url(#heroBody)"
-          stroke="#C04CFF"
-          strokeOpacity="0.35"
-          strokeWidth="1.5"
-        />
-        {/* Neck */}
-        <g transform="rotate(-14 300 60)">
-          <rect x="20" y="30" width="470" height="52" rx="4" fill="url(#heroNeck)" />
-          {frets.map((x, i) => (
-            <line
-              key={i}
-              x1={x}
-              y1="30"
-              x2={x}
-              y2="82"
-              stroke="#E879F9"
-              strokeOpacity="0.45"
-              strokeWidth="1.6"
-            />
-          ))}
-          {[0, 1, 2, 3, 4, 5].map((s) => (
-            <line
-              key={s}
-              x1="0"
-              y1={36 + s * 8}
-              x2="560"
-              y2={36 + s * 8}
-              stroke="#F0E6FF"
-              strokeOpacity={0.28 + s * 0.04}
-              strokeWidth={0.6 + s * 0.2}
-            />
-          ))}
-        </g>
-      </g>
+const BARS_PER_BEAT = 6;
+/** Repeatable "randomness", so the drawing is the same on every visit. */
+const wobble = (i: number, seed: number) => Math.abs(Math.sin(i * 12.9898 + seed * 78.233) * 43758.5453) % 1;
+
+/** Each part is drawn the way it behaves: drums hit on the beat, bass and keys follow the chords, the voice sings in phrases. */
+const PARTS: { name: string; color: string; level: (beat: number, i: number) => number }[] = [
+  {
+    name: "Vocals",
+    color: "light-dark(#1456e0, #5b93ff)",
+    level: (beat, i) => Math.max(0.06, Math.sin((beat % 5.5) * 0.66) * (0.55 + 0.45 * wobble(i, 1)) * (beat % 5.5 < 4.7 ? 1 : 0)),
+  },
+  {
+    name: "Guitar",
+    color: "light-dark(#2f9fe0, #7fdcff)",
+    level: (beat, i) => (0.85 - 0.6 * ((beat * 2) % 1)) * (0.6 + 0.4 * wobble(i, 2)),
+  },
+  {
+    name: "Keys",
+    color: "light-dark(#0b2f86, #a9c5ff)",
+    level: (beat, i) => 0.62 * Math.exp(-(beat - PREVIEW[chordAt(beat)].start) * 0.35) + 0.16 * wobble(i, 3) + 0.08,
+  },
+  {
+    name: "Bass",
+    color: "light-dark(#6f9bf5, #3f78ee)",
+    level: (beat, i) => 0.75 * Math.exp(-(beat % 1.5) * 0.7) + 0.1 * wobble(i, 4),
+  },
+  {
+    name: "Drums",
+    color: "#ffb423",
+    level: (beat, i) => (Math.floor(beat) % 2 ? 1 : 0.8) * Math.exp(-(beat % 1) * 5) + 0.28 * Math.exp(-((beat + 0.5) % 1) * 7) + 0.05 * wobble(i, 5),
+  },
+];
+
+const WAVES = PARTS.map((part) =>
+  Array.from({ length: BEATS * BARS_PER_BEAT }, (_, i) => {
+    const half = Math.max(1, Math.min(1, part.level(i / BARS_PER_BEAT, i)) * 14);
+    return `M${i * 4 + 2} ${(15 - half).toFixed(1)}V${(15 + half).toFixed(1)}`;
+  }).join("")
+);
+
+function Wave({ d, className }: { d: string; className?: string }) {
+  return (
+    <svg viewBox={`0 0 ${BEATS * BARS_PER_BEAT * 4} 30`} preserveAspectRatio="none" className={`absolute inset-0 h-full w-full ${className ?? ""}`} aria-hidden="true">
+      <path d={d} stroke="currentColor" strokeWidth={2.4} fill="none" />
     </svg>
   );
 }
 
-/** What an analysis gives you — labels only, staggered beside the waveform. */
-const FEATURES: { label: string; icon: keyof typeof ICON; offset: string }[] = [
-  { label: "Key", icon: "key", offset: "ml-7" },
-  { label: "BPM", icon: "metronome", offset: "ml-0" },
-  { label: "Chords", icon: "chords", offset: "ml-1" },
-  { label: "Scale", icon: "scale", offset: "ml-8" },
-];
+/** One song with its chords and every instrument. The line keeps playing through it until paused or a chord is picked. */
+function SongPreview({ playing, setPlaying }: { playing: boolean; setPlaying: (on: boolean) => void }) {
+  const { reduceMotion } = useSettings();
+  const [picked, setPicked] = useState(0);
+  const [muted, setMuted] = useState<string[]>([]);
+  const song = useRef<HTMLDivElement>(null);
+  const at = useRef(0);
+  const chord = PREVIEW[picked];
+
+  function moveTo(beat: number) {
+    at.current = beat;
+    const el = song.current;
+    if (!el) return;
+    el.style.setProperty("--at", `${(beat / BEATS) * 100}%`);
+    PARTS.forEach((part, i) => el.style.setProperty(`--level-${i}`, Math.min(1, part.level(beat, Math.floor(beat * BARS_PER_BEAT))).toFixed(2)));
+  }
+
+  useEffect(() => {
+    if (!playing || reduceMotion) {
+      moveTo(at.current);
+      return;
+    }
+    let frame = 0;
+    let before = performance.now();
+    const step = (now: number) => {
+      // A hidden tab stops the frames; the cap keeps the line from jumping when it comes back.
+      const beat = (at.current + (Math.min(100, Math.max(0, now - before)) / SWEEP_MS) * BEATS) % BEATS;
+      before = now;
+      moveTo(beat);
+      setPicked(chordAt(beat));
+      frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [playing, reduceMotion]);
+
+  function pick(i: number) {
+    setPlaying(false);
+    setPicked(i);
+    moveTo(PREVIEW[i].start + PREVIEW[i].beats / 2);
+  }
+
+  return (
+    <div className="min-w-0 rounded-[24px] bg-[var(--color-ns-card)] p-5 shadow-[0_24px_48px_-28px_rgba(5,20,70,0.45)] @min-[1000px]:p-6">
+      <div className="flex items-end justify-between gap-4">
+        <p key={picked} className="hero-chord font-heading text-[3rem] font-extrabold leading-none text-[var(--color-ns-text)]" style={{ letterSpacing: "-0.05em" }}>
+          {chord.symbol}
+        </p>
+        <p className="text-right text-[0.8125rem] leading-snug text-[var(--color-ns-muted)]">
+          {chord.kind}
+          <span className="block text-[0.9375rem] font-bold text-[var(--color-ns-text)]">{chord.notes}</span>
+        </p>
+      </div>
+
+      <div className="mt-5 grid grid-cols-[52px_1fr] gap-x-2" style={{ gridTemplateRows: "44px auto" }}>
+        {!reduceMotion && (
+          <button
+            type="button"
+            onClick={() => setPlaying(!playing)}
+            aria-label={playing ? "Pause the animation" : "Play the animation"}
+            className="motion-press flex h-11 w-11 items-center justify-center rounded-full bg-[var(--color-ns-raised)] text-[var(--color-ns-text)] hover:bg-[var(--color-ns-hover)] focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              {playing ? <path d="M3 2h3.4v12H3zM9.6 2H13v12H9.6z" /> : <path d="M4 1.8v12.4L14 8z" />}
+            </svg>
+          </button>
+        )}
+        <div role="group" aria-label="Example song. Pick a chord" className="col-start-2 flex gap-[3px]">
+          {PREVIEW.map((c, i) => {
+            const quick = c.beats === 1;
+            const block = chordFill(c.symbol, quick);
+            return (
+              <button
+                key={c.symbol}
+                type="button"
+                onClick={() => pick(i)}
+                aria-pressed={i === picked}
+                aria-label={`${c.symbol}: ${c.notes}`}
+                className="flex min-w-0 items-center justify-center rounded-[9px] font-heading text-xs font-extrabold tracking-tight transition-shadow duration-150 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 @min-[1000px]:text-sm"
+                style={{
+                  flex: `${c.beats} 1 0`,
+                  background: block.bg,
+                  color: block.fg,
+                  boxShadow: i === picked ? "0 0 0 2px var(--color-ns-card), 0 0 0 4px var(--color-ns-text)" : undefined,
+                }}
+              >
+                <span className={quick ? "text-[0.625rem] [writing-mode:vertical-rl]" : undefined}>{c.symbol}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="row-start-2 mt-3 flex flex-col gap-1">
+          {PARTS.map((part) => {
+            const off = muted.includes(part.name);
+            return (
+              <button
+                key={part.name}
+                type="button"
+                aria-pressed={!off}
+                onClick={() => setMuted((m) => (off ? m.filter((n) => n !== part.name) : [...m, part.name]))}
+                className={`h-8 rounded-md text-left text-[0.8125rem] font-semibold hover:text-[var(--color-ns-text)] focus-visible:outline-2 ${
+                  off ? "text-[var(--color-ns-dim)] line-through" : "text-[var(--color-ns-muted)]"
+                }`}
+              >
+                {part.name}
+              </button>
+            );
+          })}
+        </div>
+
+        <div ref={song} className="relative row-start-2 mt-3 flex flex-col gap-1" style={{ ["--at" as string]: "0%" }}>
+          {PARTS.map((part, i) => (
+            <div key={part.name} className="hero-lane relative h-8 transition-opacity duration-200" style={{ animationDelay: `${250 + i * 90}ms`, color: part.color, opacity: muted.includes(part.name) ? 0.12 : 1 }}>
+              <Wave d={WAVES[i]} className="opacity-30" />
+              <Wave d={WAVES[i]} className="[clip-path:inset(0_calc(100%-var(--at))_0_0)]" />
+              <span
+                aria-hidden="true"
+                className="absolute top-1/2 z-10 -ml-1.5 -mt-1.5 h-3 w-3 rounded-full border-2 border-[var(--color-ns-card)] bg-current"
+                style={{ left: "var(--at)", transform: `scale(calc(0.7 + var(--level-${i}, 0) * 0.9))` }}
+              />
+            </div>
+          ))}
+          <span aria-hidden="true" className="absolute -bottom-1 -top-2 w-0.5 -translate-x-1/2 rounded-full bg-[var(--color-ns-text)]" style={{ left: "var(--at)" }} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Five strings swinging behind the banner. Each one repeats every 400 units, so sliding by 400 loops cleanly. */
+const STRINGS = [0, 1, 2, 3, 4].map((n) => {
+  const y = 60 + n * 34;
+  const swing = 16 + n * 5;
+  return { d: `M0 ${y}q100 ${-swing} 200 0t200 0t200 0t200 0t200 0t200 0t200 0t200 0`, seconds: 11 + n * 3 };
+});
+
+function Strings({ playing }: { playing: boolean }) {
+  return (
+    <svg viewBox="0 0 1200 260" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-0 h-4/5 w-full" aria-hidden="true">
+      {STRINGS.map((string, i) => (
+        <path
+          key={i}
+          d={string.d}
+          className="hero-string"
+          style={{ animationDuration: `${string.seconds}s`, animationPlayState: playing ? "running" : "paused" }}
+          fill="none"
+          stroke="light-dark(#8db6ff, #3b62c4)"
+          strokeOpacity={0.55 - i * 0.07}
+          strokeWidth={1 + i * 0.45}
+          vectorEffect="non-scaling-stroke"
+        />
+      ))}
+    </svg>
+  );
+}
 
 export function AnalyzeHero({ onPickFile, onDropFile, onTrySample }: AnalyzeHeroProps) {
   const [dragging, setDragging] = useState(false);
+  const [playing, setPlaying] = useState(true);
 
   return (
     <section
       aria-labelledby="analyze-hero-title"
-      className="@container relative overflow-hidden rounded-2xl border border-[var(--color-ns-border)] bg-gradient-to-br from-[var(--color-ns-card)] via-[var(--color-ns-bg-2)] to-[var(--color-ns-bg-2)] p-6 shadow-2xl sm:p-8"
+      className="@container relative overflow-hidden rounded-[28px] bg-[var(--hero-bg)]"
       onDragOver={(e) => {
         e.preventDefault();
         setDragging(true);
@@ -112,102 +251,48 @@ export function AnalyzeHero({ onPickFile, onDropFile, onTrySample }: AnalyzeHero
         if (file) onDropFile(file);
       }}
     >
-      {/* Background guitar art and ambient glow */}
-      <GuitarBackdrop />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-16 -top-16 h-80 w-80 rounded-full bg-[var(--color-ns-purple)]/15 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute right-1/4 -bottom-16 h-64 w-64 rounded-full bg-[var(--color-ns-cyan)]/10 blur-3xl"
-      />
+      <Strings playing={playing} />
 
-      <div className="relative z-10 grid items-center gap-8 @min-[600px]:grid-cols-[minmax(0,1fr)_auto] @min-[900px]:gap-12">
-        {/* Heading and CTAs */}
-        <div className="min-w-0">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-ns-purple)]/35 bg-[var(--color-ns-purple)]/12 px-3 py-1 text-[0.6875rem] font-bold uppercase tracking-wider text-[var(--color-violet-soft)]">
-            <span className="text-[0.75rem]">✦</span>
-            <span>AI Powered</span>
-          </div>
-
+      <div className="relative grid gap-8 p-6 @min-[760px]:grid-cols-[1fr_1.05fr] @min-[760px]:items-center @min-[760px]:gap-10 @min-[760px]:p-10">
+        <div>
           <h2
             id="analyze-hero-title"
-            className="mt-4 font-heading text-3xl font-extrabold leading-[1.1] tracking-tight text-[var(--color-ns-text)] sm:text-4xl @min-[900px]:text-[2.625rem]"
+            className="font-heading text-[2.5rem] font-extrabold leading-[1.02] text-[var(--color-ns-text)] @min-[1000px]:text-[3.375rem]"
+            style={{ letterSpacing: "-0.045em" }}
           >
-            Analyze{" "}
-            <span className="bg-gradient-to-r from-[var(--color-ns-purple)] via-[var(--color-ns-purple-light)] to-[var(--color-violet-soft)] bg-clip-text text-transparent">
-              your next song
-            </span>
+            <span className="hero-line">Hear a song.</span> <span className="hero-line [animation-delay:120ms]">See every chord.</span>
           </h2>
-
-          <p className="mt-3.5 max-w-md text-[0.9375rem] leading-relaxed text-[var(--color-ns-muted)]">
-            Upload audio or video and instantly discover its key, BPM, chords and more.
+          <p className="mt-4 max-w-[400px] text-[1.0625rem] leading-relaxed text-[var(--color-ns-muted)]">
+            Give Wilsify a song and it shows the key, the tempo and which chord to play at every second.
           </p>
-
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <button
-              type="button"
-              onClick={onPickFile}
-              className="ns-btn-primary flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-bold shadow-[0_6px_24px_rgba(108,77,255,0.5)] transition-transform hover:scale-[1.03] active:scale-95"
-            >
-              <Icon size={17}>{ICON.upload}</Icon>
-              <span>Upload Song</span>
+          <div className="mt-6 flex flex-wrap gap-2.5">
+            <button type="button" onClick={onPickFile} className="ns-btn-primary motion-press min-h-[50px] px-6 text-base">
+              Upload a song
             </button>
-
             <button
               type="button"
               onClick={onTrySample}
-              className="ns-btn-secondary flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-colors hover:bg-[var(--color-ns-hover)]"
+              className="motion-press min-h-[50px] rounded-[14px] bg-[var(--color-ns-card)] px-5 text-base font-bold text-[var(--color-ns-text)] hover:bg-[var(--color-ns-raised)]"
             >
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--color-ns-text)]/10">
-                <Icon size={12} className="text-[var(--color-ns-text)]">
-                  {ICON.play}
-                </Icon>
-              </span>
-              <span>Try Sample Track</span>
+              Try a sample
             </button>
           </div>
-
-          <p className="mt-5 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[0.7188rem] font-medium text-[var(--color-ns-muted)]">
-            {FORMATS.map((f) => (
-              <span key={f}>{f}</span>
-            ))}
-            <span className="text-[var(--color-ns-dim)]">(Max 100 MB)</span>
-          </p>
+          <p className="mt-4 text-[0.8125rem] leading-relaxed text-[var(--color-ns-muted)]">Or drop a file here: {FORMATS}</p>
         </div>
 
-        {/* Feature labels beside the waveform */}
-        <div className="flex items-center justify-center @min-[600px]:justify-end" aria-label="Detects key, BPM, chords and scale">
-          <ul className="relative z-10 -mr-5 flex shrink-0 flex-col gap-2.5">
-            {FEATURES.map((f) => (
-              <li
-                key={f.label}
-                className={`${f.offset} flex w-fit items-center gap-2 rounded-lg border border-[var(--color-ns-cyan)]/20 bg-[var(--color-ns-card)]/85 px-2.5 py-1.5 text-[0.75rem] font-semibold text-[var(--color-ns-text)] shadow-[0_4px_14px_rgba(0,0,0,0.35)] backdrop-blur-md`}
-              >
-                <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[var(--color-ns-cyan)]/12 text-[var(--color-ns-cyan)]">
-                  <Icon size={12}>{ICON[f.icon]}</Icon>
-                </span>
-                {f.label}
-              </li>
-            ))}
-          </ul>
-          <div className="w-[190px] shrink-0 @min-[900px]:w-[220px]">
-            <AudioReactiveWaveform barCount={WAVE_BARS} seed="wilsify-hero" height={180} />
-          </div>
-        </div>
+        <SongPreview playing={playing} setPlaying={setPlaying} />
       </div>
 
       {dragging && (
         <div
-          className="pointer-events-none absolute inset-2 z-30 flex items-center justify-center rounded-xl border-2 border-dashed border-[var(--color-ns-purple-light)] bg-[var(--color-ns-bg)]/90 backdrop-blur-sm"
+          className="pointer-events-none absolute inset-2 z-30 flex items-center justify-center rounded-[22px] border-2 border-dashed border-[var(--color-ns-purple-light)] bg-[var(--color-ns-bg)]/95"
           role="status"
         >
           <p className="flex items-center gap-2 font-heading text-lg font-bold text-[var(--color-ns-text)]">
-            <Icon size={22} className="text-[var(--color-ns-purple-light)]">
+            <Icon size={20} className="text-[var(--color-ns-purple-light)]">
               {ICON.upload}
             </Icon>
-            Drop song to start analysis
+            Drop audio or video to start analysis
           </p>
         </div>
       )}

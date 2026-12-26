@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { AnimatedNumber, Reveal } from "../components/Motion";
 import {
   getAllSessions,
   getTimePerSong,
@@ -20,7 +21,7 @@ interface Achievement {
   id: string;
   title: string;
   desc: string;
-  icon: string;
+  icon: React.ReactNode;
   unlocked: boolean;
   progress: string;
 }
@@ -49,7 +50,13 @@ export function Dashboard() {
       id: "first-note",
       title: "First Note",
       desc: "Complete your first practice session",
-      icon: "🎵",
+      icon: (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M9 18V5l12-2v13" />
+          <circle cx="6" cy="18" r="3" />
+          <circle cx="18" cy="16" r="3" />
+        </svg>
+      ),
       unlocked: sessions.length >= 1,
       progress: sessions.length >= 1 ? "Complete" : "0/1 sessions",
     },
@@ -57,7 +64,11 @@ export function Dashboard() {
       id: "streak-master",
       title: "Rhythm Keeper",
       desc: "Maintain a 3-day practice streak",
-      icon: "🔥",
+      icon: (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M12 22c4.4 0 7-3.1 7-7.2 0-3.2-2-6.1-4.8-8.8-.2 2-1.1 3.4-2.2 4.1-.3-3.1-1.9-5.8-4.5-7.6.1 3.3-2.5 5.6-2.5 10.3C5 18.8 7.8 22 12 22Z" />
+        </svg>
+      ),
       unlocked: streak >= 3,
       progress: `${Math.min(streak, 3)}/3 days`,
     },
@@ -65,7 +76,11 @@ export function Dashboard() {
       id: "mastery-xp",
       title: "Rising Virtuoso",
       desc: "Accumulate 250+ Practice XP",
-      icon: "⭐",
+      icon: (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+        </svg>
+      ),
       unlocked: xp >= 250,
       progress: `${Math.min(xp, 250)}/250 XP`,
     },
@@ -73,7 +88,11 @@ export function Dashboard() {
       id: "speed-demon",
       title: "Tempo Explorer",
       desc: "Practice songs at 1.25x or higher tempo",
-      icon: "⚡",
+      icon: (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+        </svg>
+      ),
       unlocked: sessions.some((s) => s.tempoUsed > 1),
       progress: sessions.some((s) => s.tempoUsed > 1) ? "Unlocked" : "Try 1.25x",
     },
@@ -124,7 +143,7 @@ export function Dashboard() {
       </div>
 
       {/* 4 Core Stat Cards */}
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <Reveal immediate className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <div className="rounded-2xl border border-[var(--color-ns-border)] bg-[var(--color-ns-card)] p-5 shadow-sm">
           <div className="flex items-center justify-between">
             <span className="text-[0.6875rem] font-semibold uppercase tracking-wider text-[var(--color-ns-muted)]">Practice Time</span>
@@ -136,7 +155,7 @@ export function Dashboard() {
             </span>
           </div>
           <p className="mt-3 font-heading text-2xl font-bold tracking-tight text-primary sm:text-3xl">
-            {formatMinutes(totalSeconds)}
+            <AnimatedNumber value={totalSeconds} format={(s) => formatMinutes(Math.round(s))} />
           </p>
           <p className="mt-1 text-xs text-[var(--color-ns-muted)]">Total invested practice</p>
         </div>
@@ -151,7 +170,7 @@ export function Dashboard() {
             </span>
           </div>
           <p className="mt-3 font-heading text-2xl font-bold tracking-tight text-secondary sm:text-3xl">
-            {sessions.length}
+            <AnimatedNumber value={sessions.length} />
           </p>
           <p className="mt-1 text-xs text-[var(--color-ns-muted)]">Logged practice runs</p>
         </div>
@@ -164,7 +183,7 @@ export function Dashboard() {
             </span>
           </div>
           <p className="mt-3 font-heading text-2xl font-bold tracking-tight text-ns-mint sm:text-3xl">
-            {avgAccuracy}%
+            <AnimatedNumber value={avgAccuracy} format={(n) => `${Math.round(n)}%`} />
           </p>
           <p className="mt-1 text-xs text-[var(--color-ns-muted)]">Pitch & chord hit rate</p>
         </div>
@@ -173,15 +192,17 @@ export function Dashboard() {
           <div className="flex items-center justify-between">
             <span className="text-[0.6875rem] font-semibold uppercase tracking-wider text-[var(--color-ns-muted)]">Current Streak</span>
             <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-pink/30 bg-pink/10 text-pink">
-              🔥
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 22c4.4 0 7-3.1 7-7.2 0-3.2-2-6.1-4.8-8.8-.2 2-1.1 3.4-2.2 4.1-.3-3.1-1.9-5.8-4.5-7.6.1 3.3-2.5 5.6-2.5 10.3C5 18.8 7.8 22 12 22Z" />
+              </svg>
             </span>
           </div>
           <p className="mt-3 font-heading text-2xl font-bold tracking-tight text-pink sm:text-3xl">
-            {streak} {streak === 1 ? "Day" : "Days"}
+            <AnimatedNumber value={streak} format={(n) => `${Math.round(n)} ${streak === 1 ? "Day" : "Days"}`} />
           </p>
           <p className="mt-1 text-xs text-[var(--color-ns-muted)]">{xp} total mastery XP</p>
         </div>
-      </div>
+      </Reveal>
 
       {/* Row 2: Practice Chart & Skill Breakdown */}
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -354,7 +375,15 @@ export function Dashboard() {
                     : "border-[var(--color-ns-border)] bg-[var(--color-ns-raised)] opacity-60"
                 }`}
               >
-                <span className="text-2xl flex-shrink-0">{ach.icon}</span>
+                <span
+                  className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg border ${
+                    ach.unlocked
+                      ? "border-primary/30 bg-primary/15 text-[var(--color-ns-purple-light)]"
+                      : "border-[var(--color-ns-border)] bg-[var(--color-ns-card)] text-[var(--color-ns-dim)]"
+                  }`}
+                >
+                  {ach.icon}
+                </span>
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
                     <h3 className="font-heading text-xs font-bold text-[var(--color-ns-text)]">{ach.title}</h3>
@@ -398,9 +427,9 @@ export function Dashboard() {
                 return (
                   <div
                     key={dayNum}
-                    className={`flex h-8 w-full items-center justify-center rounded-lg transition-all ${
+                    className={`flex h-8 w-full items-center justify-center rounded-lg transition-colors ${
                       hasSession
-                        ? "bg-primary font-bold text-white shadow-[0_0_10px_rgba(108,77,255,0.4)]"
+                        ? "bg-primary font-bold text-white"
                         : isToday
                         ? "border border-secondary text-secondary font-bold"
                         : "text-[var(--color-ns-muted)] hover:bg-white/5"

@@ -7,6 +7,7 @@
 import { DEFAULT_SETTINGS, type Settings, type SkillLevel } from "./model";
 
 const STORAGE_KEY = "wilsify_settings_v1";
+const THEME_MIGRATION_KEY = "wilsify_theme_v2_light_blue";
 const LEGACY_ACCOUNT_KEY = "wilsify_account_v1";
 const CHANGED_EVENT = "wilsify:settings-changed";
 
@@ -56,7 +57,22 @@ export const settingsService = {
   load(): Settings {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) return mergeDefaults(DEFAULT_SETTINGS, JSON.parse(raw));
+      if (raw) {
+        const merged = mergeDefaults(DEFAULT_SETTINGS, JSON.parse(raw));
+        // One-time upgrade from the legacy dark/violet default to the new Light Blue & White studio theme.
+        if (!localStorage.getItem(THEME_MIGRATION_KEY)) {
+          localStorage.setItem(THEME_MIGRATION_KEY, "1");
+          if (merged.app.appearance === "dark" && merged.app.accent === "violet") {
+            const upgraded: Settings = {
+              ...merged,
+              app: { ...merged.app, appearance: "light", accent: "blue" },
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(upgraded));
+            return upgraded;
+          }
+        }
+        return merged;
+      }
     } catch {
       // Corrupt or blocked storage: fall through to defaults.
     }

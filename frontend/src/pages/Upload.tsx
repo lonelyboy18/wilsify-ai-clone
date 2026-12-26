@@ -354,19 +354,16 @@ export function Upload() {
 
   return (
     <div className="mx-auto flex min-h-[calc(100vh-140px)] max-w-2xl flex-col justify-center px-4 py-8 sm:px-6 sm:py-12">
-      <div className="mb-8 text-center sm:mb-10">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-ns-blue/30 bg-ns-blue/10 px-3 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-ns-blue">
-          Audio & Video MIR Analysis
-        </span>
-        <h1 className="mt-3 font-heading text-3xl font-bold tracking-tight text-content sm:text-4xl">
+      <div className="mb-7 text-center sm:mb-8">
+        <h1 className="font-heading text-2xl font-bold tracking-tight text-content sm:text-3xl">
           Select media
         </h1>
-        <p className="mx-auto mt-2.5 max-w-lg text-sm leading-relaxed text-content-muted">
-          Record yourself live, pick a file, or paste a link from YouTube, Instagram, TikTok, Facebook, X, SoundCloud, Suno and more. Wilsify AI extracts the audio and detects chords, key, and tempo.
+        <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-content-muted">
+          Record live, choose an audio or video file, or paste a link. Wilsify extracts the audio and maps its key, tempo, and chords.
         </p>
       </div>
 
-      <div className="glass-card relative overflow-hidden p-6 sm:p-8 border border-ns-border bg-ns-card rounded-2xl shadow-xl">
+      <div className="ns-card relative overflow-hidden p-5 sm:p-7">
         <input
           ref={fileInputRef}
           type="file"
@@ -412,10 +409,10 @@ export function Upload() {
                       }
                     : undefined
                 }
-                className={`flex flex-col items-center gap-2 rounded-2xl border px-3 py-5 text-center transition-all disabled:cursor-not-allowed disabled:opacity-60 sm:py-6 ${
+                className={`motion-press flex flex-col items-center gap-2 rounded-xl border px-3 py-4 text-center disabled:cursor-not-allowed disabled:opacity-60 sm:py-5 ${
                   active
-                    ? "border-primary/60 bg-primary/10 text-content shadow-[0_4px_20px_rgba(108,77,255,0.25)]"
-                    : "border-ns-border bg-white/[0.02] text-content-muted hover:border-ns-border-strong hover:bg-white/[0.04] hover:text-content"
+                    ? "border-primary/60 bg-primary/10 text-content"
+                    : "border-ns-border bg-ns-bg-2/70 text-content-muted hover:border-ns-border-strong hover:bg-ns-raised hover:text-content"
                 }`}
               >
                 <span className={active ? (s.id === "social" ? "text-[#FF4D5E]" : "text-primary") : ""}>{s.icon}</span>
@@ -500,7 +497,7 @@ export function Upload() {
         <>
         {/* Selected File Card */}
         {selectedFile && (
-          <div className="mt-4 flex items-center justify-between rounded-xl border border-primary/30 bg-primary/10 p-3.5">
+          <div className="motion-enter mt-4 flex items-center justify-between rounded-xl border border-primary/30 bg-primary/10 p-3.5">
             <div className="flex items-center gap-3 min-w-0">
               <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-primary/20 text-primary">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
@@ -520,7 +517,7 @@ export function Upload() {
                   Invalid
                 </span>
               ) : (
-                <span className="rounded-full bg-ns-mint/15 px-2.5 py-0.5 text-[0.6875rem] font-semibold text-ns-mint">
+                <span className="motion-pop rounded-full bg-ns-mint/15 px-2.5 py-0.5 text-[0.6875rem] font-semibold text-ns-mint">
                   Ready
                 </span>
               )}
@@ -570,7 +567,7 @@ export function Upload() {
             </div>
           </div>
           {usingSample && (
-            <span className="rounded-full bg-primary/20 px-2.5 py-0.5 text-[0.6875rem] font-semibold text-primary">
+            <span className="motion-pop rounded-full bg-primary/20 px-2.5 py-0.5 text-[0.6875rem] font-semibold text-primary">
               Selected
             </span>
           )}
@@ -623,7 +620,7 @@ export function Upload() {
           type="button"
           onClick={handleAnalyze}
           disabled={!canAnalyze}
-          className="btn-primary mt-6 w-full py-3.5 text-sm sm:text-base font-bold shadow-[0_4px_24px_rgba(108,77,255,0.4)]"
+          className="btn-primary motion-press mt-6 w-full py-3 text-sm font-semibold sm:text-[0.9375rem]"
         >
           Analyze Song
         </button>

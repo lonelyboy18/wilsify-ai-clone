@@ -174,6 +174,22 @@ export function chordHue(symbol: string): number {
   return (200 + step * 30) % 360;
 }
 
+export type ChordFamily = "major" | "minor" | "extra";
+
+/** What a chord is made of: a plain major, a plain minor, or a chord with other or extra notes (7, sus, add9, dim …). */
+export function chordFamily(symbol: string): ChordFamily {
+  const kind = /^[A-G][#b♯♭]?(.*?)(?:\/[A-G][#b♯♭]?)?$/.exec(symbol.trim())?.[1] ?? "";
+  if (kind === "" || kind === "maj" || kind === "M") return "major";
+  return kind === "m" || kind === "min" ? "minor" : "extra";
+}
+
+/** Solid block colours by chord family. Quick or passing chords are amber whatever they are made of. */
+export function chordFill(symbol: string, quick = false): { bg: string; fg: string } {
+  if (quick) return { bg: "var(--chord-quick)", fg: "var(--chord-ink)" };
+  const family = chordFamily(symbol);
+  return { bg: `var(--chord-${family})`, fg: family === "extra" ? "var(--chord-ink)" : "#ffffff" };
+}
+
 export function chordColors(symbol: string) {
   const hue = chordHue(symbol);
   const minor = /^[A-G][#b♯♭]?m(?!aj)/.test(symbol);

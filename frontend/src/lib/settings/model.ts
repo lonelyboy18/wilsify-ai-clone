@@ -133,7 +133,7 @@ export const DEFAULT_SETTINGS: Settings = {
     playbackSpeed: 1,
   },
   practice: { dailyGoalMinutes: 20, autoLoop: false, showUncertain: true },
-  app: { appearance: "dark", accent: "violet", textSize: "default", reduceMotion: false, language: "en-IN", wifiOnly: false },
+  app: { appearance: "light", accent: "blue", textSize: "default", reduceMotion: false, language: "en-IN", wifiOnly: false },
   storage: { historyRetention: "forever" },
   privacy: { improveAi: false, publicProfile: false, analytics: false, recommendations: false, shareActivity: false },
   notifications: {

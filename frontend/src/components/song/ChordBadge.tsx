@@ -23,21 +23,21 @@ export function ChordBadge({ label, colorKey, active, uncertain, selected, fontS
   const c = chordColors(colorKey);
   const isPassing = isPassingOrSlash(label) || isPassingOrSlash(colorKey);
 
-  // Palette: Main chords: vibrant indigo/purple tone. Passing/slash/filler chords: distinct amber/cyan tone.
+  // Palette: Main chords: blue tone. Passing/slash/filler chords: distinct amber tone.
   const badgeColors = isPassing
     ? {
-        fg: "light-dark(#b45309, #38bdf8)",
-        bg: "light-dark(rgba(245, 158, 11, 0.12), rgba(56, 189, 248, 0.14))",
-        border: "light-dark(rgba(245, 158, 11, 0.35), rgba(56, 189, 248, 0.4))",
-        activeBg: "light-dark(#d97706, #0284c7)",
-        activeGlow: "0 0 0 3px rgba(56, 189, 248, 0.25), 0 0 16px rgba(56, 189, 248, 0.6)",
+        fg: "light-dark(#8a4b00, #ffc655)",
+        bg: "light-dark(#ffe9bd, rgba(255, 180, 35, 0.16))",
+        border: "light-dark(#ffcf70, rgba(255, 180, 35, 0.4))",
+        activeBg: "light-dark(#a85c00, #ffb423)",
+        activeGlow: "0 0 0 3px rgba(255, 180, 35, 0.35)",
       }
     : {
-        fg: "light-dark(#6366f1, #a78bfa)",
-        bg: "light-dark(rgba(99, 102, 241, 0.12), rgba(167, 139, 250, 0.14))",
-        border: "light-dark(rgba(99, 102, 241, 0.3), rgba(167, 139, 250, 0.35))",
-        activeBg: "light-dark(#4f46e5, #7c3aed)",
-        activeGlow: "0 0 0 3px rgba(139, 92, 246, 0.25), 0 0 16px rgba(139, 92, 246, 0.6)",
+        fg: "light-dark(#1456e0, #9cc0ff)",
+        bg: "light-dark(#e1ecff, rgba(143, 180, 255, 0.16))",
+        border: "light-dark(#bfd7ff, rgba(143, 180, 255, 0.35))",
+        activeBg: "light-dark(#1456e0, #9cc0ff)",
+        activeGlow: "0 0 0 3px rgba(20, 86, 224, 0.25)",
       };
 
   return (

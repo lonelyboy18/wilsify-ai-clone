@@ -23,9 +23,8 @@ export function AuthLayout({ title, subtitle, children, showLogo = true }: { tit
 
   return (
     <div className="relative flex min-h-[100dvh] items-center justify-center overflow-clip bg-[var(--color-ns-bg)] px-4 py-10">
-      <div aria-hidden="true" className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-[var(--color-ns-purple)]/20 blur-3xl" />
-      <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -right-24 h-96 w-96 rounded-full bg-[var(--color-ns-cyan)]/10 blur-3xl" />
-      <main className="relative w-full max-w-[420px] rounded-2xl border border-[var(--color-ns-border)] bg-[var(--color-ns-card)] p-6 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.6)] sm:p-8">
+      <div aria-hidden="true" className="motion-ambient pointer-events-none absolute -top-40 left-1/2 h-80 w-[36rem] -translate-x-1/2 rounded-full bg-[var(--color-ns-purple)]/10 blur-3xl" />
+      <main className="motion-enter relative w-full max-w-[420px] rounded-2xl border border-[var(--color-ns-border)] bg-[var(--color-ns-card)] p-6 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)] sm:p-8">
         <button
           type="button"
           onClick={close}
@@ -301,7 +300,7 @@ export function OtpInput({ value, onChange, invalid }: { value: string; onChange
 /** Server-side failure on submit (wrong password, email taken, offline...). */
 export function AuthErrorNotice({ children }: { children: ReactNode }) {
   return (
-    <div role="alert" className="mt-4 rounded-xl border border-[var(--color-ns-coral)]/40 bg-[var(--color-ns-coral)]/10 p-3.5 text-[0.8125rem] leading-relaxed text-[var(--color-ns-text)]">
+    <div role="alert" className="mt-4 rounded-xl border border-[var(--color-ns-red)]/35 bg-[var(--color-ns-red)]/10 p-3.5 text-[0.8125rem] leading-relaxed text-[var(--color-ns-text)]">
       {children}
     </div>
   );

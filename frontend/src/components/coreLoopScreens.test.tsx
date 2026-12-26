@@ -314,7 +314,7 @@ describe("Song sheet: lyrics are the same on /song/current and /song/:songId", (
 
     await addLyrics(user);
 
-    await user.click(screen.getAllByRole("link", { name: /^Library/ })[0]);
+    await user.click(screen.getAllByRole("link", { name: /^My songs/ })[0]);
     await user.click(await page().findByRole("button", { name: "Open" }));
     expect(window.location.pathname).toBe(`/song/${saved.id}`);
     await waitFor(expectLyricsOnSheet);
@@ -330,7 +330,7 @@ describe("Song sheet: lyrics are the same on /song/current and /song/:songId", (
 
     await addLyrics(first.user);
 
-    await first.user.click(screen.getAllByRole("link", { name: "Chord Sheet" })[0]);
+    await first.user.click(screen.getAllByRole("link", { name: "Chord sheet" })[0]);
     expect(window.location.pathname).toBe("/song/current");
     await waitFor(expectLyricsOnSheet);
 

@@ -40,3 +40,5 @@ panns-inference>=0.1.1
 torchlibrosa
 
 google-genai>=2.30.0
+# cv2: used by services/sheet_photo.py, sheet_repair.py and sheet_scan.py
+opencv-python-headless>=4.8

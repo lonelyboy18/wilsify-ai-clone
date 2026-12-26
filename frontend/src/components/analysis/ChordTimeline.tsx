@@ -3,7 +3,7 @@ import { useNotation } from "../../lib/useNotation";
 import { useSettings } from "../../lib/settings/settingsContext";
 import type { AnalysisResult, AnalysisSection, ChordSegment, PossibleFill } from "../../lib/api";
 import {
-  chordColors,
+  chordFill,
   findMainLoop,
   formatTime,
   isUncertain,
@@ -60,14 +60,16 @@ interface BlockProps {
   showUncertain: boolean;
 }
 
+const QUICK_SECONDS = 0.75;
+
 const ChordBlock = memo(function ChordBlock({ seg, index, pps, active, selected, threshold, interactive, onPick, label: formatLabel, showUncertain }: BlockProps) {
   const width = Math.max(4, (seg.end - seg.start) * pps - BLOCK_GAP);
-  const colors = chordColors(seg.chord);
   const uncertain = showUncertain && isUncertain(seg, threshold);
   const label = formatLabel(seg.chord);
   const confidencePct = seg.confidence !== undefined ? Math.round(seg.confidence * 100) : null;
   const isFiller = seg.role === "filler";
   const isPassing = seg.role === "passing" || (Boolean(seg.passing) && !isFiller);
+  const colors = chordFill(seg.chord, isPassing || isFiller || seg.end - seg.start < QUICK_SECONDS);
   const roleTag = isFiller ? " · filler chord" : isPassing ? " · passing chord" : "";
   const title =
     `${label} · ${formatTime(seg.start)}–${formatTime(seg.end)}` +
@@ -81,30 +83,33 @@ const ChordBlock = memo(function ChordBlock({ seg, index, pps, active, selected,
       title={title}
       aria-label={`${title}${interactive ? ". Play from here" : ""}`}
       aria-current={active ? "true" : undefined}
-      className={`absolute top-0 flex h-full flex-col justify-center overflow-hidden rounded-lg border px-1.5 text-left transition-[box-shadow,transform,background-color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-ns-purple-light)] ${
-        active ? "z-10" : "hover:shadow-[0_0_14px_rgba(255,176,32,0.45)]"
-      } ${isPassing || isFiller ? "border-dotted opacity-90" : uncertain ? "border-dashed" : ""}`}
+      className={`chord-in absolute top-0 flex h-full flex-col justify-center overflow-hidden rounded-xl border px-2.5 text-left transition-[box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-ns-purple-light)] ${
+        active || selected ? "z-10" : "hover:brightness-110"
+      } ${isPassing || isFiller ? "border-dotted" : uncertain ? "border-dashed" : ""}`}
       style={{
         left: seg.start * pps,
         width,
+        animationDelay: `${Math.min(index, 24) * 28}ms`,
         color: colors.fg,
-        background: active ? "rgba(108, 77, 255, 0.28)" : colors.bg,
-        borderColor: active ? "#8b5cf6" : selected ? colors.fg : colors.border,
-        boxShadow: active ? "0 0 0 1px #8b5cf6, 0 8px 22px -6px rgba(108, 77, 255, 0.7)" : undefined,
+        background: colors.bg,
+        borderColor: uncertain || isPassing || isFiller ? "currentColor" : "transparent",
+        padding: width < 30 ? 0 : undefined,
+        boxShadow: active || selected ? `0 0 0 2px var(--color-ns-card), 0 0 0 4px ${active ? "var(--color-ns-text)" : "var(--color-ns-purple-light)"}` : undefined,
       }}
     >
       {width >= 14 && (
         <div className="flex items-center gap-1 overflow-hidden">
-          <span className={`truncate font-heading font-bold leading-tight ${width >= 44 ? "text-base" : "text-xs"} ${active ? "text-[var(--color-ns-text)]" : ""}`}>
+          <span
+            className={`truncate font-heading font-extrabold leading-tight tracking-tight ${width >= 84 || (width >= 44 && label.length <= 3) ? "text-lg" : width >= 56 ? "text-sm" : "text-xs"}`}
+            style={width < 30 ? { writingMode: "vertical-rl", margin: "0 auto" } : undefined}
+          >
             {label}
             {uncertain && <sup className="ml-0.5 text-[0.5625rem] font-semibold opacity-80">?</sup>}
           </span>
           {width >= 46 && (isPassing || isFiller) && (
             <span
               className={`shrink-0 rounded px-1 py-0.2 text-[0.52rem] font-bold uppercase tracking-wider ${
-                isFiller
-                  ? "border border-[var(--color-ns-amber)]/40 bg-[var(--color-ns-amber)]/15 text-[var(--color-ns-amber)]"
-                  : "border border-[var(--color-ns-cyan)]/40 bg-[var(--color-ns-cyan)]/15 text-[var(--color-ns-cyan)]"
+                "border border-current"
               }`}
             >
               {isFiller ? "Filler" : "Passing"}
@@ -113,7 +118,7 @@ const ChordBlock = memo(function ChordBlock({ seg, index, pps, active, selected,
         </div>
       )}
       {width >= 52 && (
-        <span className={`truncate font-mono text-[0.5938rem] ${active ? "text-[var(--color-ns-muted)]" : "text-[var(--color-ns-dim)]"}`}>
+        <span className="truncate text-[0.6875rem] font-semibold tabular-nums">
           {formatTime(seg.start)}
         </span>
       )}
@@ -359,7 +364,7 @@ export function ChordTimeline({
   const uncertainCount = showUncertain ? timeline.filter((s) => isUncertain(s, threshold)).length : 0;
 
   return (
-    <div className="rounded-2xl border border-[var(--color-ns-border)] bg-[var(--color-ns-card)] p-5 sm:p-6">
+    <div className="ns-card p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="font-heading text-lg font-bold text-[var(--color-ns-text)]">Chord Timeline</h2>
@@ -468,7 +473,7 @@ export function ChordTimeline({
             {interactive && (
               <div
                 ref={playheadRef}
-                className="pointer-events-none absolute top-0 bottom-0 z-20 w-0.5 rounded-full bg-[var(--color-ns-purple-light)] shadow-[0_0_10px_rgba(139,92,246,0.9)]"
+                className="pointer-events-none absolute top-0 bottom-0 z-20 w-0.5 rounded-full bg-[var(--color-ns-purple-light)] "
                 style={{ transform: `translateX(${(clock.getCurrentTime() - (syncOffsetMs / 1000)) * pps}px)` }}
               >
                 <span className="absolute -top-1 -left-[3px] h-2 w-2 rounded-full bg-[var(--color-ns-purple-light)]" />

@@ -666,7 +666,7 @@ export function Practice() {
                     onClick={() => setSpeedIndex(i)}
                     className={`rounded-xl px-3 py-1.5 font-mono text-xs font-semibold transition-all ${
                       speedIndex === i
-                        ? "bg-[var(--color-ns-amber)] text-[var(--color-ns-ink)] font-bold shadow-sm"
+                        ? "bg-[var(--color-ns-purple)] text-white font-bold"
                         : "border border-[var(--color-ns-border)] bg-[var(--color-ns-raised)] text-[var(--color-ns-muted)] hover:border-[var(--color-ns-border-strong)] hover:text-[var(--color-ns-text)]"
                     }`}
                   >
@@ -706,7 +706,7 @@ export function Practice() {
             <span
               className={`flex h-11 w-11 items-center justify-center rounded-xl font-mono text-base font-bold transition-all ${
                 metronome.isRunning
-                  ? "bg-[var(--color-ns-amber)] text-[var(--color-ns-ink)] shadow-[0_0_16px_rgba(244,184,74,0.5)] animate-pulse"
+                  ? "bg-[var(--color-ns-purple)] text-white animate-pulse"
                   : "bg-[var(--color-ns-raised)] text-[var(--color-ns-muted)] border border-[var(--color-ns-border)]"
               }`}
             >
@@ -877,7 +877,7 @@ export function Practice() {
                   onClick={() => handleChordCardClick(i)}
                   className={`flex h-14 min-w-14 items-center justify-center rounded-xl font-heading text-sm sm:text-base font-bold transition-all duration-150 px-4 cursor-pointer ${
                     isCurrent
-                      ? "scale-110 border-2 border-[var(--color-ns-amber)] bg-[var(--color-ns-amber)] text-[var(--color-ns-ink)] shadow-[0_0_24px_rgba(244,184,74,0.6)] z-10 font-extrabold"
+                      ? "scale-110 border-2 border-[var(--color-ns-purple)] bg-[var(--color-ns-purple)] text-white z-10 font-extrabold"
                       : "border border-[var(--color-ns-border)] bg-[var(--color-ns-raised)] text-[var(--color-ns-text)] hover:border-[var(--color-ns-border-strong)]"
                   }`}
                   aria-label={`Chord ${chord} at position ${i + 1}${isCurrent ? " (active)" : ""}`}

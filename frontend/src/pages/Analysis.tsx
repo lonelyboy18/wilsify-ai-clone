@@ -278,20 +278,9 @@ export function Analysis() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 md:px-8 space-y-6">
       <AnalysisNavSwitcher />
-      {/* Workspace Header */}
-      <div className="mb-6 flex flex-col justify-between gap-3 border-b border-[var(--color-ns-border)] pb-5 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="font-heading text-xl sm:text-2xl font-semibold tracking-tight text-[var(--color-ns-text)]">
-            Harmonic & Audio Analysis
-          </h1>
-          <p className="mt-0.5 text-xs sm:text-sm text-[var(--color-ns-muted)]">
-            Real-time chord synchronization, key and beat tracking, stem-level isolation, and sheet export.
-          </p>
-        </div>
-      </div>
 
       {/* 1. TRACK HEADER */}
-      <div className="mb-6 flex flex-col justify-between gap-5 rounded-2xl border border-[var(--color-ns-border)] bg-[var(--color-ns-surface)] p-5 sm:flex-row sm:items-center sm:p-6 shadow-sm">
+      <div className="flex flex-col justify-between gap-5 rounded-2xl border border-[var(--color-ns-border)] bg-[var(--color-ns-card)] p-5 sm:flex-row sm:items-center sm:p-6" style={{ boxShadow: "var(--shadow-card)" }}>
         <div className="flex min-w-0 flex-1 items-start gap-4">
           <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-2xl border border-[var(--color-ns-border)] bg-[var(--color-ns-raised)] text-[var(--color-ns-coral)] shadow-md">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -334,7 +323,7 @@ export function Analysis() {
 
         {/* Action buttons: Practice track on top, two quick actions side by side */}
         <div className="grid w-full grid-cols-2 gap-2.5 sm:w-72 sm:flex-shrink-0">
-          <Link to="/practice" className="btn-primary col-span-2">
+          <Link to="/practice" className="btn-primary motion-press col-span-2">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
               <polygon points="6 4 19 12 6 20 6 4" />
             </svg>
@@ -353,7 +342,7 @@ export function Analysis() {
             }`}
           >
             {savedToLibrary ? (
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" className="motion-pop">
                 <path d="M20 6L9 17l-5-5" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             ) : (
@@ -361,7 +350,7 @@ export function Analysis() {
                 <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             )}
-            {savedToLibrary ? "✓ Saved" : "Save"}
+            {savedToLibrary ? "Saved" : "Save"}
           </button>
           <Link to="/upload" className="btn-secondary px-3 text-[0.8125rem]" aria-label="Analyze another song">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
@@ -375,28 +364,26 @@ export function Analysis() {
 
       {/* Real vs Demo Banner */}
       {analysis.isDemo ? (
-        <div className="mb-6 flex items-start gap-3 rounded-xl border border-[var(--color-ns-amber)]/30 bg-[var(--color-ns-amber)]/10 px-4 py-3">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" className="mt-0.5 flex-shrink-0 text-[var(--color-ns-amber)]">
+        <div className="flex items-start gap-3 rounded-xl border border-[var(--color-ns-amber)]/30 bg-[light-dark(#fff3d9,rgba(229,168,64,0.1))] px-4 py-3">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" className="mt-0.5 flex-shrink-0 text-[var(--color-ns-amber)]">
             <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2" />
             <path d="M12 8v5M12 16h.01" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
           </svg>
-          <p className="text-xs sm:text-sm text-[var(--color-ns-amber)]">{analysis.demoNotice}</p>
+          <p className="text-xs leading-relaxed text-[var(--color-ns-muted)] sm:text-[0.8125rem]">{analysis.demoNotice}</p>
         </div>
       ) : (
-        <div className="mb-6 flex items-start gap-3 rounded-xl border border-[var(--color-ns-mint)]/30 bg-[var(--color-ns-mint)]/10 px-4 py-3">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" className="mt-0.5 flex-shrink-0 text-[var(--color-ns-mint)]">
-            <path d="M20 6L9 17l-5-5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          <p className="text-xs sm:text-sm text-[var(--color-ns-mint)]">
+        <div className="flex items-start gap-3 rounded-xl border border-[var(--color-ns-border)] bg-[var(--color-ns-bg-2)] px-4 py-3">
+          <span className="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full bg-[var(--color-ns-mint)]" aria-hidden="true" />
+          <p className="text-xs leading-relaxed text-[var(--color-ns-muted)] sm:text-[0.8125rem]">
             {isV2 ? (
               <>
-                Real audio analysis complete — key, tempo, beats and {analysis.chordTimeline.length} chord changes detected from this
-                recording. Chords are read as major, minor and 7th chords; ones the analysis wasn't sure about are marked{" "}
-                <span className="font-bold">?</span>.
+                <span className="font-semibold text-[var(--color-ns-text)]">Audio analysis complete</span> — key, tempo, beats, and {analysis.chordTimeline.length} chord changes detected from this
+                recording. Uncertain chords are marked{" "}
+                <span className="font-mono font-bold text-[var(--color-ns-text)]">?</span>.
               </>
             ) : (
               <>
-                Real MIR analysis — key, tempo, and chord transitions detected from actual audio. Saved with an earlier analysis
+                <span className="font-semibold text-[var(--color-ns-text)]">Audio analysis complete</span> — key, tempo, and chord transitions detected from actual audio. Saved with an earlier analysis
                 version, so confidence and beat data aren't available for this track.
               </>
             )}
@@ -408,7 +395,7 @@ export function Analysis() {
       <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
         <div className="rounded-xl border border-[var(--color-ns-border)] bg-[var(--color-ns-card)] p-4 sm:p-5">
           <p className="text-[0.6875rem] font-semibold uppercase tracking-wider text-[var(--color-ns-muted)]">Detected Key</p>
-          <p className="mt-2 font-heading text-2xl font-extrabold text-[var(--color-ns-coral)] sm:text-3xl">
+          <p className="mt-2 font-heading text-2xl font-bold tabular-nums text-[var(--color-ns-purple-light)] sm:text-3xl">
             {displayKey(analysis.key)}
           </p>
           <p className="mt-1 text-xs text-[var(--color-ns-muted)]">
@@ -426,7 +413,7 @@ export function Analysis() {
 
         <div className="rounded-xl border border-[var(--color-ns-border)] bg-[var(--color-ns-card)] p-4 sm:p-5">
           <p className="text-[0.6875rem] font-semibold uppercase tracking-wider text-[var(--color-ns-muted)]">Duration</p>
-          <p className="mt-2 font-heading text-2xl font-extrabold text-[var(--color-ns-mint)] sm:text-3xl">
+          <p className="mt-2 font-heading text-2xl font-bold tabular-nums text-[var(--color-ns-text)] sm:text-3xl">
             {analysis.duration}
           </p>
           <p className="mt-1 text-xs text-[var(--color-ns-muted)]">
@@ -449,7 +436,7 @@ export function Analysis() {
 
       {/* 3–4. PLAYER, NOW-PLAYING CHORD & CHORD TIMELINE (one shared playback clock) */}
       {!sessionAudioUrl && (
-        <div className="mt-6 flex flex-col justify-between gap-3 rounded-xl border border-[var(--color-ns-amber)]/35 bg-[var(--color-ns-amber)]/10 px-4 py-3 sm:flex-row sm:items-center">
+        <div className="mt-6 flex flex-col justify-between gap-3 rounded-xl border border-[var(--color-ns-amber)]/25 bg-[light-dark(#fff3d9,rgba(229,168,64,0.1))] px-4 py-3 sm:flex-row sm:items-center">
           <p className="text-xs text-[var(--color-ns-text)] sm:text-sm">
             {serverAudioUrl
               ? `Playing the server's temporary copy of this song. If playback stops working, re-attach your local audio file (${displayName}).`
