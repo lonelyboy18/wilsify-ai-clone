@@ -1,8 +1,8 @@
-import { flushSync } from "react-dom";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { MouseEvent, ReactNode, RefObject } from "react";
+import type { ReactNode, RefObject } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Logo } from "./Logo";
+import { ThemeToggle } from "./ThemeToggle";
 import { PageTransition } from "./Motion";
 
 const CHORD_SYMBOL = /^[A-G][#b♯♭]?(?:maj|min|dim|aug|sus|add|m|M|\+|°|ø|\d|b|#|♭|♯)*(?:\/[A-G][#b♯♭]?)?$/;
@@ -179,23 +179,6 @@ function NavRow({
   );
 }
 
-/** The theme on screen, and a setter that opens the new theme as a circle from `from`, where the browser can. */
-function useThemeSwitch() {
-  const { resolvedTheme, update, reduceMotion } = useSettings();
-  function setTheme(next: "light" | "dark", from: HTMLElement) {
-    const apply = () => update("app", { appearance: next });
-    if (reduceMotion || typeof document.startViewTransition !== "function") apply();
-    else {
-      const box = from.getBoundingClientRect();
-      const root = document.documentElement.style;
-      root.setProperty("--reveal-x", `${box.left + box.width / 2}px`);
-      root.setProperty("--reveal-y", `${box.top + box.height / 2}px`);
-      document.startViewTransition(() => flushSync(apply));
-    }
-  }
-  return { theme: resolvedTheme, setTheme };
-}
-
 function SidebarContent({
   pathname,
   libraryCount,
@@ -312,7 +295,6 @@ function AvatarContent({ name, avatar }: { name: string; avatar: string | null }
 function HeaderActions({ name, subtitle, avatar, pathname }: { name: string; subtitle: string; avatar: string | null; pathname: string }) {
   const [open, setOpen] = useState<"notifications" | "profile" | null>(null);
   const { user, logout } = useAuth();
-  const { theme: resolvedTheme, setTheme } = useThemeSwitch();
   const navigate = useNavigate();
   const notifRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
@@ -325,30 +307,9 @@ function HeaderActions({ name, subtitle, avatar, pathname }: { name: string; sub
     setOpen(null);
   }, [pathname]);
 
-  function toggleTheme(e: MouseEvent<HTMLButtonElement>) {
-    setTheme(resolvedTheme === "light" ? "dark" : "light", e.currentTarget);
-  }
-
   return (
     <>
-      <button
-        type="button"
-        onClick={toggleTheme}
-        aria-label={resolvedTheme === "light" ? "Switch to dark theme" : "Switch to light theme"}
-        title={resolvedTheme === "light" ? "Switch to dark theme" : "Switch to light theme"}
-        className="motion-press flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--color-ns-border)] bg-[var(--color-ns-bg-2)] text-[var(--color-ns-muted)] transition-colors hover:border-[var(--color-ns-border-strong)] hover:text-[var(--color-ns-text)]"
-      >
-        {resolvedTheme === "light" ? (
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
-          </svg>
-        ) : (
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4" />
-            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" />
-          </svg>
-        )}
-      </button>
+      <ThemeToggle />
 
       <div ref={notifRef} className="relative">
         <button

@@ -1,5 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 
+/** Jumps between the views of one song on phones, where the sidebar is behind the menu button. */
 export function AnalysisNavSwitcher() {
   const location = useLocation();
   const currentPath = location.pathname;
@@ -8,7 +9,6 @@ export function AnalysisNavSwitcher() {
     {
       to: "/analysis",
       label: "Analysis",
-      detail: "Chords & Key",
       icon: (
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M4 18v-4m5 4V8m5 10v-7m5 7V5" />
@@ -18,7 +18,6 @@ export function AnalysisNavSwitcher() {
     {
       to: "/stems",
       label: "Stems",
-      detail: "Vocals & Layers",
       icon: (
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <polygon points="12 2 2 7 12 12 22 7 12 2" />
@@ -30,7 +29,6 @@ export function AnalysisNavSwitcher() {
     {
       to: "/sheet",
       label: "Sheet Music",
-      detail: "Staff & TAB",
       icon: (
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M9 18V5l12-2v13" />
@@ -42,7 +40,7 @@ export function AnalysisNavSwitcher() {
   ];
 
   return (
-    <div className="sticky top-14 sm:top-16 z-20 -mx-4 -mt-6 mb-6 border-b border-[var(--color-ns-border)] bg-[var(--color-ns-bg)]/90 px-4 py-2.5 backdrop-blur-xl sm:-mx-6 sm:px-6 md:-mx-8 md:px-8">
+    <div className="md:hidden sticky top-14 sm:top-16 z-20 -mx-4 -mt-6 mb-6 border-b border-[var(--color-ns-border)] bg-[var(--color-ns-bg)]/90 px-4 py-2.5 backdrop-blur-xl sm:-mx-6 sm:px-6">
       <div className="mx-auto flex max-w-2xl items-center gap-1 rounded-2xl bg-[var(--color-ns-bg-2)] p-1 text-[0.8125rem]">
         {tabs.map((tab) => {
           const active = currentPath === tab.to || (tab.to === "/sheet" && currentPath.startsWith("/song/"));
@@ -61,9 +59,6 @@ export function AnalysisNavSwitcher() {
                 {tab.icon}
               </span>
               <span className="truncate">{tab.label}</span>
-              <span className="hidden text-xs font-medium md:inline">
-                {tab.detail}
-              </span>
             </Link>
           );
         })}

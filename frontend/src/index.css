@@ -1313,8 +1313,9 @@ html[data-theme="dark"] .bg-\[var\(--color-ns-amber\)\] { color: #0a1b3d; }
 /* ─── Movement ─────────────────────────────────────────────────────────────
    Things arrive, answer the pointer, or keep time with the example song. The
    device's and the app's "reduce motion" settings switch all of it off. */
+::view-transition { pointer-events: none; }
 ::view-transition-old(root) { animation: none; }
-::view-transition-new(root) { animation: themeReveal 0.55s cubic-bezier(0.4, 0, 0.2, 1); }
+::view-transition-new(root) { animation: themeReveal 1.15s cubic-bezier(0.6, 0, 0.25, 1); }
 @keyframes themeReveal {
   from { clip-path: circle(0 at var(--reveal-x, 50%) var(--reveal-y, 0)); }
   to { clip-path: circle(150vmax at var(--reveal-x, 50%) var(--reveal-y, 0)); }
