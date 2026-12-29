@@ -94,6 +94,46 @@ def test_chord_grip_is_preferred():
     assert (n["string"], n["fret"], n["leftFinger"]) == (4, 2, 2)
 
 
+def _picking(shapes, bars=4):
+    """Thumb-and-fingers picking over held chords: (notes, chord_at, the shapes' own (string, fret) per note)."""
+    from services.analysis_engine import _CANONICAL_GUITAR_SHAPES as shapes_of
+    notes, want, names = [], [], [shapes[k % len(shapes)] for k in range(bars)]
+    for k, name in enumerate(names):
+        shape = {s: f for s, (f, _finger) in shapes_of[name].items()}
+        for e, s in enumerate((max(shape), 3, 2, 1, 4, 2, 3, 1)):
+            notes.append(_note(k * 2 + e * 0.25, STANDARD_TUNING[s] + shape[s], dur=0.6))
+            want.append((s, shape[s]))
+    return notes, (lambda t: names[min(int(t // 2), bars - 1)]), want
+
+
+@pytest.mark.parametrize("shapes", [["C", "G", "Am", "Em"], ["G", "D", "Em", "C"], ["A", "E", "D"]])
+def test_picking_over_open_chords_keeps_the_held_shape(shapes):
+    notes, chord_at, want = _picking(shapes)
+    assert [(n["string"], n["fret"]) for n in solve_guitar_string_fret_sequence(notes, chord_at)] == want
+
+
+def test_a_phrase_up_the_neck_stays_in_one_position():
+    # B minor pentatonic in 7th position, over a chord whose open shape it doesn't use.
+    line = [59, 62, 64, 66, 69, 71, 74, 71, 69, 66, 64, 62, 59]
+    solved = solve_guitar_string_fret_sequence([_note(i * 0.2, m, dur=0.18) for i, m in enumerate(line)], lambda _t: "Bm")
+    frets = [n["fret"] for n in solved]
+    assert max(frets) - min(frets) <= HAND_SPAN and min(frets) > 0
+
+
+def test_a_ringing_string_is_left_to_ring():
+    # A held high B4 (string 1, fret 7) under a G#4 a moment later: the new note goes to another string.
+    a, b = solve_guitar_string_fret_sequence([_note(0.0, 71, dur=2.0), _note(0.5, 68, dur=1.0)], lambda _t: "E")
+    assert a["string"] != b["string"]
+
+
+def test_two_notes_never_share_a_string_at_the_same_time():
+    notes = [_note(i * 0.5 + d, m, dur=0.45) for i in range(8) for d, m in ((0, 45 + i), (0.01, 64 - i), (0.02, 60 + i))]
+    solved = solve_guitar_string_fret_sequence(notes, lambda _t: "Am")
+    for i in range(8):
+        together = [n["string"] for n in solved if i * 0.5 <= n["start"] < i * 0.5 + 0.03]
+        assert len(set(together)) == len(together)
+
+
 def test_fast_run_stays_inside_a_hand_box():
     run = [_note(i * 0.1, m, dur=0.1) for i, m in enumerate((69, 71, 72, 74, 76, 77, 76, 74, 72))]
     solved = solve_guitar_string_fret_sequence(run)
@@ -367,6 +407,7 @@ def test_generate_guitar_end_to_end_on_a_synthetic_clip(tmp_path, monkeypatch):
     src = tmp_path / "reel.wav"
     sf.write(src, np.stack([y, y], axis=1), SR)
     monkeypatch.setattr(guitar_tab, "isolate_guitar", lambda mix: mix.mean(axis=0))  # no Demucs offline
+    monkeypatch.setattr(sheet_generation, "_talk_tagger", lambda: None)
 
     res = sheet_generation.generate(str(src), "Reel", instrument="guitar")
     assert res["instrument"] == "guitar" and res["noteCount"] > 0
@@ -379,3 +420,44 @@ def test_generate_guitar_end_to_end_on_a_synthetic_clip(tmp_path, monkeypatch):
         assert STANDARD_TUNING[n["string"]] + n["fret"] == n["midi"]
     assert any(len(s) >= 2 for s in starts.values()), "bass + melody should sound together"
     assert "<staff-tuning" in res["musicxml"] and "<pluck>p</pluck>" in res["musicxml"]
+    assert res["fullBand"] is None  # couldn't tell
+
+
+# ── for the notes view on the Analysis page ────────────────────────────────
+
+def test_notes_keep_their_time_in_the_recording_and_beats_map_back_to_it():
+    beats = [0.3, 0.8, 1.35, 1.8, 2.3]
+    notes = [{"start": t, "end": t + 0.31, "midi": 64, "string": 1, "fret": 0, "velocity": 0.7} for t in (0.317, 1.371, 2.296)]
+    model = guitar_tab.guitar_sheet_model(notes, {"beats": beats, "downbeats": [0.3], "bpm": 120, "beatsPerBar": 4, "key": "C Major", "chordTimeline": []})
+    assert [(n["t0"], n["t1"]) for n in model["notes"]] == [(0.317, 0.627), (1.371, 1.681), (2.296, 2.606)]
+    assert [n["start"] for n in model["notes"]] == [0, 2, 4]
+    assert model["beatTimes"] == [[0, 0.3], [1, 0.8], [2, 1.35], [3, 1.8], [4, 2.3]]
+    # The drawing itself is the same with or without the extra fields.
+    plain = {**model, "notes": [{k: v for k, v in n.items() if k not in ("t0", "t1")} for n in model["notes"]]}
+    plain.pop("beatTimes")
+    assert guitar_tab.render_guitar(model) == guitar_tab.render_guitar(plain)
+
+
+@pytest.mark.parametrize("heard, answer", [
+    ("Drum kit", {"fullBand": True, "singing": False}), ("Piano", {"fullBand": True, "singing": False}),
+    ("Singing", {"fullBand": False, "singing": True}), ("Acoustic guitar", {"fullBand": False, "singing": False}),
+])
+def test_other_instruments_and_singing_are_told_apart_from_a_guitar(monkeypatch, heard, answer):
+    labels = pytest.importorskip("panns_inference").labels
+    seen = []
+
+    class Tagger:
+        def inference(self, x):
+            seen.append(x.shape)
+            probs = np.zeros((len(x), len(labels)), np.float32)
+            probs[:, labels.index(heard)] = 0.5
+            return probs, None
+
+    monkeypatch.setattr(sheet_generation, "_talk_tagger", lambda: (Tagger(), 0, [labels.index("Singing")]))
+    assert sheet_generation.other_sounds(np.zeros(SR * 200, np.float32), SR) == answer
+    assert seen == [(6, 320000)], "a long song is checked at six places, not all of it"
+
+
+def test_no_tagger_means_no_warning(monkeypatch):
+    monkeypatch.setattr(sheet_generation, "_talk_tagger", lambda: None)
+    assert sheet_generation.other_sounds(np.zeros(SR, np.float32), SR) == {"fullBand": None, "singing": None}

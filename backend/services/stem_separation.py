@@ -1,6 +1,7 @@
 """
 Stem separation (MVP feature 9): splits a song into vocals / drums / bass /
-other with Demucs `htdemucs` (MIT licence, runs locally, no paid API).
+other with Demucs `htdemucs` (runs locally, no paid API). The code is MIT, but the licence of the
+trained weights is unclear, so commercial safe mode (license_guard.py) refuses to load them.
 
 Jobs run one at a time on a single background thread: separation is the
 heaviest thing this server does, and two at once on a CPU would just make
@@ -16,11 +17,14 @@ import subprocess
 import threading
 import time
 import uuid
+from typing import Callable, NamedTuple
 
 import numpy as np
 import soundfile as sf
 
+from services import license_guard, public_mode
 from services.audio_extract import TMP_DIR, AudioExtractionError, find_ffmpeg
+from services.song_jobs import Cancelled
 
 logger = logging.getLogger(__name__)
 
@@ -63,6 +67,41 @@ class StemError(Exception):
     """User-safe error - the message is shown in the UI as-is."""
 
 
+class StemsBlocked(StemError):
+    """Commercial safe mode is on, so the Demucs weights may not be loaded."""
+
+
+def _demucs_allowed() -> None:
+    try:
+        license_guard.require("htdemucs")
+    except license_guard.CommercialUseBlocked as e:
+        raise StemsBlocked(str(e)) from e
+
+
+def require_allowed() -> None:
+    """Raises StemsBlocked when the splitter in use may not run here."""
+    splitter().allowed()
+
+
+def available() -> bool:
+    """May the splitter in use run here? Callers that can do without stems ask this first."""
+    try:
+        require_allowed()
+    except StemsBlocked:
+        return False
+    return True
+
+
+def page_on() -> bool:
+    """The stems page: always on normally. In public mode it needs PUBLIC_STEMS=1 and an approved splitter."""
+    return not public_mode.on() or (public_mode.flag("PUBLIC_STEMS") is True and available())
+
+
+def log_status() -> None:
+    if public_mode.on() and public_mode.flag("PUBLIC_STEMS") and not available():
+        logger.warning("PUBLIC_STEMS=1, but the splitter in use isn't approved for a paid product, so the stems page stays off.")
+
+
 # ── audio in / out ─────────────────────────────────────────────────────────
 
 def decode_stereo(path: str) -> np.ndarray:
@@ -100,6 +139,7 @@ DEFAULT_DEVICE = os.environ.get("DEMUCS_DEVICE", "cpu").strip().lower() or "cpu"
 
 def _get_separator(model: str, callback, device: str | None = None):
     """Loads each model once per device (first use downloads its weights, ~80 MB)."""
+    _demucs_allowed()
     device = device or DEFAULT_DEVICE
     with _separator_lock:
         if (model, device) not in _separators:
@@ -113,13 +153,12 @@ def _get_separator(model: str, callback, device: str | None = None):
         return _separators[(model, device)]
 
 
-def load_model(model: str = MODEL_4, device: str | None = None) -> None:
-    """Loads (on first use: downloads) a model without separating anything."""
+def _load_demucs(model: str, device: str | None) -> None:
     _get_separator(model, None, device)
 
 
-def separate(wav: np.ndarray, progress=lambda _pct: None, model: str = MODEL_4, device: str | None = None) -> dict[str, np.ndarray]:
-    """(2, samples) mix -> {"vocals": (2, samples), "drums": ..., ...}, one entry per model source."""
+def _separate_demucs(wav: np.ndarray, progress, model: str, device: str | None) -> dict[str, np.ndarray]:
+    _demucs_allowed()
     import torch
 
     total = wav.shape[1]
@@ -132,6 +171,38 @@ def separate(wav: np.ndarray, progress=lambda _pct: None, model: str = MODEL_4, 
         separator = _get_separator(model, on_chunk, device)
         _, stems = separator.separate_tensor(torch.from_numpy(wav), SAMPLE_RATE)
     return {name: tensor.numpy() for name, tensor in stems.items()}
+
+
+class Splitter(NamedTuple):
+    """
+    What a stem model must offer. `model` is MODEL_4 or MODEL_6 (whether guitar and piano are wanted too), and the
+    result uses Demucs's names: vocals, drums, bass, other, and guitar + piano for MODEL_6.
+    """
+
+    allowed: Callable[[], None]  # raises StemsBlocked when its licence doesn't fit where the server runs
+    load: Callable[[str, "str | None"], None]
+    separate: Callable[[np.ndarray, Callable[[int], None], str, "str | None"], dict[str, np.ndarray]]
+
+
+# To replace Demucs: add the new model here, then set STEM_SPLITTER to its name. Every page and sheet uses this one.
+SPLITTERS = {"demucs": Splitter(_demucs_allowed, _load_demucs, _separate_demucs)}
+
+
+def splitter() -> Splitter:
+    name = os.environ.get("STEM_SPLITTER", "").strip().lower() or "demucs"
+    if name not in SPLITTERS:
+        raise StemsBlocked(f"Stem separation isn't set up on this server (unknown STEM_SPLITTER {name!r}).")
+    return SPLITTERS[name]
+
+
+def load_model(model: str = MODEL_4, device: str | None = None) -> None:
+    """Loads (on first use: downloads) a model without separating anything."""
+    splitter().load(model, device)
+
+
+def separate(wav: np.ndarray, progress=lambda _pct: None, model: str = MODEL_4, device: str | None = None) -> dict[str, np.ndarray]:
+    """(2, samples) mix -> {"vocals": (2, samples), "drums": ..., ...}, one entry per model source."""
+    return splitter().separate(wav, progress, model, device)
 
 
 def level_db(stem: np.ndarray, mix: np.ndarray) -> float:
@@ -167,6 +238,7 @@ def store_upload(tmp_path: str, ext: str) -> str:
 
 
 def start_job(upload_id: str, stems: list[str], fmt: str) -> str:
+    require_allowed()
     source = upload_path(upload_id)
     if not source:
         raise StemError("That upload has expired. Please upload the song again.")
@@ -187,6 +259,21 @@ def get_job(job_id: str) -> dict | None:
     return _jobs.get(job_id)
 
 
+def is_working(job_id: str) -> bool:
+    return (_jobs.get(job_id) or {}).get("status") not in (None, "complete", "failed")
+
+
+def cancel(job_id: str) -> None:
+    """A waiting job never starts; a running one stops at its next step."""
+    job = _jobs.get(job_id)
+    if job and job["status"] not in ("complete", "failed"):
+        job.update(status="failed", error="Cancelled.", stop=True)
+
+
+def forget_job(job_id: str) -> None:
+    _jobs.pop(job_id, None)
+
+
 def job_file(job_id: str, stem: str) -> str | None:
     job = _jobs.get(job_id)
     return (job or {}).get("files", {}).get(stem)
@@ -203,8 +290,12 @@ def _ensure_worker() -> None:
 def _worker() -> None:
     while True:
         job_id = _queue.get()
+        if job_id not in _jobs or _jobs[job_id].get("stop"):
+            continue
         try:
             _run_job(job_id)
+        except Cancelled:
+            shutil.rmtree(os.path.join(STEMS_DIR, job_id), ignore_errors=True)
         except ImportError:  # torch / demucs not installed on this machine
             logger.exception("Stem job %s: Demucs is not installed", job_id)
             _jobs[job_id].update(
@@ -212,6 +303,8 @@ def _worker() -> None:
                 error="Stem separation isn't installed on this server yet. In backend/, run: "
                 "pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements.txt",
             )
+        except StemsBlocked as e:
+            _jobs[job_id].update(status="failed", error=str(e))
         except Exception:  # never let one bad job kill the worker
             logger.exception("Stem job %s crashed", job_id)
             _jobs[job_id].update(status="failed", error="Separation failed. Please try another file.")
@@ -228,6 +321,8 @@ def _run_job(job_id: str) -> None:
         return
 
     def report(pct: int) -> None:
+        if job.get("stop"):
+            raise Cancelled()
         job.update(status="separating", progress=5 + pct * 0.9, message="Separating stems…")
 
     stems = separate(wav, report, job["model"])
@@ -238,6 +333,8 @@ def _run_job(job_id: str) -> None:
             if name in job["stems"]:
                 job["folded"].append(name)
     stems["music"] = sum(v for k, v in stems.items() if k != "vocals")
+    if job.get("stop"):
+        raise Cancelled()
 
     job.update(status="exporting", progress=96, message="Writing files…")
     wanted = [n for n in job["stems"] if n in stems]

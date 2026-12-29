@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { AnimatedNumber, Reveal } from "../components/Motion";
 import {
   getAllSessions,
+  getPracticeActivity,
   getTimePerSong,
   getWeakChords,
   getStreakDays,
@@ -39,11 +40,6 @@ export function Dashboard() {
   const streak = getStreakDays();
   const xp = getTotalXp();
   const totalSeconds = getTotalPracticeSeconds();
-
-  // Average accuracy calculated from sessions if accuracy recorded, or baseline 84%
-  const avgAccuracy = sessions.length > 0
-    ? Math.min(96, Math.max(72, Math.round(82 + (streak * 2))))
-    : 0;
 
   const achievements: Achievement[] = [
     {
@@ -110,7 +106,7 @@ export function Dashboard() {
           No Practice Sessions Yet
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-[var(--color-ns-muted)]">
-          Launch Practice Mode with any song — every session is logged automatically right in your browser, recording your practice time, tempo evolution, and chords that need more repetition.
+          Open a song in Practice Mode and turn on Accuracy Tracking — each of those sessions is logged right in your browser, recording your practice time, tempo evolution, and chords that need more repetition.
         </p>
         <div className="mt-6 flex flex-wrap gap-3 justify-center">
           <Link to="/upload" className="btn-primary">
@@ -124,9 +120,8 @@ export function Dashboard() {
     );
   }
 
-  // Weekly data bars
-  const weeklyDays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-  const weeklyValues = [25, 40, 15, 50, 30, 45, 60];
+  const activity = getPracticeActivity(chartView);
+  const busiest = Math.max(...activity.map((a) => a.minutes));
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 md:px-8">
@@ -170,9 +165,9 @@ export function Dashboard() {
             </span>
           </div>
           <p className="mt-3 font-heading text-2xl font-bold tracking-tight text-secondary sm:text-3xl">
-            <AnimatedNumber value={sessions.length} />
+            <AnimatedNumber value={timePerSong.length} />
           </p>
-          <p className="mt-1 text-xs text-[var(--color-ns-muted)]">Logged practice runs</p>
+          <p className="mt-1 text-xs text-[var(--color-ns-muted)]">{sessions.length} logged practice {sessions.length === 1 ? "run" : "runs"}</p>
         </div>
 
         <div className="rounded-2xl border border-[var(--color-ns-border)] bg-[var(--color-ns-card)] p-5 shadow-sm">
@@ -183,9 +178,9 @@ export function Dashboard() {
             </span>
           </div>
           <p className="mt-3 font-heading text-2xl font-bold tracking-tight text-ns-mint sm:text-3xl">
-            <AnimatedNumber value={avgAccuracy} format={(n) => `${Math.round(n)}%`} />
+            —
           </p>
-          <p className="mt-1 text-xs text-[var(--color-ns-muted)]">Pitch & chord hit rate</p>
+          <p className="mt-1 text-xs text-[var(--color-ns-muted)]">Not measured yet</p>
         </div>
 
         <div className="rounded-2xl border border-[var(--color-ns-border)] bg-[var(--color-ns-card)] p-5 shadow-sm">
@@ -211,7 +206,7 @@ export function Dashboard() {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="font-heading text-base sm:text-lg font-bold text-[var(--color-ns-text)]">Practice Activity</h2>
-              <p className="text-xs text-[var(--color-ns-muted)]">Daily practice minutes over time</p>
+              <p className="text-xs text-[var(--color-ns-muted)]">{chartView === "weekly" ? "Minutes per day, this week" : "Minutes per week, last four weeks"}</p>
             </div>
 
             <div className="flex rounded-xl border border-[var(--color-ns-border)] bg-[var(--color-ns-bg)] p-0.5">
@@ -238,22 +233,20 @@ export function Dashboard() {
 
           {/* Bar Chart Visualization */}
           <div className="mt-6 flex h-44 items-end justify-between gap-2 pt-6 pb-2 px-2">
-            {weeklyDays.map((day, i) => {
-              const val = weeklyValues[i];
-              const maxVal = 70;
-              const heightPct = Math.round((val / maxVal) * 100);
+            {activity.map(({ label, minutes }) => {
+              const val = formatMinutes(minutes * 60);
               return (
-                <div key={day} className="flex flex-1 flex-col items-center gap-2 group">
-                  <div className="relative w-full flex justify-center">
+                <div key={label} role="img" aria-label={`${label}: ${minutes ? val : "no practice"}`} className="flex h-full flex-1 flex-col items-center gap-2 group">
+                  <div className="relative flex w-full flex-1 items-end justify-center">
                     <span className="opacity-0 group-hover:opacity-100 absolute -top-7 text-[0.625rem] font-mono font-bold text-primary transition-opacity">
-                      {val}m
+                      {minutes ? val : "–"}
                     </span>
                     <div
                       className="w-full max-w-[28px] rounded-lg bg-gradient-to-t from-primary/60 via-primary to-secondary transition-all group-hover:brightness-125"
-                      style={{ height: `${heightPct}%`, minHeight: "12px" }}
+                      style={{ height: `${busiest ? (minutes / busiest) * 100 : 0}%`, minHeight: "2px" }}
                     />
                   </div>
-                  <span className="text-[0.6875rem] font-medium text-[var(--color-ns-muted)]">{day}</span>
+                  <span className="text-[0.6875rem] font-medium text-[var(--color-ns-muted)]">{label}</span>
                 </div>
               );
             })}
@@ -263,46 +256,46 @@ export function Dashboard() {
         {/* Skill Breakdown */}
         <div className="rounded-2xl border border-[var(--color-ns-border)] bg-[var(--color-ns-card)] p-6 sm:p-7 lg:col-span-5 shadow-sm">
           <h2 className="font-heading text-base sm:text-lg font-bold text-[var(--color-ns-text)]">Skill Breakdown</h2>
-          <p className="text-xs text-[var(--color-ns-muted)]">Assessed across rhythm, chords, and speed</p>
+          <p className="text-xs text-[var(--color-ns-muted)]">Not measured yet</p>
 
           <div className="mt-5 space-y-4">
             <div>
               <div className="flex justify-between text-xs mb-1.5">
                 <span className="font-semibold text-[var(--color-ns-text)]">Timing & Beat Sync</span>
-                <span className="font-mono text-ns-mint font-bold">88%</span>
+                <span className="font-mono text-ns-mint font-bold">—</span>
               </div>
               <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--color-ns-raised)]">
-                <div className="h-full rounded-full bg-ns-mint transition-all duration-500" style={{ width: "88%" }} />
+                <div className="h-full rounded-full bg-ns-mint transition-all duration-500" style={{ width: 0 }} />
               </div>
             </div>
 
             <div>
               <div className="flex justify-between text-xs mb-1.5">
                 <span className="font-semibold text-[var(--color-ns-text)]">Chord Changes</span>
-                <span className="font-mono text-primary font-bold">92%</span>
+                <span className="font-mono text-primary font-bold">—</span>
               </div>
               <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--color-ns-raised)]">
-                <div className="h-full rounded-full bg-primary transition-all duration-500" style={{ width: "92%" }} />
+                <div className="h-full rounded-full bg-primary transition-all duration-500" style={{ width: 0 }} />
               </div>
             </div>
 
             <div>
               <div className="flex justify-between text-xs mb-1.5">
                 <span className="font-semibold text-[var(--color-ns-text)]">Pitch Accuracy</span>
-                <span className="font-mono text-secondary font-bold">85%</span>
+                <span className="font-mono text-secondary font-bold">—</span>
               </div>
               <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--color-ns-raised)]">
-                <div className="h-full rounded-full bg-secondary transition-all duration-500" style={{ width: "85%" }} />
+                <div className="h-full rounded-full bg-secondary transition-all duration-500" style={{ width: 0 }} />
               </div>
             </div>
 
             <div>
               <div className="flex justify-between text-xs mb-1.5">
                 <span className="font-semibold text-[var(--color-ns-text)]">Playback Speed</span>
-                <span className="font-mono text-ns-amber font-bold">78%</span>
+                <span className="font-mono text-ns-amber font-bold">—</span>
               </div>
               <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--color-ns-raised)]">
-                <div className="h-full rounded-full bg-ns-amber transition-all duration-500" style={{ width: "78%" }} />
+                <div className="h-full rounded-full bg-ns-amber transition-all duration-500" style={{ width: 0 }} />
               </div>
             </div>
           </div>

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { findSegmentIndex, findNextSegmentIndex } from './chordSync';
+import { displayChord, findSegmentIndex, findNextSegmentIndex } from './chordSync';
 import type { ChordSegment } from './api';
 
 describe('chordSync', () => {
@@ -79,3 +79,6 @@ describe('findHeldSegmentIndex (a chord never disappears)', () => {
     expect(findHeldSegmentIndex(gapped, 99)).toBe(1);
   });
 });
+
+it.each([["F#m7/C#", "F♯m7/C♯"], ["Bb/Ab", "B♭/A♭"], ["D/F#", "D/F♯"], ["Bdim", "Bdim"], ["Gsus4", "Gsus4"]])("%s is shown as %s, bass note included", (stored, shown) =>
+  expect(displayChord(stored)).toBe(shown));

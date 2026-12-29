@@ -1,12 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { StemFileMixer } from "../stems/StemFileMixer";
 import { BusyCard } from "../ui";
-import { ALLOWED_EXT, POLL_MS, PRESETS, analyseUpload, fmtBytes, getJob, getJobStems, startSeparation } from "../../lib/stemJob";
+import { ALLOWED_EXT, PRESETS, fmtBytes } from "../../lib/stemJob";
+import { dismissJob, resultOf, startJob, useJobs, useShownHere } from "../../lib/jobs/store";
+import { stemsOf, type StemsJobData } from "../../lib/jobs/stemsJob";
+import { useMvp } from "../../lib/MvpContext";
 import type { StemResults } from "../../lib/stemJob";
-
-/** Status polls that may fail in a row (network blips) before the separation counts as failed. */
-const POLL_RETRIES = 3;
-const POLL_RETRY_MS = 1500;
 
 type Mode = "two_stems" | "standard4" | "six_stems";
 const MODES: { value: Mode; label: string }[] = [
@@ -28,70 +27,50 @@ export function uploadName(fileName: string | undefined, mime: string): string {
  * backend as the Stems page) and mixes the stems here, so nobody uploads twice.
  */
 export function StemMixer({ audioUrl, fileName }: { audioUrl: string; fileName?: string }) {
+  const { libraryId } = useMvp();
   const [mode, setMode] = useState<Mode>("standard4");
-  const [progress, setProgress] = useState<number | null>(null);
-  const [message, setMessage] = useState("");
+  const [opening, setOpening] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [results, setResults] = useState<StemResults | null>(null);
-  const alive = useRef(true);
+  // A job of the app: it goes on when this page is left, and its stems are here when the user is back.
+  const job = useJobs().findLast((j) => j.kind === "stems" && j.data.page === "/analysis" && j.data.song === (fileName ?? ""));
+  useShownHere(job);
+  const done = job?.status === "ready" ? job : null;
 
   useEffect(() => {
-    alive.current = true;
+    if (!done) return setResults(null);
+    let live = true;
+    void Promise.resolve(resultOf<StemResults>(done.id) ?? stemsOf(done))
+      .then((res) => live && setResults(res))
+      .catch(() => live && dismissJob(done.id)); // the server has deleted them
     return () => {
-      alive.current = false;
+      live = false;
     };
-  }, []);
+  }, [done]);
+
   const start = async () => {
     setError(null);
-    setResults(null);
-    setProgress(0);
-    setMessage("Sending the song to the separator…");
+    setOpening(true);
+    if (job) dismissJob(job.id);
     try {
       const blob = await fetch(audioUrl).then((r) => r.blob());
       const file = new File([blob], uploadName(fileName, blob.type), { type: blob.type });
-      const analysis = await analyseUpload(file, (p) => alive.current && setProgress(p * 0.05));
-      const { job_id } = await startSeparation({
-        upload_id: analysis.upload_id ?? null,
-        track: analysis.track ?? file.name,
-        mode,
-        stems: PRESETS[mode],
-        custom_stems: [],
-        format: "wav",
-        quality: "balanced",
-        split_vocals: false,
-        split_drums: false,
-      });
-      let transientFailures = 0;
-      for (;;) {
-        let job: Awaited<ReturnType<typeof getJob>>;
-        try {
-          job = await getJob(job_id);
-          transientFailures = 0;
-        } catch (pollError) {
-          // A dropped poll (network blip, server busy) isn't a failed job:
-          // retry quietly a few times before telling the user.
-          if (++transientFailures > POLL_RETRIES) throw pollError;
-          await new Promise((r) => setTimeout(r, POLL_RETRY_MS));
-          if (!alive.current) return;
-          continue;
-        }
-        if (!alive.current) return;
-        if (job.status === "failed") throw new Error(job.error ?? "Separation failed on the server.");
-        setProgress(Number(job.progress) || 0);
-        setMessage(job.message ?? "");
-        if (job.status === "complete") break;
-        await new Promise((r) => setTimeout(r, POLL_MS));
-      }
-      const res = await getJobStems(job_id, "wav", audioUrl);
-      if (alive.current) setResults(res);
+      const data: StemsJobData = {
+        page: "/analysis", song: fileName ?? "", libraryId, size: file.size, type: file.type,
+        request: { upload_id: null, track: file.name, mode, stems: PRESETS[mode], custom_stems: [], format: "wav", quality: "balanced", split_vocals: false, split_drums: false },
+      };
+      startJob("stems", file.name, data, file);
     } catch (e) {
-      if (alive.current) setError(e instanceof Error ? e.message : "Separation failed.");
+      setError(e instanceof Error ? e.message : "Separation failed.");
     } finally {
-      if (alive.current) setProgress(null);
+      setOpening(false);
     }
   };
 
-  const busy = progress !== null;
+  const busy = opening || job?.status === "running";
+  const progress = job?.percent ?? 0;
+  const message = job?.detail || "Sending the song to the separator…";
+  const problem = error ?? (job?.status === "failed" ? (job.error?.message ?? "Separation failed.") : null);
   return (
     <div className="mt-4">
       <fieldset className="flex flex-wrap gap-2" disabled={busy}>
@@ -115,10 +94,10 @@ export function StemMixer({ audioUrl, fileName }: { audioUrl: string; fileName?:
         {busy ? (
           <>
             <span className="spinner" />
-            <span>Separating… {Math.round(progress ?? 0)}%</span>
+            <span>Separating… {Math.round(progress)}%</span>
           </>
         ) : (
-          <span>{results ? "Run again" : "Separate stems"}</span>
+          <span>{results ? "Run again" : job?.status === "failed" ? "Try again" : "Separate stems"}</span>
         )}
       </button>
       {busy && (
@@ -126,7 +105,7 @@ export function StemMixer({ audioUrl, fileName }: { audioUrl: string; fileName?:
           <BusyCard title="Separating the stems…" percent={progress} detail={`${message ? `${message} ` : ""}Takes about as long as the song itself.`} />
         </div>
       )}
-      {error && <p role="alert" className="mt-3 text-xs text-[var(--color-ns-coral)]">{error}</p>}
+      {problem && <p role="alert" className="mt-3 text-xs text-[var(--color-ns-coral)]">{problem}</p>}
 
       {results && (
         <div className="mt-4">

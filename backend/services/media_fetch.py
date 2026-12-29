@@ -27,6 +27,7 @@ import time
 import uuid
 from urllib.parse import parse_qs, parse_qsl, urlencode, urlparse, urlunparse
 
+from services import public_mode
 from services.audio_extract import TMP_DIR, find_ffmpeg
 
 logger = logging.getLogger(__name__)
@@ -272,6 +273,8 @@ def fetch_media(url: str, client_key: str = "global", request_id: str | None = N
     public link is handed to yt-dlp's site-specific extractors.
     Returns `(local_path, display_file_name)`. Caller must clean up `local_path`.
     """
+    if public_mode.on():  # second lock: the routes refuse first (services/public_gate.py)
+        raise MediaFetchError(public_mode.LINKS_OFF, status_code=403)
     req_id = request_id or uuid.uuid4().hex[:12]
     raw = (url or "").strip()
     if not raw:
@@ -321,7 +324,8 @@ def _reject_non_video_link(url: str) -> None:
 
 # yt-dlp player clients tried in order. YouTube regularly breaks one client
 # (bot checks, missing formats, signature changes) while another still works.
-YOUTUBE_PLAYER_CLIENTS = ("android", "ios", "web")
+# "default" is yt-dlp's own choice, updated with every release, so it goes first.
+YOUTUBE_PLAYER_CLIENTS = ("default", "android", "ios", "web")
 
 # Failures no other client can fix: stop retrying and explain them at once.
 _DEFINITIVE_YTDLP_ERRORS = ("private", "members-only", "live", "premiere", "larger than max-filesize",
@@ -355,8 +359,11 @@ def _download_youtube_video(canonical_url: str, video_id: str, request_id: str) 
     raise last_error or MediaFetchError(YOUTUBE_FALLBACK_MESSAGE)  # pragma: no cover - loop always returns/raises
 
 
+# yt-dlp silently skips a picture above max_filesize and returns sound only, so a long video takes the largest
+# picture known to fit. Sites that don't tell the size use the lines after those.
 MEDIA_FORMAT = (
-    "bv*[height<=720][vcodec^=avc]+ba[ext=m4a]/bv*[height<=720][ext=mp4]+ba[ext=m4a]/bv*[height<=720]+ba"
+    "bv*[height<=720][vcodec^=avc][filesize<80M]+ba[ext=m4a]/bv*[height<=480][vcodec^=avc][filesize<80M]+ba[ext=m4a]"
+    "/bv*[height<=720][vcodec^=avc]+ba[ext=m4a]/bv*[height<=720][ext=mp4]+ba[ext=m4a]/bv*[height<=720]+ba"
     "/b[height<=720][vcodec!=none][acodec!=none]"
     "/bestaudio[filesize<100M]/bestaudio/best[filesize<100M]/best"
 )
@@ -584,6 +591,8 @@ def search_youtube(
     Searches YouTube via yt-dlp Python API (metadata only, no shell execution)
     with a 15s socket timeout.
     """
+    if public_mode.on():
+        raise MediaFetchError(public_mode.LINKS_OFF, status_code=403)
     req_id = request_id or uuid.uuid4().hex[:12]
     query = re.sub(r"\s+", " ", query or "").strip()[:200]
     if not query:

@@ -96,6 +96,10 @@ python -m evaluation.open_music --download --engines v2,wavo
 Models 1.1 and 1.2 learned from players 00-02 (1.2 was scored on 25 Dec 2026). Saved predictions are reused: delete `predictions/wavo` before scoring another model.
 Chords are compared with the lead sheet the players were given, not with every note they played.
 
+`python -m evaluation.compare_engines` scores v2, Wavo and lv-chordia on the same GuitarSet recordings with mir_eval, on all parts
+(old labels) and on the clear parts (`ml_training/data/guitarset_labels_v2.csv`). `python -m evaluation.safer_names` tries showing the
+plain chord when Wavo is only sure of that. Both only measure: the app uses neither. Results: `ml_training/EXPERIMENT_LOG.md`.
+
 ## Offline, private, read-only
 
 * Audio is never uploaded: only the backend's own services run, locally.

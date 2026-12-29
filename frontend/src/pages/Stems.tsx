@@ -9,7 +9,6 @@ import type { Option } from "../lib/settings/model";
 import {
   ACCEPT_ATTR,
   ALLOWED_EXT,
-  POLL_MS,
   USE_MOCK,
   addCustomStem,
   analyseUpload,
@@ -19,12 +18,11 @@ import {
   buildZip,
   fmtBytes,
   fmtTime,
-  getJob,
-  getJobStems,
-  startSeparation,
   validateAudioFile,
 } from "../lib/stemJob";
-import type { JobStage, SeparateRequest, SeparationMode, StemAnalysis, StemChoice, StemConfidence, StemResults } from "../lib/stemJob";
+import { dismissJob, resultOf, retryJob, startJob, useJobs, useShownHere } from "../lib/jobs/store";
+import { stemsOf, type StemsJobData } from "../lib/jobs/stemsJob";
+import type { JobStage, JobStatus, SeparateRequest, SeparationMode, StemAnalysis, StemChoice, StemConfidence, StemResults } from "../lib/stemJob";
 
 const ALL_MODES: { value: SeparationMode; title: string; hint: string }[] = [
   { value: "auto", title: "Auto detect stems", hint: "Everything the analysis found" },
@@ -57,7 +55,6 @@ const QUALITY_OPTIONS: Option<SeparateRequest["quality"]>[] = [
 ];
 const STAGES: JobStage[] = ["uploading", "analyzing", "separating", "exporting", "complete"];
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function confClass(c: StemConfidence | "custom"): string {
   switch (c) {
@@ -129,14 +126,20 @@ export function Stems() {
   const [customError, setCustomError] = useState("");
 
   const [uploadPct, setUploadPct] = useState<number | null>(null);
-  const [stage, setStage] = useState<JobStage>("uploading");
-  const [progress, setProgress] = useState(0);
-  const [message, setMessage] = useState("");
-  const [running, setRunning] = useState(false);
-  const [showJob, setShowJob] = useState(false);
+  const job = useJobs().findLast((j) => j.kind === "stems" && j.data.page === "/stems");
+  useShownHere(job);
+  const [sending, setRunning] = useState(false); // the upload, before the parts are chosen
+  const running = sending || job?.status === "running";
+  const [showUpload, setShowJob] = useState(false);
   const [uploadError, setUploadError] = useState("");
   const [formError, setFormError] = useState("");
-  const [jobError, setJobError] = useState("");
+  const [ownError, setJobError] = useState("");
+  const jobError = ownError || (job?.status === "failed" ? (job.error?.message ?? "Separation failed.") : "");
+  const showJob = showUpload || Boolean(job);
+  const step = (job?.view as JobStatus | undefined)?.status;
+  const stage: JobStage = !job ? "uploading" : job.status === "ready" ? "complete" : step && step !== "uploading" && (STAGES as string[]).includes(step) ? (step as JobStage) : "separating";
+  const progress = job ? (job.percent ?? 0) : 0;
+  const message = !job ? "Uploading…" : job.status === "ready" ? "Done." : job.detail || "Starting…";
   const [results, setResults] = useState<StemResults | null>(null);
   const [zipping, setZipping] = useState(false);
 
@@ -183,11 +186,9 @@ export function Stems() {
       probe.onerror = () => alive.current && setDuration(0);
       probe.src = url;
 
+      if (job) dismissJob(job.id);
       setRunning(true);
       setShowJob(true);
-      setStage("uploading");
-      setProgress(0);
-      setMessage("Uploading…");
       try {
         const a = await analyseUpload(f, (p) => alive.current && setUploadPct(p));
         if (!alive.current) return;
@@ -202,7 +203,7 @@ export function Stems() {
         if (alive.current) setRunning(false);
       }
     },
-    [running],
+    [running, job],
   );
 
   function onDrop(e: DragEvent) {
@@ -240,7 +241,7 @@ export function Stems() {
   };
 
   /* ---------- run a job ---------- */
-  async function onStart(e: FormEvent) {
+  function onStart(e: FormEvent) {
     e.preventDefault();
     if (running || !analysis || !file) return;
     setFormError("");
@@ -249,37 +250,33 @@ export function Stems() {
       setFormError("Select at least one stem.");
       return;
     }
-    setRunning(true);
     setResults(null);
-    setShowJob(true);
     setJobError("");
-    setStage("separating");
-    setProgress(0);
-    setMessage("Starting…");
-    try {
-      const { job_id } = await startSeparation(req);
-      for (;;) {
-        const j = await getJob(job_id);
-        if (!alive.current) return;
-        if (j.status === "failed") throw new Error(j.error ?? "Separation failed on the server.");
-        setStage(STAGES.includes(j.status as JobStage) && j.status !== "uploading" ? (j.status as JobStage) : "separating");
-        setProgress(Number(j.progress) || 0);
-        setMessage(j.message ?? "");
-        if (j.status === "complete") break;
-        await sleep(POLL_MS);
-      }
-      const res = await getJobStems(job_id, format, fileUrl);
-      if (!alive.current) return;
-      setResults(res);
-      setProgress(100);
-      setMessage("Done.");
-      setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
-    } catch (err) {
-      if (alive.current) setJobError(err instanceof Error ? err.message : "Separation failed.");
-    } finally {
-      if (alive.current) setRunning(false);
-    }
+    if (job) dismissJob(job.id);
+    startJob("stems", file.name, { request: req, page: "/stems" } satisfies StemsJobData);
   }
+
+  // The separation is a job of the app: it goes on when this page is left, and its stems open here when the user is back.
+  const done = job?.status === "ready" ? job : null;
+  useEffect(() => {
+    if (!done) return;
+    let live = true;
+    void Promise.resolve(resultOf<StemResults>(done.id) ?? stemsOf(done))
+      .then((res) => {
+        if (!live) return;
+        setResults({ ...res, original_url: res.original_url ?? urlRef.current });
+        setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+      })
+      .catch(() => {
+        if (!live) return;
+        dismissJob(done.id); // the server has deleted them
+        setJobError("These stems aren't on the server any more. Separate the song again to get them back.");
+        setShowJob(true);
+      });
+    return () => {
+      live = false;
+    };
+  }, [done]);
 
   async function downloadZip() {
     if (!results) return;
@@ -595,6 +592,11 @@ export function Stems() {
           {jobError && (
             <p role="alert" className="mt-2 text-sm text-[var(--color-ns-red)]">
               {jobError}
+              {job?.status === "failed" && (
+                <button type="button" className={`${btn} ml-3`} onClick={() => retryJob(job.id)}>
+                  Try again
+                </button>
+              )}
             </p>
           )}
         </section>

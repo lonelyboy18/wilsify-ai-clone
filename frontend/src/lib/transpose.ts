@@ -41,6 +41,13 @@ export function transposeChord(symbol: string, semitones: number): string {
   return shiftRoot(m[1], semitones) + suffix;
 }
 
+const CHORD_IN_TEXT = /(?<![A-Za-z])[A-G][#b♯♭]?(?:maj|min|m|M|sus|add|dim|aug|alt|°|ø|\+|-|\d|#\d|b\d)*(?:\/[A-G][#b♯♭]?)?(?![A-Za-z#])/g;
+
+/** Rewrites the chord names inside a hint like "climbs up to D7". */
+export function chordsInText(text: string, write: (symbol: string) => string): string {
+  return text.replace(CHORD_IN_TEXT, (symbol) => write(symbol));
+}
+
 /** "G# Minor" +2 → "A# Minor". */
 export function transposeKey(key: string, semitones: number): string {
   if (!semitones) return key;
@@ -69,6 +76,8 @@ export function transposeAnalysis(analysis: AnalysisResult, semitones: number): 
       ...seg,
       chord: transposeChord(seg.chord, semitones),
       alternative: seg.alternative ? transposeChord(seg.alternative, semitones) : seg.alternative,
+      ...(seg.options ? { options: seg.options.map((o) => ({ ...o, chord: transposeChord(o.chord, semitones) })) } : {}),
+      ...(seg.added ? { added: chordsInText(seg.added, (c) => transposeChord(c, semitones)) } : {}),
     })),
     keyAlternatives: analysis.keyAlternatives?.map((k) => ({ ...k, key: transposeKey(k.key, semitones) })),
   };

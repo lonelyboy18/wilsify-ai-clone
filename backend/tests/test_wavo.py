@@ -60,6 +60,47 @@ def test_one_frame_flicker_does_not_become_a_chord():
     assert len(segs) == 1
 
 
+def _heard(root, beats, noise=()):
+    """A song at 120 BPM from one root per half beat; `noise`: (frame, frames, root) moments that sound like something else."""
+    frames = np.repeat(root, int(round(0.25 * FPS)))
+    for at, size, other in noise:
+        frames[at: at + size] = other
+    n = len(frames)
+    return decode.decode_chords(_log_probs(frames, 13), _log_probs(np.zeros(n, int), 11), _log_probs(frames, 13),
+                                np.full(n, -3.0), 0, "major", FPS, beats=beats)
+
+
+def test_chords_change_on_half_beats_and_a_short_odd_moment_changes_nothing():
+    roots = np.repeat([0, 5, 7, 0], 8)  # C F G C, two bars' worth of half beats each
+    beats = np.arange(0, 8.01, 0.5) * round(0.25 * FPS) / FPS / 0.25
+    segs = _heard(roots, beats, noise=[(20, 4, 1), (150, 5, 6)])
+    assert [s["state"] // 10 for s in segs] == [0, 5, 7, 0]
+    edges = decode.half_beats(beats, segs[-1]["end"], FPS)
+    assert all(s["start"] in edges for s in segs)
+
+
+def test_a_quick_chord_of_one_beat_is_kept():
+    roots = np.array([0] * 8 + [5] * 2 + [0] * 8)
+    beats = np.arange(0, 4.51, 0.5) * round(0.25 * FPS) / FPS / 0.25
+    assert [s["state"] // 10 for s in _heard(roots, beats)] == [0, 5, 0]
+
+
+@pytest.mark.parametrize("beats", [None, np.array([]), np.array([0.5, 1.0])])
+def test_without_a_beat_the_chords_are_still_found(beats):
+    assert [s["state"] // 10 for s in _heard(np.repeat([0, 5], 8), beats)] == [0, 5]
+
+
+def test_every_part_keeps_its_three_likeliest_chords():
+    segs = _heard(np.repeat([0, 5, 7], 8), np.arange(0, 6.01, 0.5) * round(0.25 * FPS) / FPS / 0.25)
+    for s in segs:
+        states, shares = zip(*s["options"])
+        assert states[0] == s["state"] and states[1] == s["alternative"] and len(set(states)) == 3
+        assert shares[1] >= shares[2] and sum(shares) <= 1.0 + 1e-6
+    timeline = engine._timeline(segs, 0, "major", 6.0, 0.5)
+    assert timeline[0]["options"][0] == {"chord": "C", "percent": round(100 * segs[0]["confidence"])}
+    assert timeline[0]["options"][1]["chord"] == timeline[0]["alternative"]
+
+
 @pytest.mark.parametrize("bpm,per_bar", [(72, 4), (120, 4), (96, 3)])
 def test_beats_tempo_and_bar_length(bpm, per_bar):
     times = np.arange(0.5, 30, 60 / bpm)
@@ -82,14 +123,6 @@ def test_missing_model_is_reported_not_crashed(monkeypatch, tmp_path):
         engine.analyze_from_array(_tone([57]), features.SR)
 
 
-def test_api_falls_back_to_v2_when_the_model_is_missing(monkeypatch, tmp_path):
-    main = pytest.importorskip("main")
-    monkeypatch.setenv("ANALYSIS_ENGINE", "wavo")
-    monkeypatch.setenv("WAVO_MODEL", str(tmp_path / "none.wavo"))
-    monkeypatch.setattr(main, "analyze", lambda path, report: {"engine": "v2"})
-    assert main._analyze_with_selected_engine("x.wav", lambda *_: None) == {"engine": "v2"}
-
-
 def test_the_newest_model_on_this_machine_is_used(monkeypatch, tmp_path):
     from services.wavo import engine as e
 
@@ -103,3 +136,10 @@ def test_the_newest_model_on_this_machine_is_used(monkeypatch, tmp_path):
     assert e.model_path().endswith("wavo_1_2.wavo")
     monkeypatch.setenv("WAVO_MODEL", str(tmp_path / "mine.wavo"))
     assert e.model_path().endswith("mine.wavo")
+
+
+def test_the_model_version_comes_from_the_file_in_use(monkeypatch, tmp_path):
+    monkeypatch.setenv("WAVO_MODEL", str(tmp_path / "wavo_1_2.wavo"))
+    assert engine.model_version() == "1.2"
+    monkeypatch.setenv("WAVO_MODEL", str(tmp_path / "mine.wavo"))
+    assert engine.model_version() == "mine"

@@ -1,11 +1,12 @@
 /**
  * The one way a chord & lyric sheet is built, shared by the full sheet
  * (/song/:id) and the preview on the Analysis page:
- *   saved analysis + user chord corrections + the song's lyrics → sections.
+ *   saved analysis + user chord corrections, at the chosen chord level + the song's lyrics → sections.
  * Nothing here re-analyses audio.
  */
 import type { AnalysisResult } from "../api";
-import { DEFAULT_LOW_CONFIDENCE } from "../chordSync";
+import { lowConfidenceOf } from "../chordSync";
+import { viewTimeline, type ChordView } from "../chordViews";
 import { applyChordEdits, type ChordEdit, type EditedSegment } from "./chordEdits";
 import type { ParsedLyrics, SongSection } from "./model";
 import { buildSongSections } from "./sections";
@@ -17,17 +18,21 @@ export interface SheetData {
   hasLyrics: boolean;
   /** Detected chords below the low-confidence threshold that the user hasn't corrected. */
   uncertainCount: number;
+  /** Chords below this confidence are marked "?". 0 when the "Show uncertain chords" setting is off. */
+  lowConfidence: number;
 }
 
-export function buildSheet(analysis: AnalysisResult, edits: ChordEdit[], lyrics: ParsedLyrics | null): SheetData {
-  const chordTimeline = applyChordEdits(analysis.chordTimeline, edits, analysis.durationSeconds);
+export function buildSheet(analysis: AnalysisResult, edits: ChordEdit[], lyrics: ParsedLyrics | null, view: ChordView = "advanced", showUncertain = true): SheetData {
+  const full: EditedSegment[] = applyChordEdits(analysis.chordTimeline, edits, analysis.durationSeconds);
+  const chordTimeline: EditedSegment[] = viewTimeline({ ...analysis, chordTimeline: full }, view);
   const edited = { ...analysis, chordTimeline };
-  const threshold = analysis.lowConfidenceThreshold ?? DEFAULT_LOW_CONFIDENCE;
+  const lowConfidence = showUncertain ? lowConfidenceOf(analysis) : 0;
   return {
     analysis: edited,
     sections: buildSongSections(edited, lyrics),
     hasLyrics: Boolean(lyrics?.sections.some((s) => s.lines.some((l) => l.text.trim()))),
-    uncertainCount: chordTimeline.filter((s) => !s.edited && (s.confidence ?? 1) < threshold).length,
+    uncertainCount: chordTimeline.filter((s) => !s.edited && (s.confidence ?? 1) < lowConfidence).length,
+    lowConfidence,
   };
 }
 

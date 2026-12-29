@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { displayChord, formatTime } from "../../lib/chordSync";
+import { displayChord, formatTime, notSure } from "../../lib/chordSync";
 import { isValidChordName, roundTime, type ChordEdit, type EditedSegment } from "../../lib/song/chordEdits";
 
 interface Props {
@@ -61,8 +61,8 @@ function ChordRow({ seg, uncertain, onEdit }: { seg: EditedSegment; uncertain: b
       </label>
       {seg.edited && <span className="text-[10px] font-semibold text-[var(--color-ns-mint)]">edited</span>}
       {uncertain && !seg.edited && (
-        <span className="text-[10px] font-semibold text-[var(--color-ns-amber)]" title={seg.alternative ? `Could also be ${displayChord(seg.alternative)}` : undefined}>
-          low confidence{seg.alternative ? ` · or ${displayChord(seg.alternative)}?` : ""}
+        <span className="text-[10px] font-semibold text-[var(--color-ns-amber)]" >
+          {notSure(seg, displayChord)}
         </span>
       )}
       <button

@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNotation } from "../../lib/useNotation";
+import { bassText, chordParts, chordText, sameLookRuns, splitBass, useSimpleChords } from "../../lib/simpleChords";
 import { useSettings } from "../../lib/settings/settingsContext";
 import type { AnalysisResult, AnalysisSection, ChordSegment, PossibleFill } from "../../lib/api";
 import {
@@ -7,7 +8,8 @@ import {
   findMainLoop,
   formatTime,
   isUncertain,
-  DEFAULT_LOW_CONFIDENCE,
+  lowConfidenceOf,
+  otherChords,
 } from "../../lib/chordSync";
 
 const MIN_PPS = 8;
@@ -56,25 +58,41 @@ interface BlockProps {
   onPick: (index: number) => void;
   /** Chord name formatter (notation settings). */
   label: (symbol: string) => string;
+  /** What a heard chord feels like, e.g. "feels like D7: C in the bass". */
+  feel: string | null;
   /** "Show uncertain chords" setting. */
   showUncertain: boolean;
+  /** Simple chord names: the slash bass goes into small text. */
+  simple: boolean;
+  /** Set when this block only carries on the chord before it, under the same name (G7, then G7/D): that chord's block. */
+  carriesOn: ChordSegment | null;
+  /** The next block carries this one on: no gap between them. */
+  carriedOn: boolean;
+  /** Sounding now. `active` adds the ring, which a run of same-looking chords draws around all of them instead. */
+  current: boolean;
 }
 
 const QUICK_SECONDS = 0.75;
 
-const ChordBlock = memo(function ChordBlock({ seg, index, pps, active, selected, threshold, interactive, onPick, label: formatLabel, showUncertain }: BlockProps) {
-  const width = Math.max(4, (seg.end - seg.start) * pps - BLOCK_GAP);
+const ChordBlock = memo(function ChordBlock({ seg, index, pps, active, selected, threshold, interactive, onPick, label: formatLabel, showUncertain, feel, simple, carriesOn, carriedOn, current }: BlockProps) {
+  const width = Math.max(4, (seg.end - seg.start) * pps - (carriedOn ? 0 : BLOCK_GAP));
   const uncertain = showUncertain && isUncertain(seg, threshold);
-  const label = formatLabel(seg.chord);
+  const parts = chordParts(seg.chord, simple);
+  const label = carriesOn ? "" : formatLabel(parts.name);
   const confidencePct = seg.confidence !== undefined ? Math.round(seg.confidence * 100) : null;
   const isFiller = seg.role === "filler";
   const isPassing = seg.role === "passing" || (Boolean(seg.passing) && !isFiller);
-  const colors = chordFill(seg.chord, isPassing || isFiller || seg.end - seg.start < QUICK_SECONDS);
+  const idea = seg.added && chordsInText(seg.added, formatLabel);
+  const look = carriesOn ?? seg; // same colour as the chord it carries on
+  const quickLook = Boolean(look.role === "filler" || look.role === "passing" || look.passing) || look.end - look.start < QUICK_SECONDS;
+  const colors = idea ? { bg: "var(--color-ns-card)", fg: "var(--color-ns-text)" } : chordFill(look.chord, quickLook);
   const roleTag = isFiller ? " · filler chord" : isPassing ? " · passing chord" : "";
   const title =
-    `${label} · ${formatTime(seg.start)}–${formatTime(seg.end)}` +
+    `${chordText(seg.chord, simple, formatLabel)} · ${formatTime(seg.start)}–${formatTime(seg.end)}` +
+    (idea ? ` · idea, not in the recording: ${idea}` : "") +
+    (feel ? ` · ${feel}` : "") +
     roleTag +
-    (uncertain && seg.alternative ? ` · uncertain${confidencePct !== null ? ` (${confidencePct}%)` : ""}, could be ${formatLabel(seg.alternative)}` : "");
+    (uncertain && seg.alternative ? ` · uncertain${confidencePct !== null ? ` (${confidencePct}%)` : ""}, could be ${otherChords(seg).map(formatLabel).join(" or ")}` : "");
 
   return (
     <button
@@ -82,17 +100,17 @@ const ChordBlock = memo(function ChordBlock({ seg, index, pps, active, selected,
       onClick={() => onPick(index)}
       title={title}
       aria-label={`${title}${interactive ? ". Play from here" : ""}`}
-      aria-current={active ? "true" : undefined}
-      className={`chord-in absolute top-0 flex h-full flex-col justify-center overflow-hidden rounded-xl border px-2.5 text-left transition-[box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-ns-purple-light)] ${
+      aria-current={current ? "true" : undefined}
+      className={`${carriesOn ? "rounded-l-none" : "chord-in"} ${carriedOn ? "rounded-r-none" : ""} absolute top-0 flex h-full flex-col justify-center overflow-hidden rounded-xl border px-2.5 text-left transition-[box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-ns-purple-light)] ${
         active || selected ? "z-10" : "hover:brightness-110"
-      } ${isPassing || isFiller ? "border-dotted" : uncertain ? "border-dashed" : ""}`}
+      } ${idea ? "border-2 border-dashed" : carriesOn || carriedOn ? "" : isPassing || isFiller ? "border-dotted" : uncertain ? "border-dashed" : ""}`}
       style={{
         left: seg.start * pps,
         width,
         animationDelay: `${Math.min(index, 24) * 28}ms`,
         color: colors.fg,
         background: colors.bg,
-        borderColor: uncertain || isPassing || isFiller ? "currentColor" : "transparent",
+        borderColor: idea ? "var(--chord-quick)" : carriesOn || carriedOn ? "transparent" : uncertain || isPassing || isFiller ? "currentColor" : "transparent",
         padding: width < 30 ? 0 : undefined,
         boxShadow: active || selected ? `0 0 0 2px var(--color-ns-card), 0 0 0 4px ${active ? "var(--color-ns-text)" : "var(--color-ns-purple-light)"}` : undefined,
       }}
@@ -103,10 +121,11 @@ const ChordBlock = memo(function ChordBlock({ seg, index, pps, active, selected,
             className={`truncate font-heading font-extrabold leading-tight tracking-tight ${width >= 84 || (width >= 44 && label.length <= 3) ? "text-lg" : width >= 56 ? "text-sm" : "text-xs"}`}
             style={width < 30 ? { writingMode: "vertical-rl", margin: "0 auto" } : undefined}
           >
+            {idea ? "+" : ""}
             {label}
             {uncertain && <sup className="ml-0.5 text-[0.5625rem] font-semibold opacity-80">?</sup>}
           </span>
-          {width >= 46 && (isPassing || isFiller) && (
+          {width >= 46 && !carriesOn && (isPassing || isFiller) && (
             <span
               className={`shrink-0 rounded px-1 py-0.2 text-[0.52rem] font-bold uppercase tracking-wider ${
                 "border border-current"
@@ -117,7 +136,10 @@ const ChordBlock = memo(function ChordBlock({ seg, index, pps, active, selected,
           )}
         </div>
       )}
-      {width >= 52 && (
+      {parts.bass && width >= 24 && (
+        <span className="truncate text-[0.6875rem] font-semibold leading-tight">{width >= 84 ? bassText(formatLabel(parts.bass)) : `${formatLabel(parts.bass)} bass`}</span>
+      )}
+      {width >= 52 && !carriesOn && (
         <span className="truncate text-[0.6875rem] font-semibold tabular-nums">
           {formatTime(seg.start)}
         </span>
@@ -126,6 +148,8 @@ const ChordBlock = memo(function ChordBlock({ seg, index, pps, active, selected,
   );
 });
 
+import { chordFeel } from "../../lib/chordLevels";
+import { chordsInText } from "../../lib/transpose";
 import type { PlaybackClock } from "../../lib/usePlaybackClock";
 
 interface ChordTimelineProps {
@@ -142,6 +166,8 @@ interface ChordTimelineProps {
   onPickSegment: (seg: ChordSegment) => void;
   /** Seeks the player to a song time (section bands and fill markers); same path as picking a chord. */
   onSeekTime?: (time: number) => void;
+  /** Full slash names whatever the setting says (while the user corrects chords). */
+  fullNames?: boolean;
 }
 
 /**
@@ -161,9 +187,10 @@ export function ChordTimeline({
   interactive,
   onPickSegment,
   onSeekTime,
+  fullNames = false,
 }: ChordTimelineProps) {
   const timeline = analysis.chordTimeline;
-  const threshold = analysis.lowConfidenceThreshold ?? DEFAULT_LOW_CONFIDENCE;
+  const threshold = lowConfidenceOf(analysis);
   const notation = useNotation(analysis.key);
   const { settings } = useSettings();
   const showUncertain = settings.practice.showUncertain;
@@ -180,6 +207,14 @@ export function ChordTimeline({
   const totalWidth = Math.ceil(duration * pps) + 24;
   const showBeats = analysis.bpmStatus !== "low_confidence" && (analysis.beats?.length ?? 0) > 0;
   const loop = useMemo(() => findMainLoop(timeline), [timeline]);
+  const simple = useSimpleChords() && !fullNames;
+  const runs = useMemo(() => sameLookRuns(timeline, simple), [timeline, simple]);
+  const carriedOnCount = runs.filter((first, i) => first !== i).length;
+  const loopNames = loop?.chords.map((c) => chordParts(c, simple).name).filter((c, i, all) => !simple || c !== all[i - 1]) ?? [];
+  const selectedName = selectedChord && (simple ? splitBass(selectedChord).name : selectedChord);
+  const isSelected = (seg: ChordSegment) => chordParts(seg.chord, simple).name === selectedName;
+  const alone = (i: number) => runs[i] === i && runs[i + 1] !== i;
+  const isActive = (i: number) => interactive && activeIndex >= 0 && runs[i] === runs[activeIndex];
 
   const onPick = useCallback(
     (index: number) => {
@@ -200,6 +235,7 @@ export function ChordTimeline({
   const sections = useMemo<AnalysisSection[]>(() => analysis.sections ?? [], [analysis.sections]);
   const fills = useMemo<PossibleFill[]>(() => analysis.possibleFills ?? [], [analysis.possibleFills]);
   const fillerCount = timeline.filter((s) => s.role === "filler").length;
+  const ideaCount = timeline.filter((s) => s.added).length;
   const passingCount = timeline.filter((s) => s.role === "passing" || (s.passing && s.role !== "filler")).length;
 
   const sectionBands = useMemo(
@@ -280,7 +316,7 @@ export function ChordTimeline({
     if (!loop) return null;
     return loop.occurrences.map((startIdx, n) => {
       const first = timeline[startIdx];
-      const last = timeline[startIdx + loop.chords.length - 1];
+      const last = timeline[loop.ends[n]];
       return (
         <div
           key={startIdx}
@@ -410,8 +446,13 @@ export function ChordTimeline({
 
       <div className="mt-3 flex flex-wrap items-center gap-2 text-[0.6875rem]">
         <span className="rounded-full border border-[var(--color-ns-border)] bg-[var(--color-ns-raised)] px-2.5 py-0.5 font-semibold text-[var(--color-ns-muted)]">
-          {timeline.length} chord changes
+          {timeline.length - ideaCount - carriedOnCount} chord changes
         </span>
+        {ideaCount > 0 && (
+          <span className="rounded-full border border-dashed border-[var(--chord-quick)] px-2.5 py-0.5 font-semibold text-[var(--color-ns-text)]">
+            +{ideaCount} ideas for feel (not in the recording)
+          </span>
+        )}
         {passingCount > 0 && (
           <span className="inline-flex items-center gap-1 rounded-full border border-[var(--color-ns-cyan)]/35 bg-[var(--color-ns-cyan)]/10 px-2.5 py-0.5 font-semibold text-[var(--color-ns-cyan)]">
             {passingCount} passing
@@ -425,7 +466,7 @@ export function ChordTimeline({
         {loop && (
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-ns-cyan)]/35 bg-[var(--color-ns-cyan)]/10 px-2.5 py-0.5 font-semibold text-[var(--color-ns-cyan)]">
             <span className="text-[var(--color-ns-muted)]">Main progression</span>
-            {loop.chords.map(notation.chord).join(" → ")}
+            {loopNames.map(notation.chord).join(" → ")}
             <span className="text-[var(--color-ns-muted)]">×{loop.occurrences.length}</span>
           </span>
         )}
@@ -456,15 +497,37 @@ export function ChordTimeline({
                   seg={seg}
                   index={i}
                   pps={pps}
-                  active={interactive && i === activeIndex}
-                  selected={seg.chord === selectedChord}
+                  current={interactive && i === activeIndex}
+                  active={isActive(i) && alone(i)}
+                  selected={isSelected(seg) && alone(i)}
+                  simple={simple}
+                  carriesOn={runs[i] === i ? null : timeline[runs[i]]}
+                  carriedOn={runs[i + 1] === runs[i]}
                   threshold={threshold}
                   interactive={interactive}
                   onPick={onPick}
                   label={notation.chord}
                   showUncertain={showUncertain}
+                  feel={seg.added ? null : notation.text(chordFeel(seg.chord, timeline[i + 1]?.chord) ?? "") || null}
                 />
               ))}
+              {/* One frame around a chord that carries on under the same name, so its bass change doesn't look like a new chord. */}
+              {timeline.map((seg, i) => {
+                if (runs[i] !== i || alone(i) || !(isActive(i) || isSelected(seg))) return null;
+                const last = timeline[runs.lastIndexOf(i)];
+                return (
+                  <span
+                    key={`frame-${i}`}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-0 z-10 h-full rounded-xl"
+                    style={{
+                      left: seg.start * pps,
+                      width: Math.max(4, (last.end - seg.start) * pps - BLOCK_GAP),
+                      boxShadow: `0 0 0 2px var(--color-ns-card), 0 0 0 4px ${isActive(i) ? "var(--color-ns-text)" : "var(--color-ns-purple-light)"}`,
+                    }}
+                  />
+                );
+              })}
             </div>
             {showBeats && <div className="relative mt-1.5 h-3">{beatTicks}</div>}
             {fills.length > 0 && <div className="relative mt-1 h-3">{fillMarkers}</div>}

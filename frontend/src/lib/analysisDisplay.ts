@@ -17,10 +17,13 @@ export const DEFAULT_DIFFICULTY_BADGE = {
   border: "rgba(77, 163, 255, 0.3)",
 };
 
-/** What users call the engine behind an analysis; null when there is no name to show. */
-export function engineDisplayName(engine: AnalysisResult["engine"]): string | null {
-  // Songs saved before the engine was named "wavo" carry an older id, so only the other two engines are ruled out.
-  return engine && engine !== "v2" && engine !== "pipeline" ? "Wavo 1" : null;
+/** What users call the engine behind an analysis. */
+export function engineDisplayName({ engine, engineVersion }: { engine?: string | null; engineVersion?: string | null }): string {
+  if (!engine) return "Engine unknown";
+  if (engine === "v2") return "Basic engine (v2)";
+  if (engine === "pipeline") return "Pipeline engine";
+  // Songs saved before the engine was named "wavo" carry an older id, and no version.
+  return `Wavo ${engineVersion && /^\d/.test(engineVersion) ? engineVersion : "1"}`;
 }
 
 /** Turns the key confidence (0–1) into a label; null for analyses saved before v2. */

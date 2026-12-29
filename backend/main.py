@@ -24,7 +24,7 @@ from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 import re
 import unicodedata
-from typing import Annotated, Literal, Optional
+from typing import Annotated, Any, Literal, Optional
 from urllib.parse import quote
 
 from dotenv import load_dotenv
@@ -40,7 +40,7 @@ from starlette.background import BackgroundTask
 from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field, StringConstraints, ValidationError
 
-from services.ai_tutor import TutorResponse, answer_with_budget, client_key, is_pro, quota_status
+from services.ai_tutor import TutorResponse, answer_with_budget, client_key, is_pro, may_ask_gemini, public_quota_status, quota_status
 from services.analysis_engine import AnalysisInputError, analyze, analyze_from_array
 from services.assistant_engine import answer_question
 from services.audio_extract import (
@@ -57,7 +57,8 @@ from services.media_fetch import LINK_FALLBACK_MESSAGE, MediaFetchError, YOUTUBE
 from services.midi_export import build_midi_bytes
 from services.pdf_export import build_chord_chart_pdf, build_lead_sheet_pdf
 from services.pitch_shift import pitch_shift_to_m4a
-from services import license_guard, lyrics_transcribe, lyrics_translator, sheet_generation, sheet_scan, stem_separation
+from services import license_guard, lyrics_transcribe, lyrics_translator, private_media, public_mode, sheet_generation, sheet_scan, song_analysis, song_jobs, stem_separation
+from services.public_gate import PublicGate
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("wilsify")
@@ -121,7 +122,13 @@ async def lifespan(app: FastAPI):
     if "pytest" in sys.modules or os.environ.get("TESTING") == "1":
         yield
         return
+    public_mode.log_status()
     license_guard.log_status()
+    stem_separation.log_status()
+    cleaner = None
+    if public_mode.on():
+        cleaner = private_media.start_cleaner()
+        logging.getLogger("uvicorn.access").addFilter(private_media.hide_signatures)
     try:
         import numpy as np
 
@@ -131,17 +138,14 @@ async def lifespan(app: FastAPI):
     except Exception as e:  # pragma: no cover - warmup is best-effort
         logger.warning("[startup] Warmup skipped: %s", e)
     yield
+    if cleaner:
+        cleaner.set()
 
 
 app = FastAPI(title="Wilsify AI MVP Backend", version="1.0.0", lifespan=lifespan)
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=ALLOWED_ORIGINS,
-    allow_methods=["*"],
-    allow_headers=["*"],
-    expose_headers=["X-Media-Name", "X-Media-Thumbnail", "X-Request-ID", "X-Request-Id"],
-)
+# Added before CORS, so it sits inside it: the website can then read why something was refused.
+app.add_middleware(PublicGate, user_of=lambda token: user_from_token(token))
 
 _SAFE_REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 ALLOWED_SOURCE_TYPES = {"file", "link", "youtube", "sample", "mic"}
@@ -226,6 +230,16 @@ async def request_telemetry_middleware(request: Request, call_next):
     return response
 
 
+# Added last, so it is the outermost layer: answers the layers above give themselves (429, 413) need the CORS headers too.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=ALLOWED_ORIGINS,
+    allow_methods=["*"],
+    allow_headers=["*"],
+    expose_headers=["X-Media-Name", "X-Media-Thumbnail", "X-Request-ID", "X-Request-Id"],
+)
+
+
 class ChatTurn(BaseModel):
     role: Literal["user", "assistant"]
     text: str = Field(max_length=4000)
@@ -245,6 +259,9 @@ MAX_EXPORT_CHORDS = 4096
 class MidiExportRequest(BaseModel):
     chordProgression: list[str] = Field(max_length=MAX_EXPORT_CHORDS)
     bpm: float = Field(gt=0, le=400)
+    # Checked by build_midi_bytes: a song with unusable times still gets its file, with 4 beats per chord.
+    chordTimeline: Optional[list[Any]] = Field(default=None, max_length=MAX_EXPORT_CHORDS)
+    durationSeconds: Any = None
 
 
 class PdfExportRequest(BaseModel):
@@ -366,6 +383,48 @@ def health():
     return {"status": "ok", "service": "wilsify-mvp-backend", "mode": "real-analysis"}
 
 
+@app.get("/api/config")
+def app_config():
+    """What this server offers, so the website can hide the rest. The server refuses it anyway."""
+    public = public_mode.on()
+    return {
+        "publicMode": public,
+        "links": not public,
+        "lyrics": not public,
+        "stems": stem_separation.page_on(),
+        "melodySheets": public_mode.melody_sheets(),
+        "tabAudio": not public,
+        "termsVersion": public_mode.TERMS_VERSION,
+        "keepHours": private_media.KEEP_SECONDS // 3600,
+        "maxHours": private_media.MAX_SECONDS // 3600,
+    }
+
+
+@app.get("/api/uploads")
+def my_uploads(request: Request):
+    """Public mode only: the signed-in user's songs that are still on the server."""
+    if not public_mode.on():
+        raise HTTPException(status_code=404, detail="Not found.")
+    return {"uploads": private_media.list_for(request.state.user_id)}
+
+
+@app.delete("/api/uploads/{file_hash}")
+def delete_my_upload(file_hash: str, request: Request):
+    """Public mode only: "Delete now". Everything made from the song goes with it."""
+    status = private_media.delete_now(request.state.user_id, file_hash) if public_mode.on() else None
+    if status is None:
+        raise HTTPException(status_code=404, detail="That song is no longer on our server.")
+    return {"status": status}
+
+
+@app.post("/api/audio/{media_id}/link")
+def audio_link(media_id: str):
+    """Public mode only: a short-lived link to the owner's audio for the player (the gate has checked who asks)."""
+    if not public_mode.on():
+        raise HTTPException(status_code=404, detail="Not found.")
+    return {"url": private_media.sign(f"/api/audio/{media_id}"), "expiresIn": private_media.LINK_SECONDS}
+
+
 def _safe_display_name(raw_name: Optional[str]) -> str:
     """Sanitizes a user-supplied filename for display metadata only (never used as a path)."""
     cleaned = os.path.basename((raw_name or "upload").replace("\\", "/")).strip()
@@ -463,6 +522,7 @@ async def _save_upload(file: UploadFile, ext: str) -> tuple[str, int]:
                 status_code=400,
                 detail="Could not read audio from that file. Make sure it's a valid audio or video file.",
             )
+        await run_in_threadpool(private_media.begin, tmp_input_path, _safe_display_name(file.filename))
     except BaseException:
         cleanup(tmp_input_path)
         raise
@@ -474,20 +534,7 @@ async def _save_upload(file: UploadFile, ext: str) -> tuple[str, int]:
     return tmp_input_path, size
 
 
-class AnalysisCancelled(Exception):
-    """The client went away (pressed Cancel) — stop working on its upload."""
-
-
-def _analyze_with_selected_engine(wav_path: str, report) -> dict:
-    """v2, unless ANALYSIS_ENGINE=wavo is set and its model file is on this machine."""
-    if os.environ.get("ANALYSIS_ENGINE", "v2").strip().lower() == "wavo":
-        from services.wavo import engine
-
-        try:
-            return engine.analyze(wav_path, report)
-        except engine.ModelUnavailable as e:
-            logger.warning("wavo is selected but unavailable (%s); using v2.", e)
-    return analyze(wav_path, report)
+AnalysisCancelled = song_jobs.Cancelled
 
 
 def _run_analysis(tmp_input_path: str, original_name: str, size: int, progress=None) -> dict:
@@ -507,12 +554,14 @@ def _run_analysis(tmp_input_path: str, original_name: str, size: int, progress=N
         # the original upload is decoded as before, just without audioUrl.
         media_id = None
         source_path = tmp_input_path
+        file_hash = song_analysis.sha256_file(tmp_input_path)  # the original bytes: how a sheet finds this song again
         try:
             media_id, source_path = normalize_for_playback(tmp_input_path)
+            private_media.attach(tmp_input_path, "audio", media_id, files=(source_path,))
         except AudioExtractionError as e:
             logger.info("Playback normalization skipped for %r: %s", safe_name, e)
         wav_path = extract_audio_to_wav(source_path)
-        result = _analyze_with_selected_engine(wav_path, report)
+        result = song_analysis.run(wav_path, report, analyze)
         elapsed = round(time.time() - start, 2)
 
         difficulty = rate_difficulty(
@@ -527,6 +576,7 @@ def _run_analysis(tmp_input_path: str, original_name: str, size: int, progress=N
             "demoNotice": None,
             "fileName": safe_name,
             "fileSizeBytes": size,
+            "fileHash": file_hash,
             "processingSeconds": elapsed,
             **result,
             "difficulty": difficulty,
@@ -536,6 +586,8 @@ def _run_analysis(tmp_input_path: str, original_name: str, size: int, progress=N
 
     except (AudioExtractionError, AnalysisInputError) as e:
         raise HTTPException(status_code=400, detail=str(e))
+    except private_media.SongDeleted as e:
+        raise HTTPException(status_code=410, detail=str(e))
     except (HTTPException, AnalysisCancelled):
         raise
     except Exception:
@@ -612,6 +664,9 @@ async def analyze_upload_stream(request: Request, file: UploadFile = File(...)):
 
     Validation errors that happen before processing starts (wrong file type,
     too large) are still returned as normal HTTP 400/413 responses.
+
+    With the header "X-Background: 1" the answer is {"jobId": ...} at once and the analysis goes on by itself:
+    GET /api/analyze/jobs/{id} tells how far it is, DELETE stops it. Without it, closing the connection stops the analysis.
     """
     request_id = _resolve_request_id(request)
     source_type = _resolve_source_type(request)
@@ -633,6 +688,8 @@ async def analyze_upload_stream(request: Request, file: UploadFile = File(...)):
         raise
 
     original_name = _safe_display_name(file.filename)
+    if request.headers.get("X-Background") == "1":
+        return _start_song_job(request, tmp_input_path, original_name, size, source_type)
     events: "queue.Queue[dict | None]" = queue.Queue()
     # Set when the client disconnects (Cancel in the app): the analysis
     # checks it at every stage and stops instead of finishing for nobody.
@@ -739,6 +796,64 @@ async def analyze_upload_stream(request: Request, file: UploadFile = File(...)):
     )
 
 
+def _start_song_job(request: Request, path: str, name: str, size: int, source_type: str) -> dict:
+    user = getattr(request.state, "user_id", None)
+    client = request.client.host if request.client else "unknown"
+    request_id = _resolve_request_id(request)
+
+    def work(report):
+        status, reason, began = "failed", "internal_error", time.perf_counter()
+        try:
+            result = _run_analysis(path, name, size, report)
+            status, reason = "completed", None
+            return result
+        except AnalysisCancelled:
+            status, reason = "cancelled", "cancelled_by_client"
+            raise
+        except HTTPException as e:
+            reason = str(e.detail)
+            raise
+        finally:
+            cleanup(path)
+            _emit_structured_log({
+                "event": "analysis_job_complete", "request_id": request_id, "job_id": job.id, "user_id": user, "client": client,
+                "analysis_stage": "complete" if status == "completed" else job.stage, "analysis_status": status,
+                "processing_seconds": round(time.perf_counter() - began, 2), "file_size_bytes": size, "source_type": source_type,
+                "failure_reason": reason,
+            })
+
+    job = song_jobs.Job(name, work, drop=lambda: cleanup(path))
+    try:
+        # The upload is held until its cleanup(), so in public mode it can't be deleted while the song waits or runs.
+        private_media.attach(path, "analysis", job.id, forget=lambda: song_jobs.forget(job.id))
+        song_jobs.start(job)
+    except private_media.SongDeleted as e:
+        cleanup(path)
+        raise HTTPException(status_code=410, detail=str(e))
+    except song_jobs.Full as e:
+        cleanup(path)
+        raise HTTPException(status_code=503, detail=str(e))
+    request.state.telemetry = {"analysis_stage": "uploaded", "analysis_status": "queued", "processing_seconds": 0.0,
+                               "file_size_bytes": size, "source_type": source_type, "failure_reason": None}
+    return {"jobId": job.id}
+
+
+def _song_job_or_404(job) -> dict:
+    if job is None:
+        raise HTTPException(status_code=404, detail="That analysis isn't on the server any more.")
+    return song_jobs.view(job)
+
+
+@app.get("/api/analyze/jobs/{job_id}")
+def analyze_job(job_id: str):
+    return _song_job_or_404(song_jobs.get(job_id))
+
+
+@app.delete("/api/analyze/jobs/{job_id}")
+def cancel_analyze_job(job_id: str):
+    return _song_job_or_404(song_jobs.cancel(job_id))
+
+
 @app.get("/api/audio/{media_id}")
 def stream_normalized_audio(media_id: str):
     """
@@ -752,7 +867,7 @@ def stream_normalized_audio(media_id: str):
     return FileResponse(
         path,
         media_type="audio/wav",
-        headers={"Accept-Ranges": "bytes", "Cache-Control": "private, max-age=3600"},
+        headers={"Accept-Ranges": "bytes", "Cache-Control": "private, no-store" if public_mode.on() else "private, max-age=3600"},
     )
 
 
@@ -819,29 +934,37 @@ _supabase_keys = jwt.PyJWKClient(f"{SUPABASE_URL}/auth/v1/.well-known/jwks.json"
 
 def require_user(request: Request, authorization: str = Header(default="")) -> str:
     """User id from a valid `Authorization: Bearer <token>`, else 401."""
-    token = authorization.removeprefix("Bearer ").strip()
+    user_id = user_from_token(authorization.removeprefix("Bearer ").strip())
+    request.state.user_id = user_id
+    return user_id
+
+
+def user_from_token(token: str) -> str:
+    """User id from a Supabase sign-in token whose signature, expiry, issuer and audience are right, else HTTPException."""
     if not token:
         raise HTTPException(status_code=401, detail="Please sign in to use this.")
     if _supabase_keys is None:
         raise HTTPException(status_code=503, detail="Sign-in isn't configured on the server (SUPABASE_URL).")
     try:
         key = _supabase_keys.get_signing_key_from_jwt(token).key
-        claims = jwt.decode(token, key, algorithms=["ES256", "RS256"], audience="authenticated", issuer=f"{SUPABASE_URL}/auth/v1")
+        claims = jwt.decode(token, key, algorithms=["ES256", "RS256"], audience="authenticated", issuer=f"{SUPABASE_URL}/auth/v1",
+                            options={"require": ["exp", "sub", "aud", "iss"]})
     except jwt.PyJWKClientError as e:
         logger.warning("Supabase key lookup failed: %s", e)
         raise HTTPException(status_code=503, detail="Couldn't check your sign-in right now. Please try again in a moment.")
     except jwt.InvalidTokenError:
         raise HTTPException(status_code=401, detail="Your session has expired. Please sign in again.")
-    user_id = claims["sub"]
-    request.state.user_id = user_id
-    return user_id
+    if not isinstance(claims["sub"], str) or not claims["sub"].strip():
+        raise HTTPException(status_code=401, detail="Your session has expired. Please sign in again.")
+    return claims["sub"]
 
 
 @app.post("/api/assistant")
-def assistant(req: AssistantRequest, _user: str = Depends(require_user)):
+def assistant(req: AssistantRequest, user: str = Depends(require_user)):
     if not req.question or not req.question.strip():
         raise HTTPException(status_code=400, detail="question is required.")
-    return answer_question(req.question, req.context, [t.model_dump() for t in req.history])
+    return answer_question(req.question, req.context, [t.model_dump() for t in req.history],
+                           (lambda: may_ask_gemini(user)) if public_mode.on() else None)
 
 
 class TutorAskRequest(BaseModel):
@@ -887,7 +1010,8 @@ async def tutor_ask(
     Wilsify AI Music Tutor endpoint.
     Strict music-only guardrail, adaptive depth, and interactive guitar/piano chord visualizer widgets.
     Repeat questions come from a shared cache (no Gemini call); free users get a daily number of
-    live AI answers (X-Client-ID, else the client address), Pro users are unlimited.
+    live AI answers (X-Client-ID, else the client address), Pro users are unlimited. In public mode
+    the gate asks for a sign-in and the daily number counts per account.
     """
     if not req.question or not req.question.strip():
         raise HTTPException(status_code=400, detail="question cannot be empty.")
@@ -899,7 +1023,7 @@ async def tutor_ask(
             [t.model_dump() for t in req.history],
             client_id=x_client_id,
             ip=request.client.host if request.client else "unknown",
-            user_id=user_id,
+            user_id=request.state.user_id if public_mode.on() else user_id,
         )
     except Exception as e:
         logger.exception("AI Music Tutor failed: %s", e)
@@ -917,14 +1041,16 @@ def tutor_quota(
     user_id: Optional[str] = Depends(optional_user),
 ):
     """How many live AI Tutor answers this user has left today."""
+    if public_mode.on():
+        return public_quota_status(request.state.user_id)
     ip = request.client.host if request.client else "unknown"
     return quota_status(client_key(x_client_id, ip), ip, is_pro(x_client_id, user_id))
 
 
 @app.post("/api/export/midi")
 def export_midi(req: MidiExportRequest):
-    """Real, downloadable Standard MIDI File of the detected chord progression."""
-    midi_bytes = build_midi_bytes(req.chordProgression, req.bpm)
+    """Real, downloadable Standard MIDI File of the detected chords at their detected times."""
+    midi_bytes = build_midi_bytes(req.chordProgression, req.bpm, req.chordTimeline, req.durationSeconds)
     return Response(
         content=midi_bytes,
         media_type="audio/midi",
@@ -1034,6 +1160,13 @@ async def lyrics_transcribe_upload(file: UploadFile = File(...)):
     return {"job_id": lyrics_transcribe.start_job(tmp_input_path, f"upload:{uuid.uuid4().hex}", owns_source=True)}
 
 
+@app.delete("/api/lyrics/job/{job_id}")
+def cancel_lyrics_job(job_id: str):
+    _lyrics_job_or_404(job_id)
+    lyrics_transcribe.cancel(job_id)
+    return {"status": "cancelled"}
+
+
 @app.get("/api/lyrics/job/{job_id}")
 def lyrics_job_status(job_id: str):
     job = _lyrics_job_or_404(job_id)
@@ -1097,15 +1230,21 @@ async def stems_analyze(file: UploadFile = File(...)):
         stem_separation.require_allowed()  # say so before anything is stored
     except stem_separation.StemsBlocked as e:
         raise HTTPException(status_code=503, detail=str(e))
-    stem_separation.sweep_expired()
+    if not public_mode.on():  # there, private_media.py decides
+        stem_separation.sweep_expired()
     ext = _validate_upload_type(file)
     tmp_input_path, _size = await _save_upload(file, ext)
     try:
         upload_id = stem_separation.store_upload(tmp_input_path, ext)
+        private_media.attach(tmp_input_path, "stem-upload", upload_id, files=(stem_separation.upload_path(upload_id),))
+        cleanup(tmp_input_path)  # moved, so nothing to delete: this says the upload itself is done
         duration = await run_in_threadpool(stem_separation.duration_seconds, stem_separation.upload_path(upload_id))
     except stem_separation.StemError as e:
         cleanup(tmp_input_path)
         raise HTTPException(status_code=400, detail=str(e))
+    except Exception:
+        cleanup(tmp_input_path)
+        raise
     return {
         "upload_id": upload_id,
         "track": os.path.splitext(_safe_display_name(file.filename))[0],
@@ -1121,9 +1260,15 @@ async def stems_analyze(file: UploadFile = File(...)):
 
 
 @app.post("/api/stems/separate")
-def stems_separate(req: StemSeparateRequest):
+def stems_separate(req: StemSeparateRequest, request: Request):
+    if public_mode.on() and not private_media.owns(request.state.user_id, "stem-upload", req.upload_id, use=True):
+        raise HTTPException(status_code=404, detail="That upload has expired. Please upload the song again.")
     try:
         job_id = stem_separation.start_job(req.upload_id, req.stems, req.format)
+        private_media.attach(
+            stem_separation.upload_path(req.upload_id), "stems", job_id, files=(os.path.join(stem_separation.STEMS_DIR, job_id),),
+            forget=lambda: stem_separation.forget_job(job_id), working=lambda: stem_separation.is_working(job_id),
+        )
     except stem_separation.StemsBlocked as e:
         raise HTTPException(status_code=503, detail=str(e))
     except stem_separation.StemError as e:
@@ -1147,6 +1292,13 @@ def stems_job_status(job_id: str):
         "message": job["message"],
         "error": job["error"],
     }
+
+
+@app.delete("/api/stems/job/{job_id}")
+def cancel_stems_job(job_id: str):
+    _stem_job_or_404(job_id)
+    stem_separation.cancel(job_id)
+    return {"status": "cancelled"}
 
 
 @app.get("/api/stems/job/{job_id}/stems")
@@ -1176,7 +1328,10 @@ def stems_job_results(job_id: str):
     if folded:
         notice += f"No clear {' or '.join(stem_separation.STEMS[s].lower() for s in folded)} found, so it stays in Other. "
     # Both the Stems page and the Analysis page show this notice above the results.
-    notice += f"Download your stems now: they're deleted from our server after {stem_separation.STEM_TTL_SECONDS // 3600} hour."
+    if public_mode.on():
+        notice += f"Download your stems now: they're deleted from our server {private_media.KEEP_SECONDS // 3600} hours after you last use them."
+    else:
+        notice += f"Download your stems now: they're deleted from our server after {stem_separation.STEM_TTL_SECONDS // 3600} hour."
     return {"stems": stems, "notice": notice}
 
 
@@ -1198,19 +1353,43 @@ def stems_job_file(job_id: str, stem: str):
 # ── AI sheet generation ────────────────────────────────────────────────────
 
 _sheet_progress: dict[str, dict] = {}
+_sheet_cancelled: set[str] = set()
+
+
+def _still_wanted(jid: str) -> None:
+    if jid in _sheet_cancelled:
+        raise song_jobs.Cancelled()
+
+
+def _cancelled_sheet(jid: str, started: float) -> dict:
+    return {"job_id": jid, "status": "cancelled", "stage": "cancelled", "percent": 0, "elapsed": round(time.time() - started, 1),
+            "eta_seconds": 0.0, "eta": 0.0, "result": None, "error": None}
+
+
+def _new_sheet_job(input_path: str, wanted: Optional[str]) -> str:
+    """The job's id. In public mode it is always the server's own, so nobody can pick somebody else's."""
+    jid = str(uuid.uuid4()) if public_mode.on() else wanted or str(uuid.uuid4())
+    try:
+        private_media.attach(input_path, "sheet", jid, forget=lambda: _sheet_progress.pop(jid, None))
+    except private_media.SongDeleted as e:
+        cleanup(input_path)
+        raise HTTPException(status_code=410, detail=str(e))
+    return jid
 
 
 def _run_sheet_generate_job(
-    jid: str, tmp_input_path: str, title: str, left_hand: str, instrument: str = "piano", instrument_hint: Optional[str] = None
+    jid: str, tmp_input_path: str, title: str, left_hand: str, instrument: str = "piano", instrument_hint: Optional[str] = None,
+    saved: Optional[song_analysis.Saved] = None,
 ) -> None:
     start_time = time.time()
 
     def update_progress(stage: str, percent: int, eta: Optional[float] = None) -> None:
+        _still_wanted(jid)
         elapsed = round(time.time() - start_time, 1)
         eta_val = round(eta, 1) if eta is not None else max(0.0, round(30.0 - (time.time() - start_time), 1))
         _sheet_progress[jid] = {
             "job_id": jid,
-            "status": "completed" if percent >= 100 else "processing",
+            "status": "processing",  # "completed" comes with the finished sheet, below
             "stage": stage,
             "percent": percent,
             "elapsed": elapsed,
@@ -1223,14 +1402,15 @@ def _run_sheet_generate_job(
     try:
         import inspect
         sig = inspect.signature(sheet_generation.generate)
+        reuse = {"saved": saved} if saved else {}
         if instrument_hint:
             res = sheet_generation.generate(
-                tmp_input_path, title, left_hand, on_progress=update_progress, instrument_hint=instrument_hint
+                tmp_input_path, title, left_hand, on_progress=update_progress, instrument_hint=instrument_hint, **reuse
             )
         elif instrument == "guitar":
-            res = sheet_generation.generate(tmp_input_path, title, left_hand, on_progress=update_progress, instrument="guitar")
+            res = sheet_generation.generate(tmp_input_path, title, left_hand, on_progress=update_progress, instrument="guitar", **reuse)
         elif "on_progress" in sig.parameters or any(p.kind == p.VAR_KEYWORD for p in sig.parameters.values()):
-            res = sheet_generation.generate(tmp_input_path, title, left_hand, on_progress=update_progress)
+            res = sheet_generation.generate(tmp_input_path, title, left_hand, on_progress=update_progress, **reuse)
         else:
             res = sheet_generation.generate(tmp_input_path, title, left_hand)
         _sheet_progress[jid] = {
@@ -1244,6 +1424,10 @@ def _run_sheet_generate_job(
             "result": res,
             "error": None,
         }
+        if jid in _sheet_cancelled:
+            _sheet_progress[jid] = _cancelled_sheet(jid, start_time)
+    except song_jobs.Cancelled:
+        _sheet_progress[jid] = _cancelled_sheet(jid, start_time)
     except (sheet_generation.SheetError, AnalysisInputError, AudioExtractionError, stem_separation.StemError) as e:
         _sheet_progress[jid] = {
             "job_id": jid,
@@ -1283,6 +1467,7 @@ def _run_sheet_generate_job(
             "error": "Couldn't make a sheet from that file. Please try another song.",
         }
     finally:
+        _sheet_cancelled.discard(jid)
         cleanup(tmp_input_path)
 
 
@@ -1294,7 +1479,7 @@ def _run_sheet_scan_job(jid: str, path: str, title: str) -> None:
         eta_val = round(eta, 1) if eta is not None else max(0.0, round(25.0 - (time.time() - start_time), 1))
         _sheet_progress[jid] = {
             "job_id": jid,
-            "status": "completed" if percent >= 100 else "processing",
+            "status": "processing",  # "completed" comes with the finished sheet, below
             "stage": stage,
             "percent": percent,
             "elapsed": elapsed,
@@ -1311,6 +1496,8 @@ def _run_sheet_scan_job(jid: str, path: str, title: str) -> None:
             xml = sheet_scan.scan(path, on_progress=update_progress)
         else:
             xml = sheet_scan.scan(path)
+        if public_mode.on():
+            xml = public_mode.without_lyrics(xml)
         res = {"title": title, "musicxml": xml}
         _sheet_progress[jid] = {
             "job_id": jid,
@@ -1385,11 +1572,24 @@ def sheet_progress(job_id: str):
     return progress
 
 
+@app.delete("/api/sheet/progress/{job_id}")
+def cancel_sheet(job_id: str):
+    """Stops a song's sheet or guitar notes at the next step."""
+    job = _sheet_progress.get(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="That sheet isn't on the server any more.")
+    if job["status"] == "processing":
+        _sheet_cancelled.add(job_id)
+    return {"job_id": job_id, "status": "cancelled" if job["status"] == "processing" else job["status"]}
+
+
 @app.post("/api/sheet/generate")
 async def sheet_generate(
     request: Request,
     file: Optional[UploadFile] = File(default=None),
     url: Optional[str] = Form(default=None, max_length=2048),
+    saved_analysis: Optional[str] = Form(default=None, max_length=song_analysis.MAX_SAVED_BYTES),
+    current_song: bool = Form(default=False),
     left_hand: str = "block",
     instrument: Literal["piano", "guitar"] = "piano",
     instrument_hint: Optional[
@@ -1404,7 +1604,14 @@ async def sheet_generate(
     instrument_hint: transcribe the performance itself for that instrument ("auto" detects it,
     "ensemble" writes one part per instrument); the result carries detectedInstrument and noteEvents.
     Takes an uploaded file, or a `url` (YouTube / Shorts, Instagram Reel or post, TikTok, a direct media link).
+    saved_analysis: the app's own analysis of the uploaded file (JSON), used instead of analysing again when its
+    fileHash is this file's SHA-256 and its times are sound. current_song: it may lack a hash (older saves).
     """
+    if url is not None and public_mode.on():
+        raise HTTPException(status_code=403, detail=public_mode.LINKS_OFF)
+    # No hint and "piano" is the lead sheet: the sung melody over the chords.
+    if (instrument_hint == "vocals" or (instrument_hint is None and instrument == "piano")) and not public_mode.melody_sheets():
+        raise HTTPException(status_code=403, detail=public_mode.MELODY_OFF)
     if file is not None and file.filename:
         ext = _validate_upload_type(file)
         tmp_input_path, _size = await _save_upload(file, ext)
@@ -1419,7 +1626,15 @@ async def sheet_generate(
         title = os.path.splitext(_safe_display_name(name))[0] or "Song"
     else:
         raise HTTPException(status_code=400, detail="Upload a song or video, or paste a link to one.")
-    jid = job_id or str(uuid.uuid4())
+    jid = _new_sheet_job(tmp_input_path, job_id)
+    saved = None
+    if saved_analysis and file is not None and file.filename:  # a pasted link is always analysed again
+        try:
+            file_hash = await run_in_threadpool(song_analysis.sha256_file, tmp_input_path)
+        except Exception:
+            cleanup(tmp_input_path)
+            raise
+        saved = song_analysis.Saved(saved_analysis, file_hash, current_song)
 
     _sheet_progress[jid] = {
         "job_id": jid,
@@ -1434,14 +1649,14 @@ async def sheet_generate(
     }
 
     if sync:
-        _run_sheet_generate_job(jid, tmp_input_path, title, left_hand, instrument, instrument_hint)
+        _run_sheet_generate_job(jid, tmp_input_path, title, left_hand, instrument, instrument_hint, saved)
         job = _sheet_progress.get(jid, {})
         if job.get("status") == "failed":
             raise HTTPException(status_code=503 if "installed" in (job.get("error") or "") else 400, detail=job.get("error"))
         return job.get("result")
 
     threading.Thread(
-        target=_run_sheet_generate_job, args=(jid, tmp_input_path, title, left_hand, instrument, instrument_hint), daemon=True
+        target=_run_sheet_generate_job, args=(jid, tmp_input_path, title, left_hand, instrument, instrument_hint, saved), daemon=True
     ).start()
     return {"job_id": jid, "status": "processing"}
 
@@ -1462,7 +1677,6 @@ async def sheet_scan_image(
         raise HTTPException(status_code=400, detail="Please upload a picture of the sheet music (png, jpg, webp, bmp or tiff).")
     os.makedirs(TMP_DIR, exist_ok=True)
     path = os.path.join(TMP_DIR, f"{uuid.uuid4().hex}{ext}")
-    jid = job_id or str(uuid.uuid4())
 
     try:
         data = await file.read(MAX_UPLOAD_BYTES + 1)
@@ -1474,6 +1688,8 @@ async def sheet_scan_image(
             raise HTTPException(status_code=400, detail="That doesn't look like a picture. Please upload a png, jpg or webp of the sheet.")
         with open(path, "wb") as f:
             f.write(data)
+        await run_in_threadpool(private_media.begin, path, _safe_display_name(file.filename))
+        jid = _new_sheet_job(path, job_id)
     except Exception:
         cleanup(path)
         await file.close()
@@ -1623,7 +1839,7 @@ async def sheet_transpose(req: SheetTransposeRequest):
         return {
             "musicxml": await run_in_threadpool(
                 sheet_generation.transpose_musicxml,
-                req.musicxml,
+                public_mode.without_lyrics(req.musicxml) if public_mode.on() else req.musicxml,
                 req.semitones or 0,
                 req.current_key,
                 req.target_key,
@@ -1652,7 +1868,7 @@ async def sheet_edit(req: SheetEditRequest):
     try:
         xml = await run_in_threadpool(
             sheet_generation.edit_musicxml,
-            req.musicxml,
+            public_mode.without_lyrics(req.musicxml) if public_mode.on() else req.musicxml,
             req.part_index,
             req.measure_number,
             req.note_index,
@@ -1699,4 +1915,4 @@ app.include_router(create_pipeline_router(_validate_upload_type, _save_upload, _
 # link analysis, plus the live microphone / browser-tab WebSocket (/ws/live-analyze).
 from routes.timeline import create_timeline_router  # noqa: E402
 
-app.include_router(create_timeline_router(_validate_upload_type, _save_upload, _safe_display_name, ALLOWED_ORIGINS))
+app.include_router(create_timeline_router(_validate_upload_type, _save_upload, _safe_display_name, ALLOWED_ORIGINS, user_from_token))

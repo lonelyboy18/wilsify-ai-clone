@@ -17,6 +17,8 @@ export interface ChordEvent {
   charIndex: number;
   /** 0–1, carried from the analysis when available. */
   confidence?: number;
+  /** An idea from the "Feel" level, not heard in the recording. */
+  added?: string;
   /** True when this chord started before the line and is only held into it. */
   carried?: boolean;
 }

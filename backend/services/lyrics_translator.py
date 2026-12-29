@@ -28,7 +28,7 @@ import re
 import unicodedata
 from typing import Any
 
-from services import offline_translate
+from services import offline_translate, public_mode
 
 logger = logging.getLogger("wilsify.lyrics_translator")
 
@@ -448,7 +448,10 @@ def translate_chord_sheet(
         "target_lang_name": str,
         "translated_lines": list[dict]
     }
+    In public mode nothing is translated: the route refuses first, this is the second lock.
     """
+    if public_mode.on():
+        raise TranslationUnavailable(public_mode.LYRICS_OFF)
     if not lines:
         return {
             "detected_source_lang_code": "en",

@@ -7,8 +7,10 @@
 
 import { slugify, type LeadSheet } from "./leadSheet";
 import { supabase } from "./supabase";
+import { API_URL } from "./apiUrl";
+import { apiFetch, apiSend, getPublicConfig } from "./publicMode";
 
-export const API_URL = import.meta.env.MODE === "test" ? "" : (import.meta.env.VITE_API_URL ?? "");
+export { API_URL };
 
 /** Absolute URL for a server-relative audio path such as an analysis's `audioUrl`. */
 export function resolveServerAudioUrl(path: string | null | undefined): string | null {
@@ -24,12 +26,16 @@ export interface ChordSegment {
   confidence?: number;
   /** The runner-up chord for this span — shown when the detection is uncertain. */
   alternative?: string;
+  /** The likeliest chords here, the shown one first, with the model's average vote. Only Wavo analyses made since Dec 2026. */
+  options?: { chord: string; percent: number }[];
   /** Segment harmonic role: structural main chord, short passing bridge, or sus/7th filler embellishment. */
   role?: "main" | "passing" | "filler";
   /** True for a short connecting chord between two longer ones (analysis v3). */
   passing?: boolean;
   /** True when this chord was held over a stretch with no new chord (never shown as "N.C."). */
   extended?: boolean;
+  /** Why this chord was suggested. Set only by the "Feel" view: it is an idea, not heard in the recording. */
+  added?: string;
   /** The chord model's own Harte label ("A:min7", "N"), kept beside the visible symbol. Pipeline analyses only. */
   harte?: string;
 }
@@ -196,8 +202,15 @@ export interface AnalysisResult {
   audioUrl?: string | null;
   mediaId?: string | null;
   // ── Pipeline analyses (POST /api/pipeline/jobs). All optional: v2 results lack them. ──
-  /** Which backend engine produced this analysis; absent means v2. */
+  /** Which backend engine produced this analysis. Songs saved before Dec 2026 may lack it: then it is unknown. */
   engine?: "v2" | "pipeline" | "wavo";
+  /** The engine's model version, e.g. "1.2". */
+  engineVersion?: string | null;
+  /** True when the chosen engine couldn't run and the basic one was used instead; engineWarning says why. */
+  engineFallback?: boolean;
+  engineWarning?: string | null;
+  /** SHA-256 of the uploaded file: how a sheet recognises the same song under another name. */
+  fileHash?: string | null;
   pipelineVersion?: number;
   /** Which model produced each part, e.g. { chords: "btc@cpu" }. */
   engines?: Record<string, string>;
@@ -232,6 +245,10 @@ export interface AnalysisProgress {
   progress: number;
   /** Pipeline only: the server already had a finished analysis of this exact file. */
   cached?: boolean;
+  /** Waiting in the queue: how many songs come first. */
+  ahead?: number;
+  /** The server doesn't answer at the moment; the app keeps asking. */
+  unreachable?: boolean;
 }
 
 export interface AssistantResult {
@@ -311,7 +328,8 @@ export function validateUploadFile(file: Pick<File, "name" | "size"> | null | un
   return null;
 }
 
-export type AnalysisErrorKind = "network" | "too-large" | "unsupported" | "unreadable" | "busy" | "server" | "cancelled";
+/** "lost": the server no longer knows the analysis, usually because it was restarted. */
+export type AnalysisErrorKind = "network" | "too-large" | "unsupported" | "unreadable" | "busy" | "server" | "cancelled" | "lost";
 
 /** An analysis failure, sorted into what the user can do about it. */
 export class AnalysisError extends Error {
@@ -353,6 +371,8 @@ export interface AnalyzeOptions {
   onProgress?: (progress: AnalysisProgress) => void;
   /** Abort = Cancel: stops the upload, and the server stops analysing. */
   signal?: AbortSignal;
+  /** The server took the song under this id: `followAnalysis` can go on with it after a refresh. */
+  onJob?: (jobId: string) => void;
   /** Origin source type sent to backend telemetry. */
   sourceType?: "file" | "link" | "youtube" | "sample" | "mic";
   /** Maximum idle milliseconds between server stream events/heartbeats before timing out. */
@@ -362,9 +382,10 @@ export interface AnalyzeOptions {
 /**
  * Uploads and analyzes an audio or video file. Real analysis — the file is
  * decoded (ffmpeg) and processed (librosa) server-side. Uses XMLHttpRequest
- * (not fetch) because only XHR reports upload progress; the response is
- * newline-delimited JSON progress events, read as they arrive, ending in
- * the result or an error.
+ * (not fetch) because only XHR reports upload progress. The server answers
+ * with a job id, and the analysis is then followed by asking about it, so a
+ * dropped connection or a refresh doesn't stop it. (A server from before the
+ * jobs answers with a stream of newline-delimited JSON events instead.)
  */
 export function analyzeFile(file: File, options: AnalyzeOptions | ((progress: AnalysisProgress) => void) = {}): Promise<AnalysisResult> {
   const opts: AnalyzeOptions = typeof options === "function" ? { onProgress: options } : options;
@@ -450,8 +471,9 @@ export function analyzeFile(file: File, options: AnalyzeOptions | ((progress: An
     };
 
     xhr.open("POST", `${API_URL}/api/analyze/stream`);
-    if (opts.sourceType && typeof xhr.setRequestHeader === "function") {
-      xhr.setRequestHeader("X-Source-Type", opts.sourceType);
+    if (typeof xhr.setRequestHeader === "function") {
+      xhr.setRequestHeader("X-Background", "1");
+      if (opts.sourceType) xhr.setRequestHeader("X-Source-Type", opts.sourceType);
     }
     if (xhr.upload) {
       xhr.upload.onprogress = (e) => {
@@ -465,6 +487,12 @@ export function analyzeFile(file: File, options: AnalyzeOptions | ((progress: An
     xhr.onprogress = drain;
     xhr.onload = () => {
       if (xhr.status === 200) {
+        const jobId = jobIdIn(xhr.responseText);
+        if (jobId) {
+          opts.onJob?.(jobId);
+          finish(() => resolve(followAnalysis(jobId, opts)));
+          return;
+        }
         drain();
         finish(() => reject(new AnalysisError("network", "The connection dropped before the analysis finished. Press Retry to start again.")));
         return;
@@ -488,8 +516,63 @@ export function analyzeFile(file: File, options: AnalyzeOptions | ((progress: An
     armHeartbeatTimer();
     const form = new FormData();
     form.append("file", file);
-    xhr.send(form);
+    apiSend(xhr, form, opts.signal);
   });
+}
+
+function jobIdIn(text: string): string | null {
+  try {
+    const body = JSON.parse(text) as { jobId?: unknown };
+    return typeof body.jobId === "string" ? body.jobId : null;
+  } catch {
+    return null; // events of an older server
+  }
+}
+
+const LOST_ANALYSIS = "The Wilsify server was restarted, so this analysis was lost. Your song is fine: press Try again.";
+export const FOLLOW_MS = 700;
+/** Questions in a row without an answer before the page says that the server can't be reached. It keeps asking. */
+const QUIET_MISSES = 3;
+
+interface AnalysisJobView {
+  status: "queued" | "running" | "completed" | "failed" | "cancelled";
+  stage: AnalysisStage;
+  progress: number;
+  /** Songs of anybody that are analysed first. */
+  ahead: number;
+  analysis: AnalysisResult | null;
+  error: { status: number; detail: string } | null;
+}
+
+/** Waits for an analysis that the server is already doing. Cancel (the signal) stops it there too. */
+export async function followAnalysis(jobId: string, opts: AnalyzeOptions = {}): Promise<AnalysisResult> {
+  const url = `${API_URL}/api/analyze/jobs/${encodeURIComponent(jobId)}`;
+  let missed = 0;
+  let last: AnalysisProgress = { stage: "queued", progress: 0 };
+  try {
+    for (;;) {
+      if (opts.signal?.aborted) throw new AnalysisError("cancelled", "You stopped the analysis. Nothing was saved.");
+      const res = await apiFetch(url, { signal: opts.signal }).catch(() => null);
+      if (res?.status === 404) throw new AnalysisError("lost", LOST_ANALYSIS, 404);
+      if (res?.status === 401) throw new AnalysisError("server", "Please sign in again, then press Retry.", 401);
+      const job = res?.ok ? ((await res.json().catch(() => null)) as AnalysisJobView | null) : null;
+      if (job?.status === "completed" && job.analysis) return job.analysis;
+      if (job?.status === "failed") throw classifyFailure(job.error?.status ?? 500, job.error?.detail ?? "");
+      if (job?.status === "cancelled") throw new AnalysisError("cancelled", "You stopped the analysis. Nothing was saved.");
+      if (job) {
+        missed = 0;
+        last = { stage: job.status === "queued" ? "queued" : job.stage, progress: job.progress, ahead: job.ahead };
+        opts.onProgress?.(last);
+      } else if (++missed >= QUIET_MISSES) {
+        opts.onProgress?.({ ...last, unreachable: true });
+      }
+      await waitOrCancel(missed >= QUIET_MISSES ? 4 * FOLLOW_MS : FOLLOW_MS, opts.signal);
+    }
+  } catch (e) {
+    // A refresh ends the page without coming here, so only a real Cancel reaches the server.
+    if (opts.signal?.aborted && opts.signal.reason !== "reload") void apiFetch(url, { method: "DELETE" }).catch(() => undefined);
+    throw e;
+  }
 }
 
 // ── Pipeline analysis (job API) ───────────────────────────────────────
@@ -569,7 +652,7 @@ export const NO_CHORD_SYMBOL = "N.C.";
  */
 export async function getAnalysisEngine(signal?: AbortSignal): Promise<"v2" | "pipeline"> {
   try {
-    const res = await fetch(`${API_URL}/api/pipeline/info`, { signal });
+    const res = await apiFetch(`${API_URL}/api/pipeline/info`, { signal });
     if (!res.ok) return "v2";
     const body = (await res.json()) as { analysis_engine?: unknown };
     return body?.analysis_engine === "pipeline" ? "pipeline" : "v2";
@@ -649,7 +732,7 @@ function createPipelineJob(file: File, opts: AnalyzeOptions): Promise<PipelineJo
 
     const form = new FormData();
     form.append("file", file);
-    xhr.send(form);
+    apiSend(xhr, form, opts.signal);
   });
 }
 
@@ -671,16 +754,22 @@ export async function analyzeWithPipeline(file: File, opts: PipelineAnalyzeOptio
   if (preflight) throw preflight;
 
   const created = await createPipelineJob(file, opts);
-  const interval = opts.pollIntervalMs ?? PIPELINE_POLL_INTERVAL_MS;
+  opts.onJob?.(created.job_id);
   opts.onProgress?.({ stage: created.cached ? "completed" : "queued", progress: created.cached ? 100 : 0, cached: created.cached });
+  return followPipeline(created.job_id, file, opts);
+}
+
+/** Waits for a pipeline job that the server already has. */
+export async function followPipeline(jobId: string, file: Pick<File, "name" | "size">, opts: PipelineAnalyzeOptions = {}): Promise<AnalysisResult> {
+  const interval = opts.pollIntervalMs ?? PIPELINE_POLL_INTERVAL_MS;
 
   let failures = 0;
   for (;;) {
     let view: PipelineJobView;
     try {
-      const res = await fetch(`${API_URL}/api/pipeline/jobs/${encodeURIComponent(created.job_id)}`, { signal: opts.signal });
+      const res = await apiFetch(`${API_URL}/api/pipeline/jobs/${encodeURIComponent(jobId)}`, { signal: opts.signal });
       if (res.status === 404) {
-        throw new AnalysisError("server", "Wilsify restarted and lost this analysis. Upload the file again to start over.", 404);
+        throw new AnalysisError("lost", "Wilsify restarted and lost this analysis. Upload the file again to start over.", 404);
       }
       if (!res.ok) throw classifyFailure(res.status, "");
       view = (await res.json()) as PipelineJobView;
@@ -954,7 +1043,7 @@ export async function fetchMediaFromLink(url: string, signal?: AbortSignal): Pro
 
   let res: Response;
   try {
-    res = await fetch(`${API_URL}/api/fetch-media`, {
+    res = await apiFetch(`${API_URL}/api/fetch-media`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ url }),
@@ -992,7 +1081,7 @@ export async function searchYouTube(query: string, limit = 12, signal?: AbortSig
   const params = new URLSearchParams({ q: query, limit: String(limit) });
   let res: Response;
   try {
-    res = await fetch(`${API_URL}/api/youtube/search?${params}`, { signal });
+    res = await apiFetch(`${API_URL}/api/youtube/search?${params}`, { signal });
   } catch (err) {
     if (signal?.aborted) throw err;
     throw new Error(YOUTUBE_FALLBACK_MESSAGE);
@@ -1025,7 +1114,7 @@ export async function askAssistant(
 ): Promise<AssistantResult> {
   // The AI tutor costs Gemini quota, so the backend only answers signed-in users.
   const { data } = await supabase.auth.getSession();
-  const res = await fetch(`${API_URL}/api/assistant`, {
+  const res = await apiFetch(`${API_URL}/api/assistant`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session?.access_token ?? ""}` },
     body: JSON.stringify({
@@ -1043,11 +1132,13 @@ export async function askAssistant(
  * unchanged, so it stays in sync with the chord timeline), as an audio Blob.
  */
 export async function pitchShiftAudio(sourceUrl: string, semitones: number, signal?: AbortSignal): Promise<Blob> {
-  const source = await fetch(sourceUrl, { signal }).then((r) => r.blob());
+  // Our own copy may need the sign-in (public mode); a file opened in this tab (blob:) never does.
+  const get = sourceUrl.startsWith("blob:") ? fetch : apiFetch;
+  const source = await get(sourceUrl, { signal }).then((r) => r.blob());
   const ext = source.type.includes("wav") ? "wav" : source.type.includes("mp4") ? "m4a" : source.type.includes("video") ? "mp4" : "mp3";
   const form = new FormData();
   form.append("file", source, `song.${ext}`);
-  const res = await fetch(`${API_URL}/api/pitch-shift?semitones=${semitones}`, { method: "POST", body: form, signal });
+  const res = await apiFetch(`${API_URL}/api/pitch-shift?semitones=${semitones}`, { method: "POST", body: form, signal });
   if (res.status === 404) throw new Error("Audio transpose isn't available yet — restart the backend server to enable it.");
   if (!res.ok) await parseJsonOrThrow(res);
   return res.blob();
@@ -1062,16 +1153,18 @@ export async function exportMidi(
   chordProgression: string[],
   bpm: number,
   fileName: string,
-  chordTimeline?: Pick<ChordSegment, "chord" | "start" | "end">[]
+  chordTimeline?: Pick<ChordSegment, "chord" | "start" | "end">[],
+  /** The song's length: keeps the silence after the last chord. */
+  durationSeconds?: number,
 ): Promise<void> {
-  const res = await fetch(`${API_URL}/api/export/midi`, {
+  const res = await apiFetch(`${API_URL}/api/export/midi`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       chordProgression,
       bpm,
       ...(chordTimeline?.length
-        ? { chordTimeline: chordTimeline.map(({ chord, start, end }) => ({ chord, start, end })) }
+        ? { chordTimeline: chordTimeline.map(({ chord, start, end }) => ({ chord, start, end })), durationSeconds }
         : {}),
     }),
   });
@@ -1085,7 +1178,7 @@ export async function exportMidi(
  * page's own data (lib/leadSheet.ts); the backend renders it.
  */
 export async function exportPdf(sheet: LeadSheet): Promise<void> {
-  const res = await fetch(`${API_URL}/api/export/pdf`, {
+  const res = await apiFetch(`${API_URL}/api/export/pdf`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(sheet),
@@ -1097,8 +1190,9 @@ export async function exportPdf(sheet: LeadSheet): Promise<void> {
 
 /** Logs the mandatory rights attestation with a server-side timestamp (Section 6.1). */
 export async function logRightsAttestation(fileName: string): Promise<void> {
+  if (getPublicConfig().publicMode) return; // there the server logs the tick itself, with the upload
   try {
-    await fetch(`${API_URL}/api/rights-attestation`, {
+    await apiFetch(`${API_URL}/api/rights-attestation`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ fileName }),
@@ -1170,7 +1264,7 @@ export async function startLyricsTranscription(
 ): Promise<string> {
   const res =
     "mediaId" in source
-      ? await fetch(`${API_URL}/api/lyrics/transcribe`, {
+      ? await apiFetch(`${API_URL}/api/lyrics/transcribe`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -1182,7 +1276,7 @@ export async function startLyricsTranscription(
       : await (() => {
           const form = new FormData();
           form.append("file", source.file, source.fileName);
-          return fetch(`${API_URL}/api/lyrics/transcribe/upload`, { method: "POST", body: form });
+          return apiFetch(`${API_URL}/api/lyrics/transcribe/upload`, { method: "POST", body: form });
         })();
   if (!res.ok) throw await lyricsError(res, "Couldn't start lyrics transcription.");
   const body = (await res.json()) as { job_id?: string };
@@ -1191,7 +1285,7 @@ export async function startLyricsTranscription(
 }
 
 export async function getLyricsJob(jobId: string): Promise<LyricsJob> {
-  const res = await fetch(`${API_URL}/api/lyrics/job/${encodeURIComponent(jobId)}`);
+  const res = await apiFetch(`${API_URL}/api/lyrics/job/${encodeURIComponent(jobId)}`);
   if (!res.ok) throw await lyricsError(res, "Lost track of the lyrics transcription.");
   return (await res.json()) as LyricsJob;
 }
@@ -1240,7 +1334,7 @@ export interface TranslateLyricsResponse {
 }
 
 export async function translateLyrics(req: TranslateLyricsRequest): Promise<TranslateLyricsResponse> {
-  const res = await fetch(`${API_URL}/api/lyrics/translate`, {
+  const res = await apiFetch(`${API_URL}/api/lyrics/translate`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({

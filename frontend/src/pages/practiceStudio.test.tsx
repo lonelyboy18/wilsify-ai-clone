@@ -93,6 +93,14 @@ describe("Mode B: Chord Practice (no audio)", () => {
     expect(page().getByRole("button", { name: "Chord C at position 1 (active)" })).toBeInTheDocument();
   });
 
+  it("writes the chords the way the Chord notation setting says, bass and all", async () => {
+    seedSong(SONG_FILE, { key: "A Major", chordProgression: ["Db", "A/C#"], chordTimeline: [{ chord: "Db", start: 0, end: 2 }, { chord: "A/C#", start: 2, end: 4 }] });
+    await renderApp({ session, path: "/practice" });
+    expect(await page().findByRole("button", { name: /^Chord C♯ at position 1/ })).toBeInTheDocument();
+    expect(page().getByRole("button", { name: /^Chord A, C♯ in the bass at position 2/ })).toBeInTheDocument();
+    expect(page().getByText("Current: C♯")).toBeInTheDocument();
+  });
+
   it("selecting a chord card makes it the active target", async () => {
     const { user } = await openPractice();
     await user.click(page().getByRole("button", { name: "Chord Am at position 3" }));

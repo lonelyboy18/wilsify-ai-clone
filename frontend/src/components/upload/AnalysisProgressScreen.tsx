@@ -1,27 +1,6 @@
 import type { AnalysisErrorKind, AnalysisProgress, AnalysisStage } from "../../lib/api";
+import { describeRun, type AnalysisPhase } from "../../lib/jobs/analysisSteps";
 import { Equaliser } from "../ui";
-
-export type AnalysisPhase = "downloading" | "preparing" | "uploading" | "analyzing" | "voicings" | "complete";
-
-/** What the server is doing right now (shown under the step list). */
-const SERVER_DETAIL: Record<AnalysisStage, string> = {
-  uploaded: "Upload received",
-  decoding: "Decoding the audio",
-  separating: "Isolating the instruments from the drums",
-  beats: "Tracking beats and tempo",
-  chroma: "Reading the notes in each moment",
-  chords: "Recognising chords",
-  key: "Estimating the key",
-  meter: "Estimating the time signature",
-  // Pipeline job stages (GET /api/pipeline/jobs/{id}).
-  queued: "Waiting for the analysis server",
-  extracting: "Extracting the audio",
-  preprocessing: "Checking loudness, silence and clipping",
-  rhythm: "Tracking beats, bars and song sections",
-  events: "Finding passing chords and drum fills",
-  merging: "Putting the results together",
-  completed: "Analysis finished",
-};
 
 type StepId = "link" | "sample" | "upload" | "tempo" | "chords" | "key" | "voicings";
 
@@ -62,6 +41,7 @@ const ERROR_TITLE: Record<AnalysisErrorKind, string> = {
   busy: "Wilsify is busy right now",
   server: "The analysis stopped unexpectedly",
   cancelled: "Analysis stopped",
+  lost: "The server was restarted",
 };
 
 interface Props {
@@ -76,6 +56,10 @@ interface Props {
   onRetry: () => void;
   onChooseAnother: () => void;
   onUploadFallback?: () => void;
+  /** Finished: shows the button that opens the song. */
+  onOpen?: () => void;
+  /** Lets this song go on by itself and brings the form back for another one. */
+  onAddAnother?: () => void;
 }
 
 function StepIcon({ state }: { state: "done" | "active" | "pending" }) {
@@ -115,7 +99,7 @@ function formatSeconds(s: number): string {
  * The pipeline's stem separation is shown under the tempo step, so there's
  * no separate stems step here.
  */
-export function AnalysisProgressScreen({ fileName, origin, phase, upload, server, error, onCancel, onRetry, onChooseAnother, onUploadFallback }: Props) {
+export function AnalysisProgressScreen({ fileName, origin, phase, upload, server, error, onCancel, onRetry, onChooseAnother, onUploadFallback, onOpen, onAddAnother }: Props) {
   const steps: StepId[] = [...(origin === "link" ? (["link"] as StepId[]) : origin === "sample" ? (["sample"] as StepId[]) : []), "upload", "tempo", "chords", "key", "voicings"];
 
   const activeStep: StepId | "done" =
@@ -134,39 +118,7 @@ export function AnalysisProgressScreen({ fileName, origin, phase, upload, server
               : "done";
   const activeIndex = activeStep === "done" ? steps.length : steps.indexOf(activeStep);
 
-  // Overall bar: upload bytes fill the first 20%, then the server's own percentage.
-  const uploadPct = upload && upload.total ? upload.loaded / upload.total : 0;
-  const percent =
-    phase === "uploading"
-      ? Math.round(uploadPct * 20)
-      : phase === "analyzing"
-        ? Math.round(20 + (server?.progress ?? 0) * 0.75)
-        : phase === "voicings"
-          ? 97
-          : phase === "complete"
-            ? 100
-            : null;
-
-  const detail =
-    phase === "uploading"
-      ? upload && upload.loaded >= upload.total && upload.total > 0
-        ? "Upload complete — waiting for the server to start"
-        : upload
-          ? `${(upload.loaded / 1048576).toFixed(1)} of ${(upload.total / 1048576).toFixed(1)} MB`
-          : "Starting upload"
-      : phase === "analyzing"
-        ? server?.cached
-          ? "Already analysed — loading the saved result"
-          : server
-            ? (SERVER_DETAIL[server.stage] ?? "Analysing")
-            : "Upload received"
-        : phase === "voicings"
-          ? "Working out the chord shapes for each instrument"
-          : phase === "downloading"
-            ? "Downloading the audio from the link"
-            : phase === "preparing"
-              ? "Synthesising an original demo clip"
-              : "Done";
+  const { percent, detail } = describeRun({ phase, upload, server });
 
   if (error) {
     const fixable = error.kind === "too-large" || error.kind === "unsupported";
@@ -197,7 +149,7 @@ export function AnalysisProgressScreen({ fileName, origin, phase, upload, server
           )}
           {!fixable && (
             <button type="button" className="btn-primary" onClick={onRetry}>
-              Retry
+              {error.kind === "lost" ? "Try again" : "Retry"}
             </button>
           )}
         </div>
@@ -208,7 +160,7 @@ export function AnalysisProgressScreen({ fileName, origin, phase, upload, server
   return (
     <div className="mx-auto w-full max-w-[520px] rounded-2xl border border-[var(--color-ns-border)] bg-[var(--color-ns-card)] p-6 sm:p-8" aria-busy={phase !== "complete"}>
       <Equaliser />
-      <h2 className="mt-5 text-center font-heading text-xl font-bold text-[var(--color-ns-text)] sm:text-2xl">Analysing your track</h2>
+      <h2 className="mt-5 text-center font-heading text-xl font-bold text-[var(--color-ns-text)] sm:text-2xl">{phase === "complete" ? "Analysis ready" : "Analysing your track"}</h2>
       <p className="mx-auto mt-1 max-w-sm truncate text-center text-[0.8125rem] text-[var(--color-ns-muted)]" title={fileName}>
         {fileName}
       </p>
@@ -259,12 +211,26 @@ export function AnalysisProgressScreen({ fileName, origin, phase, upload, server
         })}
       </ol>
 
-      {phase !== "complete" && (
-        <div className="mt-6 flex justify-center">
+      <div className="mt-6 flex flex-wrap justify-center gap-2">
+        {phase === "complete" ? (
+          onOpen && (
+            <button type="button" className="btn-primary" onClick={onOpen}>
+              Open
+            </button>
+          )
+        ) : (
           <button type="button" className="btn-secondary" onClick={onCancel}>
             Cancel
           </button>
-        </div>
+        )}
+        {onAddAnother && (
+          <button type="button" className="btn-secondary" onClick={onAddAnother}>
+            Add another song
+          </button>
+        )}
+      </div>
+      {phase !== "complete" && onAddAnother && (
+        <p className="mt-3 text-center text-[0.75rem] text-[var(--color-ns-dim)]">You can open other pages. This goes on by itself.</p>
       )}
     </div>
   );

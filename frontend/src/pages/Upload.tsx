@@ -1,28 +1,25 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSettings } from "../lib/settings/settingsContext";
 import { useLocation, useNavigate } from "react-router-dom";
-import { useMvp } from "../lib/MvpContext";
+import { usePublicConfig } from "../lib/publicMode";
+import { useRights } from "../components/RightsCheck";
+import { MyUploads } from "../components/MyUploads";
 import {
   ALLOWED_UPLOAD_EXTENSIONS,
-  AnalysisError,
-  analyzeFile,
-  analyzeWithPipeline,
-  fetchMediaFromLink,
-  getAnalysisEngine,
-  logRightsAttestation,
+  extractYouTubeVideoId,
   validateUploadFile,
   validateMediaLink,
   validateYouTubeUrl,
-  YOUTUBE_FALLBACK_MESSAGE,
   type AnalysisErrorKind,
+  type YouTubeVideo,
 } from "../lib/api";
-import { generateSampleTrack } from "../lib/generateSampleTrack";
 import { MicRecorder } from "../components/upload/MicRecorder";
 import { YouTubeBrowser } from "../components/upload/YouTubeBrowser";
-import type { AnalysisProgress, AnalysisResult, YouTubeVideo } from "../lib/api";
-import { AnalysisProgressScreen, type AnalysisPhase } from "../components/upload/AnalysisProgressScreen";
-import { getGuitarVoicings, getUkuleleShape, parseChordSymbol } from "../lib/chordTheory";
-import { isVoiceableChord } from "../lib/chordSync";
+import { VideoFilePreview, YouTubePreview } from "../components/upload/MediaPreview";
+import { AnalysisProgressScreen } from "../components/upload/AnalysisProgressScreen";
+import { dataOf, runOf, startAnalysis } from "../lib/jobs/analysisJob";
+import { dismissJob, keptFor, retryJob, useJobs, useShownHere } from "../lib/jobs/store";
+import { useOpenSong } from "../lib/jobs/useOpenSong";
 
 
 function formatBytes(bytes: number): string {
@@ -32,27 +29,8 @@ function formatBytes(bytes: number): string {
 }
 
 
+
 type Source = "mic" | "link" | "files" | "social";
-
-/** Works out every chord shape the analysis page will show (real work, cached in chordTheory). */
-function prepareVoicings(analysis: AnalysisResult) {
-  for (const symbol of new Set(analysis.chordProgression)) {
-    if (!isVoiceableChord(symbol)) continue;
-    const chord = parseChordSymbol(symbol);
-    getGuitarVoicings(chord);
-    getUkuleleShape(chord);
-  }
-}
-
-/** Browser notification when the user has switched to another tab (Settings → Notifications). */
-function notifyFinished(fileName: string) {
-  if (!("Notification" in window) || Notification.permission !== "granted" || document.visibilityState === "visible") return;
-  try {
-    new Notification("Your song is ready", { body: `${fileName} has been analysed. Open Wilsify to see the chords.`, icon: "/favicon.svg" });
-  } catch {
-    // Some browsers only allow notifications from a service worker.
-  }
-}
 
 const SOURCES: { id: Source; label: string; hint: string; icon: React.ReactNode }[] = [
   {
@@ -127,7 +105,6 @@ export interface UploadLocationState {
 
 export function Upload() {
   const navigate = useNavigate();
-  const { setSong, setAnalysis } = useMvp();
   const { settings } = useSettings();
   const location = useLocation();
   const handoff = (location.state ?? {}) as UploadLocationState;
@@ -139,22 +116,47 @@ export function Upload() {
   const [linkUrl, setLinkUrl] = useState("");
   const [ytVideo, setYtVideo] = useState<YouTubeVideo | null>(null);
   const [usingSample, setUsingSample] = useState(Boolean(handoff.sample) && !(handoff.file instanceof File));
-  // Analysis run state. phase === null shows the form.
-  const [phase, setPhase] = useState<AnalysisPhase | null>(null);
-  const [origin, setOrigin] = useState<"file" | "link" | "sample">("file");
-  const [runName, setRunName] = useState("");
-  const [upload, setUpload] = useState<{ loaded: number; total: number; etaSeconds: number | null } | null>(null);
-  const [serverProgress, setServerProgress] = useState<AnalysisProgress | null>(null);
-  const [runError, setRunError] = useState<{ kind: AnalysisErrorKind; message: string } | null>(null);
-  const abortRef = useRef<AbortController | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(() =>
     handoff.file instanceof File ? validateUploadFile(handoff.file) : null,
   );
-  const [rightsConfirmed, setRightsConfirmed] = useState(false);
+  const [ownTick, setOwnTick] = useState(false);
+  const { links } = usePublicConfig();
+  // The analysis belongs to the app (lib/jobs). Coming back here while one runs, or after it stopped, shows it again.
+  const jobs = useJobs();
+  const [watching, setWatching] = useState<string | null>(null);
+  const [adding, setAdding] = useState(Boolean(handoff.file || handoff.sample));
+  const analyses = jobs.filter((j) => j.kind === "analysis");
+  const job = analyses.find((j) => j.id === watching) ?? (adding ? undefined : (analyses.find((j) => j.status === "running") ?? analyses.find((j) => j.status === "failed")));
+  useShownHere(job);
+  useEffect(() => {
+    if (job && !adding) setWatching(job.id); // so it is still shown when it is finished
+  }, [job, adding]);
+  // A link that can't be used: back to the form, with the link still in it.
+  const badLink = job?.status === "failed" && job.error?.kind === "link" ? job : null;
+  useEffect(() => {
+    if (!badLink) return;
+    const { link, sourceType } = dataOf(badLink);
+    setSource(sourceType === "youtube" ? "social" : link ? "link" : "files");
+    setLinkUrl(link ?? "");
+    setErrorMessage(badLink.error!.message);
+    setWatching(null);
+    setAdding(true);
+    dismissJob(badLink.id);
+  }, [badLink]);
+  const openSong = useOpenSong();
+  const rights = useRights();
+  const rightsConfirmed = rights.box ? rights.ok : ownTick;
+
+  /** Back to the form. `drop`: take this analysis off the list as well. */
+  function backToForm(drop?: string) {
+    if (drop) dismissJob(drop);
+    setWatching(null);
+    setAdding(true);
+    setErrorMessage(null);
+  }
 
   function switchToFileUpload() {
-    setRunError(null);
-    setPhase(null);
+    if (job) backToForm(job.id);
     setSource("files");
     setErrorMessage(null);
   }
@@ -162,6 +164,7 @@ export function Upload() {
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0] ?? null;
     setSelectedFile(file);
+    rights.reset(); // the tick is about one file
     setUsingSample(false);
     setErrorMessage(file ? validateUploadFile(file) : null);
     e.target.value = "";
@@ -173,17 +176,13 @@ export function Upload() {
     setErrorMessage(null);
   }
 
-  function cancelAnalysis() {
-    abortRef.current?.abort();
-    setPhase(null);
+  function cancelAnalysis(id: string) {
+    backToForm(id);
     setErrorMessage("You stopped the analysis. Nothing was saved.");
   }
 
-  async function handleAnalyze() {
+  function handleAnalyze() {
     setErrorMessage(null);
-    setRunError(null);
-    setServerProgress(null);
-    setUpload(null);
 
     if (source === "files" && !usingSample) {
       const validationError = validateUploadFile(selectedFile);
@@ -210,114 +209,32 @@ export function Upload() {
       return;
     }
 
-    const controller = new AbortController();
-    abortRef.current = controller;
-    const cancelled = () => controller.signal.aborted;
-
-    try {
-      let file: File | null = null;
-      let thumbnailUrl: string | null = null;
-      let isSample = false;
-      if (usingSample) {
-        setOrigin("sample");
-        setRunName("Wilsify Demo Track.wav");
-        setPhase("preparing");
-        const { blobUrl } = await generateSampleTrack();
-        // Send the generated clip through the exact same real-analysis path as an upload.
-        const blob = await (await fetch(blobUrl)).blob();
-        file = new File([blob], "Wilsify Demo Track.wav", { type: "audio/wav" });
-        isSample = true;
-      } else if (source === "files") {
-        setOrigin("file");
-        file = selectedFile;
-      } else if (source === "mic") {
-        setOrigin("file");
-        file = recordedFile;
-      } else if (linkUrl.trim()) {
-        setOrigin("link");
-        setRunName(ytVideo?.title || linkUrl.trim());
-        // "Downloads over Wi-Fi only" — only enforceable where the browser reports the connection type.
-        const connection = (navigator as Navigator & { connection?: { type?: string } }).connection;
-        if (settings.app.wifiOnly && connection?.type === "cellular") {
-          throw new AnalysisError("network", "You're on mobile data and \u201cDownloads over Wi-Fi only\u201d is on. Connect to Wi-Fi, or turn it off in Settings \u2192 App.");
-        }
-        setPhase("downloading");
-        try {
-          const linked = await fetchMediaFromLink(linkUrl.trim(), controller.signal);
-          file = linked;
-          thumbnailUrl = linked.thumbnailUrl;
-        } catch (err) {
-          if (cancelled()) return;
-          setPhase(null);
-          setErrorMessage(err instanceof Error && err.message ? err.message : YOUTUBE_FALLBACK_MESSAGE);
-          return;
-        }
-      }
-      if (!file || cancelled()) return;
-
-      const preflightError = validateUploadFile(file);
-      if (preflightError) {
-        setPhase(null);
-        setErrorMessage(preflightError);
+    const notify = settings.notifications.analysisFinished;
+    let id: string;
+    if (usingSample) {
+      id = startAnalysis("Wilsify Demo Track.wav", { origin: "sample", sourceType: "sample", notify });
+    } else if (source === "files" || source === "mic") {
+      const file = (source === "files" ? selectedFile : recordedFile)!;
+      id = startAnalysis(file.name, { origin: "file", sourceType: source === "mic" ? "mic" : "file", size: file.size, type: file.type, notify }, file);
+    } else {
+      // "Downloads over Wi-Fi only" — only enforceable where the browser reports the connection type.
+      const connection = (navigator as Navigator & { connection?: { type?: string } }).connection;
+      if (settings.app.wifiOnly && connection?.type === "cellular") {
+        setErrorMessage("You're on mobile data and \u201cDownloads over Wi-Fi only\u201d is on. Connect to Wi-Fi, or turn it off in Settings \u2192 App.");
         return;
       }
-
-      setRunName(file.name);
-      void logRightsAttestation(file.name);
-
-      setPhase("uploading");
-      setUpload({ loaded: 0, total: file.size, etaSeconds: null });
-      // ANALYSIS_ENGINE on the server picks the flow: the job pipeline (upload, then poll for
-      // stage/progress) or the v2 stream. Both resolve to the same AnalysisResult.
-      const engine = await getAnalysisEngine(controller.signal);
-      if (cancelled()) return;
-      const analyze = engine === "pipeline" ? analyzeWithPipeline : analyzeFile;
-      const started = performance.now();
-      const sourceType = usingSample ? "sample" : source === "social" ? "youtube" : source === "link" ? "link" : source === "mic" ? "mic" : "file";
-      const analysis = await analyze(file, {
-        signal: controller.signal,
-        sourceType,
-        onUpload: (loaded, total) => {
-          // Time left from the measured upload speed (after a second of data, so it's meaningful).
-          const elapsed = (performance.now() - started) / 1000;
-          const eta = elapsed > 1 && loaded > 0 && loaded < total ? (total - loaded) / (loaded / elapsed) : null;
-          setUpload({ loaded, total, etaSeconds: eta });
-        },
-        onProgress: (p) => {
-          setPhase("analyzing");
-          setServerProgress(p);
-        },
-      });
-      if (cancelled()) return;
-
-      // Manual save only: do not auto-save to Library on analysis completion.
-      setSong({
-        libraryId: null,
-        fileName: file.name,
-        fileSizeBytes: file.size,
-        audioUrl: URL.createObjectURL(file),
-        isSampleAudio: isSample,
-      });
-
-      setPhase("voicings");
-      await new Promise((r) => requestAnimationFrame(() => r(null)));
-      prepareVoicings(analysis);
-      setAnalysis(thumbnailUrl ? { ...analysis, thumbnailUrl } : analysis);
-      setPhase("complete");
-      if (settings.notifications.analysisFinished) notifyFinished(file.name);
-      // Let the bar visibly fill to 100% (its width animates over 300ms) before leaving.
-      await new Promise((r) => setTimeout(r, 700));
-      if (cancelled()) return;
-      navigate("/analysis");
-    } catch (err) {
-      if (cancelled() || (err instanceof AnalysisError && err.kind === "cancelled")) return;
-      setPhase(null);
-      setRunError(
-        err instanceof AnalysisError
-          ? { kind: err.kind, message: err.message }
-          : { kind: "server", message: err instanceof Error ? err.message : "Something went wrong." }
-      );
+      id = startAnalysis(ytVideo?.title || linkUrl.trim(), { origin: "link", sourceType: source === "social" ? "youtube" : "link", link: linkUrl.trim(), notify });
     }
+    setWatching(id);
+    setAdding(false);
+    // The next song starts from an empty form.
+    setSelectedFile(null);
+    setRecordedFile(null);
+    setLinkUrl("");
+    setYtVideo(null);
+    setUsingSample(false);
+    setOwnTick(false);
+    rights.reset();
   }
 
   const hasInput =
@@ -326,27 +243,33 @@ export function Upload() {
       : source === "mic"
         ? recordedFile !== null
         : linkUrl.trim().length > 0;
-  const isBusy = phase !== null;
-  const canAnalyze = hasInput && rightsConfirmed && !isBusy;
+  const pastedVideoId = extractYouTubeVideoId(linkUrl);
+  const canAnalyze = hasInput && rightsConfirmed;
   const platform = source === "social" || source === "link" ? detectPlatform(linkUrl) : null;
 
-  if (phase !== null || runError) {
+  if (job && !badLink) {
+    const { libraryId } = dataOf(job);
     return (
       <div className="mx-auto flex min-h-[calc(100vh-140px)] max-w-2xl flex-col justify-center px-4 py-8 sm:px-6 sm:py-12">
         <AnalysisProgressScreen
-          fileName={runName}
-          origin={origin}
-          phase={phase ?? "uploading"}
-          upload={upload}
-          server={serverProgress}
-          error={runError}
-          onCancel={cancelAnalysis}
-          onRetry={() => void handleAnalyze()}
-          onChooseAnother={() => {
-            setRunError(null);
-            setPhase(null);
-          }}
+          fileName={job.name}
+          origin={dataOf(job).origin}
+          {...(job.status === "ready" ? { phase: "complete" as const, upload: null, server: null } : runOf(job))}
+          error={job.status === "failed" ? { kind: job.error!.kind as AnalysisErrorKind, message: job.error!.message } : null}
+          onCancel={() => cancelAnalysis(job.id)}
+          onRetry={() => retryJob(job.id)}
+          onChooseAnother={() => backToForm(job.id)}
           onUploadFallback={switchToFileUpload}
+          onOpen={
+            libraryId
+              ? () => {
+                  openSong(libraryId, keptFor<File>(job.id));
+                  dismissJob(job.id);
+                  navigate("/analysis");
+                }
+              : undefined
+          }
+          onAddAnother={() => backToForm(job.status === "ready" ? job.id : undefined)}
         />
       </div>
     );
@@ -359,7 +282,7 @@ export function Upload() {
           Select media
         </h1>
         <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-content-muted">
-          Record live, choose an audio or video file, or paste a link. Wilsify extracts the audio and maps its key, tempo, and chords.
+          {links ? "Record live, choose an audio or video file, or paste a link." : "Record live, or choose an audio or video file."} Wilsify extracts the audio and maps its key, tempo, and chords.
         </p>
       </div>
 
@@ -374,7 +297,7 @@ export function Upload() {
 
         {/* Source picker */}
         <div role="tablist" aria-label="Media source" className="mb-6 grid grid-cols-2 gap-3 sm:gap-4">
-          {SOURCES.map((s) => {
+          {SOURCES.filter((s) => links || (s.id !== "link" && s.id !== "social")).map((s) => {
             // The sample track is its own choice, so no tile looks selected while it is.
             const active = source === s.id && !usingSample;
             return (
@@ -383,8 +306,7 @@ export function Upload() {
                 type="button"
                 role="tab"
                 aria-selected={active}
-                disabled={isBusy}
-                onClick={() => {
+                                onClick={() => {
                   // Switching source starts clean: the hidden file input is emptied
                   // (MicRecorder stops its stream tracks when it unmounts).
                   if (s.id !== source && fileInputRef.current) fileInputRef.current.value = "";
@@ -398,11 +320,11 @@ export function Upload() {
                   s.id === "files"
                     ? (e) => {
                         e.preventDefault();
-                        if (isBusy) return;
                         const file = e.dataTransfer.files?.[0];
                         if (file) {
                           setSource("files");
                           setSelectedFile(file);
+                          rights.reset();
                           setUsingSample(false);
                           setErrorMessage(validateUploadFile(file));
                         }
@@ -423,14 +345,13 @@ export function Upload() {
           })}
         </div>
 
-        {source === "mic" && <MicRecorder onRecorded={setRecordedFile} disabled={isBusy} />}
+        {source === "mic" && <MicRecorder onRecorded={setRecordedFile}  />}
 
-        {source === "social" && (
+        {links && source === "social" && (
           <div className="mb-4">
             <YouTubeBrowser
               selected={ytVideo}
-              disabled={isBusy}
-              onFallbackToUpload={switchToFileUpload}
+                            onFallbackToUpload={switchToFileUpload}
               onSelect={(video) => {
                 setYtVideo(video);
                 setLinkUrl(video?.url ?? "");
@@ -440,7 +361,7 @@ export function Upload() {
           </div>
         )}
 
-        {(source === "link" || source === "social") && (
+        {links && (source === "link" || source === "social") && (
           <div className="rounded-2xl border border-ns-border bg-white/[0.015] p-5">
             <label htmlFor="media-link" className="text-xs font-semibold uppercase tracking-wider text-content-muted">
               {source === "social" ? "Or paste a YouTube video link" : "Video or song link"}
@@ -456,8 +377,7 @@ export function Upload() {
                 autoComplete="off"
                 spellCheck={false}
                 value={linkUrl}
-                disabled={isBusy}
-                aria-invalid={Boolean(errorMessage && (source === "social" || source === "link"))}
+                                aria-invalid={Boolean(errorMessage && (source === "social" || source === "link"))}
                 aria-describedby={errorMessage && (source === "social" || source === "link") ? "upload-error-message" : undefined}
                 onChange={(e) => {
                   setLinkUrl(e.target.value);
@@ -477,6 +397,7 @@ export function Upload() {
                 </span>
               )}
             </div>
+            {!ytVideo && pastedVideoId && <YouTubePreview videoId={pastedVideoId} />}
             <div className="mt-3 flex flex-wrap gap-1.5">
               {(source === "social"
                 ? ["youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com", "youtu.be"]
@@ -535,6 +456,7 @@ export function Upload() {
             </div>
           </div>
         )}
+        {selectedFile && !validateUploadFile(selectedFile) && <VideoFilePreview file={selectedFile} />}
 
         <div className="my-5 flex items-center gap-3">
           <div className="h-px flex-1 bg-glass" />
@@ -546,8 +468,7 @@ export function Upload() {
         <button
           type="button"
           onClick={handleUseSample}
-          disabled={isBusy}
-          className={`flex w-full items-center justify-between rounded-xl border p-4 text-left transition-all disabled:cursor-not-allowed disabled:opacity-50 ${
+                    className={`flex w-full items-center justify-between rounded-xl border p-4 text-left transition-all disabled:cursor-not-allowed disabled:opacity-50 ${
             usingSample
               ? "border-primary/60 bg-primary/10 shadow-[0_2px_16px_rgba(108,77,255,0.15)]"
               : "border-ns-border bg-white/[0.02] hover:border-ns-border-strong hover:bg-white/[0.04]"
@@ -576,18 +497,17 @@ export function Upload() {
         )}
 
         {/* Rights attestation */}
-        <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-xl border border-glass bg-white/[0.02] p-3.5 transition-colors hover:border-glass-strong">
+        {rights.box ? <div className="mt-5">{rights.box}</div> : <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-xl border border-glass bg-white/[0.02] p-3.5 transition-colors hover:border-glass-strong">
           <input
             type="checkbox"
             checked={rightsConfirmed}
-            onChange={(e) => setRightsConfirmed(e.target.checked)}
-            disabled={isBusy}
-            className="ns-check mt-0.5"
+            onChange={(e) => setOwnTick(e.target.checked)}
+                        className="ns-check mt-0.5"
           />
           <span className="text-xs leading-relaxed text-content-muted">
             I confirm I own this audio or have the right to analyze it for personal practice. Attestations are logged with timestamps — no raw audio is retained beyond analysis.
           </span>
-        </label>
+        </label>}
 
         {errorMessage && (
           <div
@@ -626,6 +546,7 @@ export function Upload() {
         </button>
 
       </div>
+      <MyUploads className="mt-6" />
     </div>
   );
 }

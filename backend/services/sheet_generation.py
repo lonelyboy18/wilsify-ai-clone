@@ -24,6 +24,7 @@ instrument, and a multi-part score for a whole band.
 import logging
 import math
 import os
+import re
 import tempfile
 import threading
 import uuid
@@ -32,8 +33,10 @@ import numpy as np
 import soundfile as sf
 
 from services import stem_separation as ss
+from services import song_analysis
 from services.analysis_engine import analyze
 from services.audio_extract import cleanup, extract_audio_to_wav, normalize_for_transcription
+from services.chord_symbol import parse_chord_symbol
 
 logger = logging.getLogger(__name__)
 
@@ -48,6 +51,11 @@ TALK_RUN_S = 2  # seconds of talking in a row (at the clip's start or end) to dr
 GRID = 0.25  # quarter lengths: 16th notes
 LEFT_HAND_STYLES = ("block", "bass", "none")
 INSTRUMENTS = ("piano", "guitar")
+# Said on the sheet when no stem splitter may run here. Measured on 3 clips, see the public mode notes in README.md.
+NO_SPLIT = ("This version reads the whole recording without separating the instruments, so a song with several instruments "
+            "gets extra or wrong notes. A recording of one instrument alone works best.")
+NO_SPLIT_MELODY = ("This version can't separate the voice from the music, so much of the melody can be missing when a band plays "
+                   "along. A recording of the voice alone works best.")
 
 
 class SheetError(Exception):
@@ -110,6 +118,38 @@ def _talk_tagger():
                 logger.warning("PANNs not available; talking won't be filtered out of the melody", exc_info=True)
                 _models["panns"] = None
         return _models["panns"]
+
+
+# What the PANNs tagger hears besides a guitar: (sounds, average score that counts). Set above every guitar solo of GuitarSet's
+# players 00-02. On recordings not used to set them, no guitar of players 03-05 and all 20 tinyAAM bands were called a band.
+BAND_SOUNDS = (
+    (("Drum", "Drum kit", "Snare drum", "Bass drum", "Percussion", "Cymbal", "Hi-hat", "Drum machine"), 0.02),
+    (("Piano", "Electric piano", "Keyboard (musical)", "Synthesizer", "Organ", "Harpsichord"), 0.01),
+)
+SINGING_MIN = 0.05
+
+
+def other_sounds(y: np.ndarray, sr: int) -> dict:
+    """{"fullBand", "singing"}: could a guitar transcription hold notes of other instruments or a voice? None = can't tell."""
+    unknown = {"fullBand": None, "singing": None}
+    tagger = _talk_tagger()
+    if tagger is None or not len(y):
+        return unknown
+    import librosa
+
+    ten = 10 * sr
+    starts = np.linspace(0, max(0, len(y) - ten), min(6, max(1, len(y) // ten))).astype(int)  # up to a minute, spread over the song
+    parts = np.stack([np.pad(y[s:s + ten], (0, max(0, ten - len(y[s:s + ten])))) for s in starts])
+    try:
+        from panns_inference import labels
+
+        probs, _ = tagger[0].inference(librosa.resample(parts.astype(np.float32), orig_sr=sr, target_sr=32000))
+        score = lambda ids: float(probs[:, ids].max(axis=1).mean())  # noqa: E731
+        band = any(score([labels.index(n) for n in names]) >= least for names, least in BAND_SOUNDS)
+        return {"fullBand": band, "singing": score(tagger[2]) >= SINGING_MIN}
+    except Exception:
+        logger.warning("Couldn't check the recording for other instruments", exc_info=True)
+        return unknown
 
 
 def talk_seconds(vocals_path: str) -> set[int]:
@@ -279,14 +319,25 @@ _FLAT_ROOTS = {"C#": "D-", "D#": "E-", "F#": "G-", "G#": "A-", "A#": "B-"}
 _SHARP_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 
 
+_MUSIC21_SUFFIX = {"maj9": "M9", "mMaj7": "mM7"}
+
+
+def _figure(name: str) -> str:
+    """Chord name -> how music21 writes it: flats as "-" in the root and the slash bass (Bb/Ab -> B-/A-)."""
+    m = re.fullmatch(r"([A-G])([#b]?)([^/]*)(?:/([A-G])([#b]?))?", name)
+    if not m:
+        return name
+    root, accidental, suffix, bass, bass_accidental = m.groups()
+    return (root + accidental.replace("b", "-") + _MUSIC21_SUFFIX.get(suffix, suffix)
+            + (f"/{bass}{bass_accidental.replace('b', '-')}" if bass else ""))
+
+
 def _chord_figure(name: str, key) -> str:
-    """Engine chord name -> music21 figure, spelled with flats in flat keys (E-flat major shows Ab, not G#)."""
-    if len(name) > 1 and name[1] == "b":
-        return name[0] + "-" + name[2:]
-    root = name[:2] if len(name) > 1 and name[1] == "#" else name[:1]
-    if key is not None and key.sharps < 0 and root in _FLAT_ROOTS:
-        return _FLAT_ROOTS[root] + name[len(root):]
-    return name
+    """Engine chord name -> music21 figure, spelled with flats in flat keys (E-flat major shows Ab/Eb, not G#/D#)."""
+    figure = _figure(name)
+    if key is None or key.sharps >= 0:
+        return figure
+    return re.sub(r"(^|/)([A-G]#)", lambda m: m[1] + _FLAT_ROOTS.get(m[2], m[2]), figure)
 
 
 def _spell(midi: int, key, cls):
@@ -336,14 +387,17 @@ def _transposed(model: dict, semitones: int) -> dict:
 
     Transposing the finished score instead wrote F# minor down 1 as E# minor (8 sharps) with G# and Bb mixed.
     """
+    if not semitones:
+        return model
     k = _key_signature(model.get("key", ""))
     key = _key_label(f"{_SHARP_NAMES[(k.tonic.pitchClass + semitones) % 12]} {k.mode}") if k is not None else model.get("key", "")
 
     def chord_name(name: str) -> str:
-        if not _chord_pitches(name):
-            return name
-        root = name[:2] if len(name) > 1 and name[1] in "#b" else name[:1]
-        return _SHARP_NAMES[(_chord_pitches(root)[0] + semitones) % 12] + name[len(root):]
+        c = parse_chord_symbol(name)
+        if c is None:
+            return name  # "N.C."
+        bass = f"/{_SHARP_NAMES[(c.bass_pc + semitones) % 12]}" if "/" in name else ""
+        return _SHARP_NAMES[(c.root_pc + semitones) % 12] + c.suffix + bass
 
     return {
         **model,
@@ -378,7 +432,7 @@ def _to_xml(score, bpm: float = 120.0) -> str:
 
 def transpose_musicxml(xml: str, semitones: int = 0, current_key: str = None, target_key: str = None) -> str:
     """Same notes and rhythm, every pitch moved: notes, chord names and key signature together."""
-    from music21 import converter, interval, key, metadata, pitch
+    from music21 import converter, harmony, interval, key, metadata, pitch
 
     score = converter.parseData(xml)
     md = score.metadata
@@ -398,6 +452,12 @@ def transpose_musicxml(xml: str, semitones: int = 0, current_key: str = None, ta
         if semitones:  # keep the direction asked for: -1 goes down, not up a major 7th
             end.octave += round((semitones - (end.ps - start.ps)) / 12)
         score = score.transpose(interval.Interval(start, end))
+        # Our TAB and band sheets carry the slash bass in the chord's text, which music21 leaves alone.
+        moved = round(end.ps - start.ps)
+        for symbol in score.recurse().getElementsByClass(harmony.ChordSymbol):
+            suffix, slash, bass = (symbol.chordKindStr or "").rpartition("/")
+            if slash and (c := parse_chord_symbol(bass)) and not c.suffix:
+                symbol.chordKindStr = f"{suffix}/{_SHARP_NAMES[(c.root_pc + moved) % 12]}"
 
     # Without this music21 writes its own name ("Music21") as the title of the copy.
     score.metadata = metadata.Metadata(title=title)
@@ -470,9 +530,8 @@ def _chord_pitches(name: str) -> list[int]:
 
     if not name or name in ("N", "N.C.", "-"):
         return []
-    fig = name[0] + name[1:].replace("b", "-", 1) if len(name) > 1 and name[1] == "b" else name
     try:
-        return [p.midi for p in harmony.ChordSymbol(fig).pitches]
+        return [p.midi for p in harmony.ChordSymbol(_figure(name)).pitches]
     except Exception:
         return []
 
@@ -484,6 +543,11 @@ def _quantize_beat(t: float, grid: float = GRID) -> float:
     which MusicXML can't write (music21 crashed on real songs); triplets need proper tuplet notation.
     """
     return round(t / grid) * grid
+
+
+def beat_times(analysis: dict, clock, offset: float) -> list[list[float]]:
+    """[quarter notes from bar 1, seconds in the recording] at every beat, so the pages can put a corrected chord in its place."""
+    return [[round(float(clock(t)) + offset, 3), round(float(t), 3)] for t in analysis.get("beats") or []]
 
 
 def sheet_model(melody: list[tuple[float, float, int]], analysis: dict, title: str = "Song") -> dict:
@@ -540,6 +604,7 @@ def sheet_model(melody: list[tuple[float, float, int]], analysis: dict, title: s
         "bpm": round(float(analysis.get("bpm") or 120), 1),
         "beatsPerBar": beats_per_bar,
         "key": _key_label(analysis.get("key", "")),
+        "beatTimes": beat_times(analysis, clock, shift - origin),
         "notes": [{"start": s, "end": e, "midi": int(p)} for s, e, p in clean],
         "chords": [{"start": s + shift, "end": e + shift, "name": n} for s, e, n in merged],
     }
@@ -616,6 +681,8 @@ def render(model: dict, left_hand: str = "block", semitones: int = 0) -> str:
     for start, end, name in merged:
         symbol = harmony.ChordSymbol(_chord_figure(name, ks))
         symbol.quarterLength = 0  # a label, not a sounding note
+        if "/" in name:  # alphaTab ignores <bass>, so the slash rides in the text, as in score_writer.harmony_xml
+            symbol.chordKindStr = f"{parse_chord_symbol(name).suffix}/{symbol.bass().name.replace('-', 'b')}"
         m = next((m for m in bars if m.offset <= start < m.offset + m.barDuration.quarterLength), None)
         if m is not None:
             m.insert(start - m.offset, symbol)
@@ -639,7 +706,8 @@ def render(model: dict, left_hand: str = "block", semitones: int = 0) -> str:
     if left_hand != "none":  # "none" = melody only: one staff, no empty bass staff of rests
         score.insert(0, lh)
         score.insert(0, layout.StaffGroup([rh, lh], name="Piano", abbreviation="Pno.", symbol="brace"))
-    return _to_xml(score, bpm=float(model.get("bpm") or 120))
+    xml = _to_xml(score, bpm=float(model.get("bpm") or 120))
+    return re.sub(r"\s*<inversion>\d+</inversion>|\s*<bass>.*?</bass>", "", xml, flags=re.DOTALL)  # already in the text: not twice
 
 
 def build_score(melody: list[tuple[float, float, int]], analysis: dict, left_hand: str = "block", title: str = "Song") -> str:
@@ -649,7 +717,7 @@ def build_score(melody: list[tuple[float, float, int]], analysis: dict, left_han
 
 # ── whole pipeline ─────────────────────────────────────────────────────────
 
-def generate_guitar(input_path: str, title: str = "Song", on_progress=None) -> dict:
+def generate_guitar(input_path: str, title: str = "Song", on_progress=None, saved=None) -> dict:
     """Guitar performance (any audio/video) -> every plucked note on its string and fret -> notation + TAB."""
     from services import guitar_tab
 
@@ -660,13 +728,15 @@ def generate_guitar(input_path: str, title: str = "Song", on_progress=None) -> d
         wav = extract_audio_to_wav(hp_wav)
         try:
             report("analysis", 15, 35.0)
-            analysis = analyze(wav)
+            analysis, about = song_analysis.for_sheet(wav, saved, analyze)
         finally:
             cleanup(wav)
 
         report("guitar", 35, 25.0)
         mix = ss.decode_stereo(hp_wav)
         guitar = guitar_tab.isolate_guitar(mix)
+        split = ss.available()
+        others = other_sounds(mix.mean(axis=0), ss.SAMPLE_RATE)
     finally:
         cleanup(hp_wav)
 
@@ -691,8 +761,10 @@ def generate_guitar(input_path: str, title: str = "Song", on_progress=None) -> d
 
     report("complete", 100, 0.0)
     return {
+        **about,
         "title": title,
         "instrument": "guitar",
+        **others,
         "model": model,
         "musicxml": xml,
         "bpm": model["bpm"],
@@ -701,21 +773,25 @@ def generate_guitar(input_path: str, title: str = "Song", on_progress=None) -> d
         "noteCount": len(model["notes"]),
         "techniqueCount": sum(1 for n in model["notes"] if n.get("technique")),
         "notice": "Draft TAB made by AI from the guitar recording: strings and frets are the most playable "
-                  "fit, so a passage may sit in a different position than the player used. Use Edit to fix notes.",
+                  "fit, so a passage may sit in a different position than the player used. Use Edit to fix notes."
+                  + ("" if split else " " + NO_SPLIT),
     }
 
 
 def generate(
     input_path: str, title: str = "Song", left_hand: str = "block", on_progress=None, instrument: str = "piano",
-    instrument_hint: str | None = None,
+    instrument_hint: str | None = None, saved: song_analysis.Saved | None = None,
 ) -> dict:
-    """Upload -> analysis + vocals -> melody -> sheet model + MusicXML. Takes roughly the song's length on a laptop CPU."""
+    """Upload -> analysis + vocals -> melody -> sheet model + MusicXML. Takes roughly the song's length on a laptop CPU.
+
+    `saved`: the user's own analysis of this song. Its chords, beats, meter and key are used when it checks out.
+    """
     if instrument_hint:
         from services.instrument_engines import generate_universal
 
-        return generate_universal(input_path, title, instrument_hint, on_progress)
+        return generate_universal(input_path, title, instrument_hint, on_progress, saved=saved)
     if instrument == "guitar":
-        return generate_guitar(input_path, title, on_progress)
+        return generate_guitar(input_path, title, on_progress, saved)
     if left_hand not in LEFT_HAND_STYLES:
         left_hand = "block"
     report = on_progress or (lambda _stage, _pct, _eta=None: None)
@@ -724,13 +800,14 @@ def generate(
     wav = extract_audio_to_wav(input_path)
     try:
         report("analysis", 15, 20.0)
-        analysis = analyze(wav)
+        analysis, about = song_analysis.for_sheet(wav, saved, analyze)
     finally:
         cleanup(wav)
 
     report("vocals", 35, 15.0)
     mix = ss.decode_stereo(input_path)
-    vocals = ss.separate(mix)["vocals"].mean(axis=0)
+    split = ss.available()  # without it the whole recording is read: fine for a voice alone, poor for a full band
+    vocals = (ss.separate(mix)["vocals"] if split else mix).mean(axis=0)
     vocals_path = os.path.join(tempfile.gettempdir(), f"wilsify-vocals-{uuid.uuid4().hex}.wav")
     try:
         sf.write(vocals_path, vocals, ss.SAMPLE_RATE, subtype="PCM_16")
@@ -739,7 +816,8 @@ def generate(
     finally:
         cleanup(vocals_path)
     if not melody:
-        raise SheetError("No sung melody was found in this song. Sheet generation follows the vocals, so try a song with singing.")
+        raise SheetError("No sung melody was found in this song. Sheet generation follows the vocals, so try a song with singing."
+                         + ("" if split else " " + NO_SPLIT_MELODY))
 
     report("score", 75, 5.0)
     model = sheet_model(melody, analysis, title)
@@ -749,6 +827,7 @@ def generate(
 
     report("complete", 100, 0.0)
     return {
+        **about,
         "title": title,
         "model": model,
         "musicxml": xml,
@@ -756,5 +835,6 @@ def generate(
         "key": model["key"],
         "timeSignature": f"{model['beatsPerBar']}/4",
         "noteCount": len(model["notes"]),
-        "notice": "Draft made by AI from the vocals and the detected chords. Some notes may be wrong: use Edit to fix them.",
+        "notice": "Draft made by AI from the vocals and the detected chords. Some notes may be wrong: use Edit to fix them."
+                  + ("" if split else " " + NO_SPLIT_MELODY),
     }

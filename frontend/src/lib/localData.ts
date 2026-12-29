@@ -5,6 +5,7 @@
  */
 
 import { createZip } from "./zip";
+import { clearMedia } from "./mediaStore";
 import { APP_STORAGE_PREFIXES } from "./settings/settingsService";
 
 const LABELS: Record<string, string> = {
@@ -56,7 +57,7 @@ export function formatBytes(bytes: number): string {
 
 /**
  * Clears data the app can rebuild on its own: browser caches for this site
- * and per-tab session data. Library, practice history, chats and settings
+ * the files of recent songs, and per-tab session data. Library, practice history, chats and settings
  * are not touched. Returns how many cache stores were removed.
  */
 export async function clearCache(): Promise<number> {
@@ -70,6 +71,7 @@ export async function clearCache(): Promise<number> {
   } catch {
     // Cache Storage unavailable (e.g. private mode) — nothing to clear.
   }
+  await clearMedia();
   try {
     sessionStorage.clear();
   } catch {
@@ -101,7 +103,7 @@ export function exportMyData(appVersion: string): void {
     "",
     ...appKeys().map((k) => `- ${k.replace(/[^a-z0-9_.-]+/gi, "_")}.json — ${LABELS[k] ?? k}`),
     "",
-    "Uploaded audio is never stored: the server analyses it and deletes it.",
+    "Uploaded files are not in this ZIP. The server analyses them and deletes its copy; the last 3 songs' files stay in this browser until you clear the cache.",
   ].join("\n");
   const blob = createZip([{ name: "README.txt", content: readme }, ...files], now);
   const url = URL.createObjectURL(blob);

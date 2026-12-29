@@ -4,12 +4,15 @@ Commercial safe mode: refuses to load models that may not be used in a paid prod
     COMMERCIAL_SAFE_MODE=1   block them (what production must run)
     COMMERCIAL_SAFE_MODE=0   allow them (local development and research)
     not set                  blocked when APP_ENV / ENVIRONMENT is "production", else allowed
+    PUBLIC_MODE on           always blocked, whatever the setting above says (services/public_mode.py)
 
 An unreadable value counts as 1. Each loader calls `require(...)` before it imports or downloads anything, so the
 check can't be skipped by a cached model or another caller. Reasons and sources: THIRD_PARTY_NOTICES.md.
 """
 import logging
 import os
+
+from services import public_mode
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +39,8 @@ class CommercialUseBlocked(RuntimeError):
 
 
 def safe_mode() -> bool:
+    if public_mode.on():
+        return True
     value = os.environ.get("COMMERCIAL_SAFE_MODE", "").strip().lower()
     if value in ("0", "false", "no", "off"):
         return False

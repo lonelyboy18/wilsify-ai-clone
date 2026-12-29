@@ -1,3 +1,4 @@
+import { chordsInText } from "../../lib/transpose";
 import { memo, useMemo } from "react";
 import { chunkLine } from "../../lib/song/align";
 import type { ChordEvent, LyricLine } from "../../lib/song/model";
@@ -91,7 +92,8 @@ function ChordLyricLineImpl({
       active={activeChordTime !== null && c.time === activeChordTime && isActiveLine}
       selected={selectedChord === c.originalChord}
       uncertain={(c.confidence ?? 1) < lowConfidence}
-      title={`${formatTime(c.time)}${canSeek ? " — click to jump here" : ""}${(c.confidence ?? 1) < lowConfidence ? " · low-confidence detection" : ""}`}
+      idea={Boolean(c.added)}
+      title={`${formatTime(c.time)}${canSeek ? " — click to jump here" : ""}${(c.confidence ?? 1) < lowConfidence ? " · low-confidence detection" : ""}${c.added ? ` · idea, not in the recording: ${chordsInText(c.added, render)}` : ""}`}
       onClick={() => onChord(c)}
     />
   );

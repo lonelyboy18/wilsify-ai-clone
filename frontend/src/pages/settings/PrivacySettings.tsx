@@ -4,10 +4,13 @@ import { ComingSoonBadge, SettingsRow, SettingsSection, SettingsToggle } from ".
 import { ConfirmDialog } from "../../components/settings/ConfirmDialog";
 import { useSettings } from "../../lib/settings/settingsContext";
 import { clearLibrary, getLibrary } from "../../lib/library";
+import { usePublicConfig } from "../../lib/publicMode";
+import { MyUploads } from "../../components/MyUploads";
 
 export function PrivacySettings() {
   const { settings, update } = useSettings();
   const p = settings.privacy;
+  const { publicMode, keepHours, maxHours } = usePublicConfig();
   const [confirm, setConfirm] = useState(false);
   const [libraryCount, setLibraryCount] = useState(() => getLibrary().length);
 
@@ -16,9 +19,13 @@ export function PrivacySettings() {
       <div className="rounded-2xl border border-[var(--color-ns-mint)]/30 bg-[var(--color-ns-mint)]/[0.07] p-4 text-[0.8125rem] leading-relaxed text-[var(--color-ns-muted)]">
         <p className="font-semibold text-[var(--color-ns-text)]">What happens to your audio today</p>
         <p className="mt-1">
-          Songs you upload are analysed on the server and deleted straight after. Nothing is used to train models, and Wilsify collects no analytics during the beta.
+          {publicMode
+            ? `Songs you upload are private to you. The server deletes them, and everything made from them, ${keepHours} hours after you last use them and at most ${maxHours} hours after the upload.`
+            : "Songs you upload are analysed on the server and deleted straight after."}{" "}
+          Nothing is used to train models, and Wilsify collects no analytics during the beta.
         </p>
       </div>
+      <MyUploads />
 
       <SettingsSection title="AI & data">
         <SettingsToggle

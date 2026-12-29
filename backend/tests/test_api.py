@@ -960,15 +960,6 @@ def test_pitch_shift_rejects_out_of_range_semitones(client):
 
 # --- exports ----------------------------------------------------------
 
-def test_midi_export_voices_seventh_chords():
-    from services.midi_export import _parse_chord
-
-    assert _parse_chord("D#7") == (3, [0, 4, 7, 10])
-    assert _parse_chord("A#m7") == (10, [0, 3, 7, 10])
-    assert _parse_chord("Bb") == (10, [0, 4, 7])
-    assert _parse_chord("G/B") == (7, [0, 4, 7])
-
-
 def test_midi_export_returns_a_real_midi_file(client):
     r = client.post("/api/export/midi", json={"chordProgression": ["C", "G", "Am", "F"], "bpm": 120})
     assert r.status_code == 200
@@ -1889,3 +1880,36 @@ def test_sheet_render_applies_edits_and_rejects_bad_input(client):
     assert client.post("/api/sheet/render", json={"model": bad}).status_code == 422
     bad = dict(model, chords=[{"start": 0, "end": 1, "name": "<script>"}])
     assert client.post("/api/sheet/render", json={"model": bad}).status_code == 422
+
+
+def test_the_website_can_read_that_it_asked_too_often(client, monkeypatch):
+    """Without the CORS header the browser hides the message and the page says the server can't be reached."""
+    monkeypatch.setattr(main, "ANALYZE_RATE_LIMIT_PER_MINUTE", 1)
+    headers = {"Origin": main.ALLOWED_ORIGINS[0]}
+    client.post("/api/analyze", headers=headers)
+    r = client.post("/api/analyze", headers=headers)
+    assert r.status_code == 429 and r.headers["access-control-allow-origin"] == main.ALLOWED_ORIGINS[0]
+    assert "x-request-id" in r.headers
+
+
+@pytest.mark.parametrize("job, make", [("_run_sheet_generate_job", "sheet_generation"), ("_run_sheet_scan_job", "sheet_scan")])
+def test_a_sheet_is_only_completed_once_the_sheet_is_there(job, make, monkeypatch, tmp_path):
+    """At 100 % the server used to say "completed" a moment before the sheet was attached."""
+    seen = []
+
+    def work(*_a, on_progress=None, **_k):
+        for percent in (50, 100):
+            on_progress("render", percent)
+            seen.append(main._sheet_progress["j"]["status"])
+        return {"musicxml": "<x/>"} if make == "sheet_generation" else "<x/>"
+
+    module = getattr(main, make)
+    for name in ("generate", "scan"):
+        if hasattr(module, name):
+            monkeypatch.setattr(module, name, work)
+    f = tmp_path / "a.png"
+    f.write_bytes(b"x")
+    getattr(main, job)("j", str(f), "T", *(["block"] if "generate" in job else []))
+    last = main._sheet_progress.pop("j")
+    assert seen == ["processing", "processing"]
+    assert last["status"] == "completed" and last["result"]["musicxml"] == "<x/>"

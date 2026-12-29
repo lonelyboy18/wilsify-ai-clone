@@ -41,6 +41,7 @@ export function instrumentalLines(timeline: ChordSegment[], from: number, to: nu
       endTime: Math.min(seg.end, to),
       charIndex: 0,
       confidence: seg.confidence,
+      added: seg.added,
     }));
     lines.push({ id: `${idPrefix}${lines.length}`, text: "", startTime: start, endTime: end, instrumental: true, chords });
   }
@@ -136,6 +137,7 @@ function barLines(analysis: AnalysisResult, from: number, end: number, barsPerLi
         endTime: Math.min(seg.end, b),
         charIndex: 0,
         confidence: seg.confidence,
+        added: seg.added,
         carried,
       }));
       return { id: `${idPrefix}${i}`, text: "", startTime: a, endTime: b, instrumental: true, chords };
@@ -200,6 +202,7 @@ export function buildChordOnlySections(analysis: AnalysisResult, barsPerLine = 4
       endTime: Math.min(seg.end, b),
       charIndex: 0,
       confidence: seg.confidence,
+      added: seg.added,
       carried,
     }));
     return { id: `c${i}`, text: "", startTime: a, endTime: b, instrumental: true, chords };

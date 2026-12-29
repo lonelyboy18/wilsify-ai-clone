@@ -1,7 +1,11 @@
+import { forgetMedia, mediaKey } from "../lib/mediaStore";
+import { forgetNotes, notesKey } from "../lib/guitar/notes";
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { getLibrary, removeFromLibrary, toggleFavorite, markPracticed, type SavedAnalysis } from "../lib/library";
+import { getLibrary, LIBRARY_CHANGED_EVENT, removeFromLibrary, toggleFavorite, markPracticed, type SavedAnalysis } from "../lib/library";
+import { correctedSong } from "../lib/song/corrections";
 import { useMvp } from "../lib/MvpContext";
+import { usePublicConfig } from "../lib/publicMode";
 import { formatBpm } from "../lib/analysisDisplay";
 import { ConfirmDialog } from "../components/ui";
 
@@ -17,6 +21,7 @@ function parseTitleAndArtist(fileName: string): { title: string; artist: string 
 }
 
 export function Library() {
+  const { links } = usePublicConfig();
   const navigate = useNavigate();
   const { setSong, setAnalysis } = useMvp();
   const [items, setItems] = useState<SavedAnalysis[]>([]);
@@ -34,8 +39,11 @@ export function Library() {
   }
 
   useEffect(() => {
-    setItems(getLibrary());
+    const show = () => setItems(getLibrary());
+    show();
     setLoading(false);
+    window.addEventListener(LIBRARY_CHANGED_EVENT, show); // a song that finishes while this page is open
+    return () => window.removeEventListener(LIBRARY_CHANGED_EVENT, show);
   }, []);
 
   const [pendingRemove, setPendingRemove] = useState<SavedAnalysis | null>(null);
@@ -43,6 +51,8 @@ export function Library() {
   function handleRemove() {
     if (!pendingRemove) return;
     removeFromLibrary(pendingRemove.id);
+    void forgetMedia(mediaKey(pendingRemove.fileName, pendingRemove.analysis.fileSizeBytes));
+    void notesKey({ ...pendingRemove.analysis, fileName: pendingRemove.fileName }).then(forgetNotes);
     setItems(getLibrary());
     setPendingRemove(null);
   }
@@ -240,7 +250,7 @@ export function Library() {
           </div>
           <h2 className="mt-4 font-heading text-lg font-bold text-[var(--color-ns-text)]">No Saved Tracks Yet</h2>
           <p className="mt-2 text-xs sm:text-sm text-[var(--color-ns-muted)] leading-relaxed">
-            Upload an audio file or search YouTube to create your first chord sheet.
+            {links ? "Upload an audio file or search YouTube" : "Upload an audio file"} to create your first chord sheet.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <button
@@ -278,7 +288,8 @@ export function Library() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((item, index) => {
             const { title, artist } = parseTitleAndArtist(item.fileName);
-            const uniqueChords = Array.from(new Set(item.analysis.chordProgression)).slice(0, 4);
+            const allChords = Array.from(new Set(correctedSong(item).chordProgression));
+            const uniqueChords = allChords.slice(0, 4);
             const gradients = [
               "from-purple-900/60 to-blue-900/40",
               "from-indigo-900/60 to-cyan-900/40",
@@ -383,9 +394,9 @@ export function Library() {
                           {chord}
                         </span>
                       ))}
-                      {Array.from(new Set(item.analysis.chordProgression)).length > 4 && (
+                      {allChords.length > 4 && (
                         <span className="text-[0.625rem] text-[var(--color-ns-muted)] font-mono">
-                          +{Array.from(new Set(item.analysis.chordProgression)).length - 4} more
+                          +{allChords.length - 4} more
                         </span>
                       )}
                     </div>

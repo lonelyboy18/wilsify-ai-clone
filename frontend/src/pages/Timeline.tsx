@@ -10,6 +10,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ErrorBanner } from "../components/ErrorBanner";
 import { TimelineCanvas } from "../components/timeline/TimelineCanvas";
+import { usePublicConfig } from "../lib/publicMode";
+import { useRights } from "../components/RightsCheck";
+import { MyUploads } from "../components/MyUploads";
 import { InputBar, InstrumentSwitcher, Legend, LiveHud } from "../components/timeline/TimelineControls";
 import type { InputKind } from "../components/timeline/TimelineControls";
 import { followTimelineJob, resolvePlaybackUrl, startFileTimeline, startUrlTimeline } from "../lib/timeline/api";
@@ -115,6 +118,13 @@ export function Timeline() {
   const [beats, setBeats] = useState<number[]>([]);
   const [hud, setHud] = useState<HudSnapshot>(EMPTY_HUD);
   const [withLyrics, setWithLyrics] = useState(false);
+  const { links, lyrics, tabAudio } = usePublicConfig();
+  const rights = useRights(busy);
+  const chooseFile = (file: File) => {
+    if (!rights.ok) return setError("Tick \u201cI have the right to use this file\u201d first.");
+    rights.reset(); // the next file needs its own tick
+    void onFile(file);
+  };
 
   const stateRef = useRef<TimelineState>(emptyTimeline());
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -274,11 +284,13 @@ export function Timeline() {
         <InstrumentSwitcher value={view} onChange={setView} />
       </header>
 
-      <InputBar busy={busy} live={live} onLive={onLive} onStopLive={stopLive} onUrl={onUrl} onFile={onFile} />
-      <label className="inline-flex w-fit items-center gap-2 text-xs text-[var(--color-ns-muted)]">
+      <InputBar busy={busy} live={live} onLive={onLive} onStopLive={stopLive} onUrl={onUrl} onFile={chooseFile} links={links} tabAudio={tabAudio} filesReady={rights.ok} />
+      {rights.box}
+      {lyrics && <label className="inline-flex w-fit items-center gap-2 text-xs text-[var(--color-ns-muted)]">
         <input type="checkbox" checked={withLyrics} disabled={busy} onChange={(e) => setWithLyrics(e.target.checked)} />
         Also transcribe lyrics for files and links (slower: separates the vocals first)
-      </label>
+      </label>}
+      <MyUploads />
 
       {error && <ErrorBanner title="Timeline" message={error} actionLabel="Dismiss" onAction={() => setError(null)} />}
       {status && (

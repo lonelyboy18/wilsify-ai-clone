@@ -5,7 +5,7 @@
  * <audio> element and its clock are the app's own; only media playback is faked.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { LiveChordSync } from "./LiveChordSync";
@@ -173,4 +173,55 @@ describe("Tempo and time signature cards", () => {
     expect(screen.getByText(meter)).toBeInTheDocument();
     expect(screen.getByText("120")).toBeInTheDocument();
   });
+});
+
+it("hints write chord names the same way as the chords (flats in a flat key)", () => {
+  render(
+    <MemoryRouter>
+      <SettingsContext.Provider value={settings}>
+        <LiveChordSync
+          analysis={makeAnalysis({
+            key: "C# Major",
+            chordTimeline: [
+              { chord: "G#7", start: 0, end: 2, confidence: 0.9 },
+              { chord: "C#", start: 2, end: 4, confidence: 0.9 },
+              { chord: "Ddim", start: 4, end: 6, confidence: 0.9, added: "climbs up to D#m" },
+              { chord: "D#m", start: 6, end: 8, confidence: 0.9 },
+            ],
+          })}
+          audioUrl={null}
+          selectedChord={null}
+          onActiveChordChange={() => {}}
+          onSelectChord={() => {}}
+        />
+      </SettingsContext.Provider>
+    </MemoryRouter>,
+  );
+  expect(screen.getByRole("button", { name: /^A♭7 · .* pulls into D♭/ })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /climbs up to E♭m/ })).toBeInTheDocument();
+});
+
+it("keeps showing the player when the next chord is more than ten seconds away (it used to crash)", () => {
+  const { container } = render(
+    <MemoryRouter>
+      <SettingsContext.Provider value={settings}>
+        <LiveChordSync
+          analysis={makeAnalysis({ durationSeconds: 40, chordTimeline: [{ chord: "C", start: 0, end: 2, confidence: 0.9 }, { chord: "G", start: 2, end: 30, confidence: 0.9 }, { chord: "F", start: 30, end: 40, confidence: 0.9 }] })}
+          audioUrl="blob:x"
+          selectedChord={null}
+          onActiveChordChange={() => {}}
+          onSelectChord={() => {}}
+        />
+      </SettingsContext.Provider>
+    </MemoryRouter>,
+  );
+  const audio = container.querySelector("audio")!;
+  for (const [t, label] of [[1, "Next · 1.0s"], [3, "Next"], [25, "Next · 5.0s"], [1, "Next · 1.0s"], [3, "Next"]] as const) {
+    act(() => {
+      audio.currentTime = t;
+      audio.dispatchEvent(new Event("seeked"));
+      audio.dispatchEvent(new Event("timeupdate"));
+    });
+    expect(screen.getByRole("button", { name: /^Next chord/ }).firstElementChild).toHaveTextContent(new RegExp(`^${label}$`));
+  }
 });

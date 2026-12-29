@@ -63,6 +63,18 @@ export function getAllSessions(): PracticeSession[] {
   return readAll().sort((a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime());
 }
 
+/** Practice minutes per day of this week (Monday first), or per week for the last four weeks. */
+export function getPracticeActivity(view: "weekly" | "monthly", now = new Date()): { label: string; minutes: number }[] {
+  const weekday = (now.getDay() + 6) % 7; // Monday = 0
+  const day = (offset: number) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - weekday + offset);
+  const labels = view === "weekly" ? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] : ["3 weeks ago", "2 weeks ago", "Last week", "This week"];
+  const sessions = readAll().map((s) => ({ at: new Date(s.startedAt), seconds: s.durationSeconds }));
+  return labels.map((label, i) => {
+    const [from, to] = view === "weekly" ? [day(i), day(i + 1)] : [day(7 * (i - 3)), day(7 * (i - 2))];
+    return { label, minutes: sessions.reduce((sum, s) => (s.at >= from && s.at < to ? sum + s.seconds : sum), 0) / 60 };
+  });
+}
+
 export function getTimePerSong(): { songName: string; totalSeconds: number }[] {
   const sessions = readAll();
   const totals = new Map<string, number>();

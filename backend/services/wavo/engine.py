@@ -4,7 +4,7 @@ The wavo engine: same input and same result dictionary as services.analysis_engi
     WAV -> features.log_vqt -> Wavo network in overlapping 24 s windows -> decode.py -> result
 
 No stem separation. If the model file or onnxruntime is missing, ModelUnavailable is raised and
-main.py falls back to v2.
+song_analysis.run falls back to v2 with a warning in the result.
 """
 import os
 import threading
@@ -34,6 +34,12 @@ def model_path() -> str:
         return os.path.abspath(named)
     paths = [os.path.abspath(os.path.join(ARTIFACTS, name)) for name in MODELS]
     return next((p for p in paths if os.path.isfile(p)), paths[0])
+
+
+def model_version() -> str:
+    """"1.2" for wavo_1_2.wavo; the file's own name for a model chosen with WAVO_MODEL."""
+    stem = os.path.splitext(os.path.basename(model_path()))[0]
+    return stem[5:].replace("_", ".") if stem.startswith("wavo_") else stem
 
 
 def available() -> bool:
@@ -121,12 +127,14 @@ def _timeline(segs: list[dict], tonic: int, mode: str, duration: float, beat_sec
             continue
         spell = lambda r, q, b: v2._spell_chord_for_key(_label(r, q, b), tonic, mode)  # noqa: E731
         sym = spell(*divmod(seg["state"], 10), seg["bass"])
-        alt = spell(*divmod(seg["alternative"], 10), seg["alternative"] // 10)
+        options = [{"chord": spell(*divmod(k, 10), k // 10), "percent": round(100 * p)} for k, p in seg["options"]]
+        options[0]["chord"] = sym
         if out and out[-1]["chord"] == sym and start - out[-1]["end"] < 0.05:
             out[-1]["end"] = round(end, 3)
             continue
         out.append({"chord": sym, "start": round(start, 3), "end": round(end, 3),
-                    "confidence": round(seg["confidence"], 2), "alternative": alt, "role": "main", "passing": False})
+                    "confidence": round(seg["confidence"], 2), "alternative": options[1]["chord"],
+                    "options": options, "role": "main", "passing": False})
     for i, seg in enumerate(out):  # shorter than about a beat, between two other chords
         before, after = out[i - 1]["chord"] if i else None, out[i + 1]["chord"] if i + 1 < len(out) else None
         if before and after and seg["end"] - seg["start"] < 1.25 * beat_seconds:
@@ -178,7 +186,7 @@ def analyze_from_array(y: np.ndarray, sr: int, progress: Optional[Callable[[str,
     pulse = float(prob[at].mean()) if len(at) else 0.0
 
     report("meter", 94)
-    segs = decode.decode_chords(net["root"], net["quality"], net["bass"], net["change"][:, 0], tonic, mode, features.FPS)
+    segs = decode.decode_chords(net["root"], net["quality"], net["bass"], net["change"][:, 0], tonic, mode, features.FPS, beats=beats)
     timeline = _timeline(segs, tonic, mode, duration, 60.0 / bpm)
     fingerstyle = {"detected": False, "patternName": "", "startTime": 0.0, "endTime": 0.0, "notes": []}
     ref = v2._run_offline_symbolic_referee(timeline, key, tonic, float(bpm), meter, fingerstyle, v2._load_learned_harmony_rules(),

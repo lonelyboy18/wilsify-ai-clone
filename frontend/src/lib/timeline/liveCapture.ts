@@ -7,6 +7,7 @@
  * receives 128-sample blocks and batches them into ~20 ms packets, so the socket carries ~50
  * small messages a second rather than ~375 tiny ones.
  */
+import { accessToken, getPublicConfig } from "../publicMode";
 import { liveSocketUrl } from "./api";
 import type { InstrumentId, LiveFrame } from "./types";
 
@@ -66,6 +67,7 @@ export async function openSource(source: LiveSource): Promise<MediaStream> {
       );
     }
   }
+  if (!getPublicConfig().tabAudio) throw new LiveCaptureError("Recording another browser tab isn't available in this version of Wilsify.");
   if (!media?.getDisplayMedia) throw new LiveCaptureError("This browser cannot capture tab audio. Try Chrome or Edge.");
   let stream: MediaStream;
   try {
@@ -124,6 +126,7 @@ export class LiveConnection {
     this.node = new AudioWorkletNode(this.ctx, "pcm-capture", { processorOptions: { batchSeconds: 0.02 } });
     input.connect(this.node);
 
+    const signIn = getPublicConfig().publicMode ? { access_token: await accessToken() } : {};
     const socket = new WebSocket(liveSocketUrl());
     socket.binaryType = "arraybuffer";
     this.socket = socket;
@@ -136,6 +139,7 @@ export class LiveConnection {
           channels: 1,
           source: this.source,
           instrument: this.instrument,
+          ...signIn,
         }),
       );
     socket.onmessage = (msg) => {

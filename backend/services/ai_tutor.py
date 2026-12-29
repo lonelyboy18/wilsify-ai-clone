@@ -17,7 +17,7 @@ from typing import Any, Optional
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field
 
-from services import tutor_knowledge
+from services import public_mode, tutor_knowledge
 from services import tutor_theory as theory
 
 load_dotenv()
@@ -490,7 +490,7 @@ def build_prompt(question: str, context: Optional[dict] = None, history: Optiona
     """
     song = tutor_knowledge.read_song(context)
     facts = tutor_knowledge.grounding(question, song)
-    system = SYSTEM_INSTRUCTION + (f"\nVERIFIED FACTS\n{facts}\n" if facts else "")
+    system = SYSTEM_INSTRUCTION + (public_mode.TUTOR_RULE if public_mode.on() else "") + (f"\nVERIFIED FACTS\n{facts}\n" if facts else "")
     parts = []
     # Answers to general questions are cached for everyone in the same key, so only the key goes with them.
     if tutor_knowledge.is_song_question(question, song):
@@ -861,6 +861,62 @@ class TutorQuota:
             self._by_ip[ip] = self._by_ip.get(ip, 0) + 1
 
 
+class PublicQuota(TutorQuota):
+    """
+    Public mode: questions sent to Gemini per signed-in user and UTC day, for the tutor and the assistant together.
+    Counted before Gemini is asked, so parallel requests can't slip through, and kept in a file, so a restart gives
+    nobody a fresh day. The file holds only today's user ids and counts.
+    """
+
+    def __init__(self, path: str, daily_limit: int = FREE_DAILY_LIMIT, clock=time.time):
+        super().__init__(daily_limit, daily_limit, clock)
+        self.path = path
+        self._loaded = False
+
+    def _roll(self) -> None:
+        if not self._loaded:
+            self._loaded = True
+            try:
+                with open(self.path, encoding="utf-8") as f:
+                    saved = json.load(f)
+                self._day, self._by_client = str(saved["day"]), {str(k): int(v) for k, v in saved["users"].items()}
+            except FileNotFoundError:
+                pass
+            except Exception:
+                logger.warning("Could not read %s; today's tutor limits start again", self.path, exc_info=True)
+        super()._roll()
+
+    def left(self, user: str) -> int:
+        with self._lock:
+            self._roll()
+            return max(0, self.daily_limit - self._by_client.get(user, 0))
+
+    def take(self, user: str) -> bool:
+        """Uses up one question. False when none is left today."""
+        return self._change(user, 1)
+
+    def give_back(self, user: str) -> None:
+        self._change(user, -1)
+
+    def _change(self, user: str, by: int) -> bool:
+        with self._lock:
+            self._roll()
+            used = self._by_client.get(user, 0) + by
+            if used > self.daily_limit:
+                return False
+            self._by_client[user] = max(0, used)
+            try:
+                os.makedirs(os.path.dirname(self.path), exist_ok=True)
+                with open(self.path + ".new", "w", encoding="utf-8") as f:
+                    json.dump({"day": self._day, "users": self._by_client}, f)
+                os.replace(self.path + ".new", self.path)
+            except OSError:
+                logger.warning("Could not save today's tutor limits to %s", self.path, exc_info=True)
+            return True
+
+
+PUBLIC_QUOTA = PublicQuota(os.environ.get("TUTOR_USE_PATH") or os.path.join(  # next to the rights log, outside git
+    os.environ.get("PIPELINE_DATA_DIR") or os.path.join(os.path.dirname(_DATA_DIR), "pipeline_data"), "tutor-use.json"))
 TUTOR_CACHE = TutorResponseCache(os.environ.get("TUTOR_CACHE_PATH") or os.path.join(_DATA_DIR, "tutor_cache.json"))
 TUTOR_QUOTA = TutorQuota()
 
@@ -880,6 +936,16 @@ def is_pro(client_id: Optional[str] = None, user_id: Optional[str] = None) -> bo
     users = {u.strip() for u in os.environ.get("TUTOR_PRO_USER_IDS", "").split(",") if u.strip()}
     clients = {c.strip() for c in os.environ.get("TUTOR_PRO_CLIENT_IDS", "").split(",") if c.strip()}
     return bool((user_id and user_id in users) or (client_id and client_id in clients))
+
+
+def public_quota_status(user_id: str, cached: bool = False) -> dict:
+    pro = is_pro(None, user_id)
+    return {"remaining_free": None if pro else PUBLIC_QUOTA.left(user_id), "daily_limit": PUBLIC_QUOTA.daily_limit, "is_pro": pro, "cached": cached}
+
+
+def may_ask_gemini(user_id: str) -> bool:
+    """Public mode: uses up one of the user's questions for today, or says that none is left."""
+    return is_pro(None, user_id) or PUBLIC_QUOTA.take(user_id)
 
 
 def quota_status(client: str, ip: str, pro: bool, cached: bool = False) -> dict:
@@ -912,39 +978,50 @@ def answer_with_budget(
     off_topic, local, cache, gemini, fallback.
     """
     bucket = client_key(client_id, ip)
-    pro = is_pro(client_id, user_id)
+    public = public_mode.on()
+    if public and not user_id:
+        raise PermissionError("The tutor needs a signed-in user in public mode.")
+    pro = is_pro(None if public else client_id, user_id)  # a client id is only a header, anyone can send one
 
     def done(resp: TutorResponse, source: str, cached: bool = False, exceeded: bool = False):
         return resp, {"cached": cached, "source": source, "quota_exceeded": exceeded,
-                      "quota": quota_status(bucket, ip, pro, cached)}
+                      "quota": public_quota_status(user_id, cached) if public else quota_status(bucket, ip, pro, cached)}
 
     cleaned_q = question.strip()
     if not cleaned_q or is_obviously_off_topic(cleaned_q):
         return done(get_off_topic_response(cleaned_q or "empty"), "off_topic")
+
+    if public and public_mode.asks_for_song_words(cleaned_q):
+        return done(TutorResponse(is_music_related=True, difficulty_level="Beginner", answer_markdown=public_mode.LYRICS_REPLY,
+                                  has_widget=False, widget_title="", default_bpm=84, options=[],
+                                  follow_up_suggestions=["What chords fit this song?", "How do I play this rhythm?"]), "local")
 
     passing_match = _match_local_passing_chords(cleaned_q)
     if passing_match:
         return done(verify_response(passing_match), "local")
 
     cacheable = not history or is_standalone_question(cleaned_q)
-    key = tutor_cache_key(cleaned_q, context)
+    key = tutor_cache_key(cleaned_q, context) + (":public" if public else "")  # answers given without the lyrics rule stay out
     if cacheable:
         hit = TUTOR_CACHE.get(key)
         if hit is not None:
             return done(hit, "cache", cached=True)
 
-    if not pro and TUTOR_QUOTA.remaining(bucket, ip) <= 0:
+    if not (may_ask_gemini(user_id) if public else pro or TUTOR_QUOTA.remaining(bucket, ip) > 0):
         local = _local_answer(cleaned_q, context)
         local.answer_markdown += QUOTA_EXCEEDED_NOTE.format(limit=TUTOR_QUOTA.daily_limit)
         return done(local, "fallback", exceeded=True)
 
     gemini_res = _query_gemini(cleaned_q, context=context, history=history)
     if gemini_res is None:  # failed, rate-limited or not configured: free, and never cached
+        if public and not pro:
+            PUBLIC_QUOTA.give_back(user_id)
         return done(_local_answer(cleaned_q, context), "fallback")
-    if not gemini_res.is_music_related:  # Gemini's own refusal costs the user nothing
+    if not gemini_res.is_music_related:  # Gemini's own refusal costs the user nothing (in public mode it counts: it did cost a call)
         return done(gemini_res, "off_topic")
     gemini_res = verify_response(gemini_res, context)
-    TUTOR_QUOTA.consume(bucket, ip)
+    if not public:
+        TUTOR_QUOTA.consume(bucket, ip)
     if cacheable:
         TUTOR_CACHE.put(key, gemini_res)
     return done(gemini_res, "gemini")

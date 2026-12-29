@@ -86,3 +86,34 @@ An extra-note name is right 57% of the time, as before. Rich songs: full names 6
 37. Those songs also helped to pick the blend. Reference clips: key 18 of 19, as before.
 Still weak: sus chords on real guitar (only 26 to 53 seconds to test on) and very quick chords. Changing the decoder's change
 cost did not help the quick ones, so its settings stayed. Real recordings of those chords are the next thing to try.
+
+## 29 Dec 2026: v2, Wavo 1.2 and lv-chordia on the same recordings (nothing was trained)
+
+`python -m evaluation.compare_engines`, mir_eval 0.8.2, share of seconds right in %. Players 03-05: no engine learned from them, but
+two of the three chord progressions are ones Wavo learned from other players. lv-chordia is measured only; it stays blocked in the product.
+
+| | root | major/minor | sevenths | full |
+| --- | --- | --- | --- | --- |
+| Clear parts, checked labels (1,729 s): v2 | 70.6 | 70.2 | 56.3 | 53.8 |
+| Wavo 1.2 | 91.3 | 89.7 | 78.5 | 77.3 |
+| lv-chordia | 88.3 | 89.9 | 82.3 | 79.3 |
+| ALL parts, old labels (2,742 s): v2 | 57.2 | 55.9 | 44.0 | 42.3 |
+| Wavo 1.2 | 78.9 | 77.9 | 68.3 | 66.5 |
+| lv-chordia | 77.0 | 76.7 | 68.7 | 65.5 |
+
+Wavo beats v2 on everything. Against lv-chordia only the root on clear parts is a sure difference (+1.3 to +5.0).
+Overlap: Wavo learned from players 00-02; v2 (written rules, key weights fitted on made songs) and lv-chordia (1,217 songs from other
+collections, listed in the package) from none.
+
+**Plain chord when the whole name is unsure** (`python -m evaluation.safer_names`). Development result, not a final test. One limit for
+"95% of shown major/minor names are right", set on two of players 03-05 and tested on the third. The app was not changed.
+
+| | limits | full name | simplified | "?" | shown major/minor right |
+| --- | --- | --- | --- | --- | --- |
+| Clear parts: today | 0.50 | 72.0 | 0 | 27.3 | 96.7 |
+| Clear parts: tried | 0.44-0.51 | 82.7 | 6.5 | 10.2 | 94.7 |
+| ALL parts: today | 0.50 | 59.9 | 0 | 39.1 | 94.7 |
+| ALL parts: tried, limits set on ALL parts | 0.73-0.75 | 43.0 | 6.3 | 49.7 | 94.8 |
+| ALL parts: tried, limits from the clear parts | 0.44-0.51 | 71.1 | 7.2 | 20.8 | 89.6 |
+
+Of the names that were simplified, the whole name was right 84% of the time on clear parts: simplifying hides more right maj7 and m7 than wrong ones.

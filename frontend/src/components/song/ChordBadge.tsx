@@ -8,6 +8,8 @@ interface ChordBadgeProps {
   active?: boolean;
   /** Low-confidence detection: shown with a dotted underline and a hint. */
   uncertain?: boolean;
+  /** Suggested for feel, not detected: shown with a + and a dashed edge. */
+  idea?: boolean;
   selected?: boolean;
   fontSize: number;
   title?: string;
@@ -19,7 +21,7 @@ function isPassingOrSlash(symbol: string): boolean {
 }
 
 /** One chord above its lyric. A real button: keyboard reachable, announces its state. */
-export function ChordBadge({ label, colorKey, active, uncertain, selected, fontSize, title, onClick }: ChordBadgeProps) {
+export function ChordBadge({ label, colorKey, active, uncertain, idea, selected, fontSize, title, onClick }: ChordBadgeProps) {
   const c = chordColors(colorKey);
   const isPassing = isPassingOrSlash(label) || isPassingOrSlash(colorKey);
 
@@ -53,7 +55,7 @@ export function ChordBadge({ label, colorKey, active, uncertain, selected, fontS
         fontFamily: "'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, monospace",
         color: active ? "light-dark(#ffffff, #0b1020)" : badgeColors.fg,
         background: active ? badgeColors.activeBg : badgeColors.bg,
-        border: `1px solid ${active ? "transparent" : badgeColors.border}`,
+        border: `1px ${idea ? "dashed" : "solid"} ${active ? "transparent" : badgeColors.border}`,
         boxShadow: active ? badgeColors.activeGlow : undefined,
         outline: selected && !active ? `1.5px dashed ${c.border}` : undefined,
         outlineOffset: selected && !active ? -1 : undefined,
@@ -63,6 +65,7 @@ export function ChordBadge({ label, colorKey, active, uncertain, selected, fontS
         textUnderlineOffset: 3,
       }}
     >
+      {idea ? "+" : ""}
       {displayChord(label)}
       {uncertain && (
         <sup aria-hidden="true" className="ml-0.5 text-[0.65em] font-semibold opacity-70">

@@ -8,8 +8,9 @@ standard notation + 6-string TAB.
                  which also recovers quiet plucks Basic Pitch missed.
   string/fret    Viterbi over "slices" of simultaneous notes: every slice's
                  candidates put each note on its own string with a fret span of
-                 at most 4; the path minimises fret height, hand shifts and
-                 timbre mismatch, and prefers the active chord's grip.
+                 at most 4; the path minimises hand shifts, cut-off notes and
+                 timbre mismatch, and prefers the active chord's grip while the
+                 notes around fit it.
   articulation   same string, < 180 ms apart, soft second attack: hammer-on (up),
                  pull-off (down), slide (Basic Pitch saw the pitch glide).
 
@@ -65,6 +66,23 @@ W_LEAVE_BOX = 2.0
 W_TIMBRE = 1.0
 CHORD_GRIP_BONUS = -3.0
 LEGATO_SAME_STRING_BONUS = -0.5
+
+# The guitar's own weights: whole phrases in one hand position. Chosen on GuitarSet players 00-02 and on picking patterns
+# over open chords; players 03-05 were only used to check them (right string: solos 39 -> 66%, chords 62 -> 73%).
+G_FRET = 0.0  # with a chord name the hand can be anywhere; without one the low frets win (W_FRET)
+G_OPEN = 0.5  # an open string can't be held or bent ...
+G_HIGH = 0.3  # ... and above the 9th fret the frets run out
+G_SPAN = 0.6
+G_SHIFT = 2.0
+G_LEAVE_BOX = 1.0
+G_TIMBRE = 2.0
+G_GRIP = 0.3  # any note of the chord's grip ...
+G_HOLD = 6.0  # ... and this much more while the notes around show that the hand is holding that open chord
+G_RING = 3.0  # plucking a string that still rings with another note
+HOLD_S = 4.0  # "around": this many seconds each way
+HOLD_SHARE = (0.4, 0.8)  # share of those notes the open chord has: from "not held" to "surely held"
+OPEN_ANCHORS = range(1, 13)  # where the hand may wait while only open strings sound
+
 MAX_FINGERINGS = 30  # cheapest fingerings kept per slice (each fans out to <= 4 hand boxes)
 
 RIGHT_FINGER = {6: "p", 5: "p", 4: "p", 3: "i", 2: "m", 1: "a"}
@@ -328,6 +346,8 @@ def isolate_guitar(mix: np.ndarray, separate: Optional[Callable] = None) -> np.n
         try:
             from services import stem_separation as ss
 
+            if not ss.available():
+                return mono_mix
             separate = lambda wav: ss.separate(wav, model=ss.MODEL_6)  # noqa: E731
         except Exception:
             return mono_mix
@@ -375,12 +395,38 @@ def _expected_brightness(string: int, fret: int, spec: StringSpec = GUITAR) -> f
     return 1.0 - ((string - 1) / max(len(spec.tuning) - 1, 1) * 0.6 + fret / spec.max_fret * 0.4)
 
 
-def _slice_assignments(slice_notes: list[dict], grip: set, spec: StringSpec = GUITAR) -> list[tuple[float, tuple, Optional[int]]]:
+def _held_shapes(slices: list[list[dict]], chords: list[str], spec: StringSpec) -> np.ndarray:
+    """0-1 for every slice: how surely the hand holds that chord's open shape, from the notes a few seconds around it."""
+    from services.analysis_engine import _CANONICAL_GUITAR_SHAPES
+
+    fits, counts = [], []
+    for members, chord in zip(slices, chords):
+        name = chord.rstrip("?")
+        shape = _CANONICAL_GUITAR_SHAPES.get(name) or _CANONICAL_GUITAR_SHAPES.get(name.split("/")[0]) or {}
+        pitches = {spec.tuning[s] + f for s, (f, _finger) in shape.items()}
+        fits.append(sum(n["midi"] in pitches for n in members))
+        counts.append(len(members))
+    t = np.array([members[0]["start"] for members in slices])
+    fit, count = np.concatenate([[0], np.cumsum(fits)]), np.concatenate([[0], np.cumsum(counts)])
+    a, b = np.searchsorted(t, t - HOLD_S), np.searchsorted(t, t + HOLD_S, "right")
+    lo, hi = HOLD_SHARE
+    return np.clip(((fit[b] - fit[a]) / (count[b] - count[a]) - lo) / (hi - lo), 0.0, 1.0)
+
+
+def _slice_assignments(
+    slice_notes: list[dict], grip: set, spec: StringSpec = GUITAR, held: float = 0.0,
+) -> list[tuple[float, tuple, Optional[int]]]:
     """
     Every playable way to fret a slice, as (emission cost, ((string, fret), ...), anchor).
     `anchor` is the fret under the index finger: the hand box covers anchor..anchor+3
-    (a span of 4 needs a pinky stretch). All-open slices have no anchor.
+    (a span of 4 needs a pinky stretch). All-open slices have no anchor, except on the
+    guitar, where the hand stays where it was. `held`: see _held_shapes (guitar only).
     """
+    w_fret, w_open, w_high, w_span, w_timbre, bonus = W_FRET, 0.0, 0.0, W_SPAN, W_TIMBRE, CHORD_GRIP_BONUS
+    if spec.grips:
+        w_high, w_span, w_timbre, bonus = G_HIGH, G_SPAN, G_TIMBRE, -(G_GRIP + G_HOLD * held)
+        if grip:
+            w_fret, w_open = G_FRET, G_OPEN
     options = [_candidates(n["midi"], spec) for n in slice_notes]
     fingerings = []
     for combo in itertools.product(*options):
@@ -391,20 +437,20 @@ def _slice_assignments(slice_notes: list[dict], grip: set, spec: StringSpec = GU
         span = (max(fretted) - min(fretted)) if fretted else 0
         if span > spec.hand_span:
             continue
-        cost = W_SPAN * span
+        cost = w_span * span
         for n, (s, f) in zip(slice_notes, combo):
-            cost += W_FRET * f
+            cost += w_fret * f + w_high * max(0, f - 9) + (w_open if f == 0 else 0.0)
             if (s, f) in grip:
-                cost += CHORD_GRIP_BONUS
+                cost += bonus
             b = n.get("brightness")
             if b is not None:
-                cost += W_TIMBRE * abs(b - _expected_brightness(s, f, spec))
+                cost += w_timbre * abs(b - _expected_brightness(s, f, spec))
         fingerings.append((cost, combo, fretted))
     fingerings.sort(key=lambda x: x[0])
     states = []
     for cost, combo, fretted in fingerings[:MAX_FINGERINGS]:
         if not fretted:
-            states.append((cost, combo, None))
+            states.extend((cost, combo, a) for a in (OPEN_ANCHORS if spec.grips else (None,)))
             continue
         lo, hi = min(fretted), max(fretted)
         anchors = range(max(1, hi - (spec.box - 1)), lo + 1) or [lo]
@@ -412,12 +458,12 @@ def _slice_assignments(slice_notes: list[dict], grip: set, spec: StringSpec = GU
     return states
 
 
-def _playable_slice(slice_notes: list[dict], grip: set, spec: StringSpec = GUITAR) -> tuple[list[dict], list]:
+def _playable_slice(slice_notes: list[dict], grip: set, spec: StringSpec = GUITAR, held: float = 0.0) -> tuple[list[dict], list]:
     """Drops the quietest notes (and duplicates) until the slice fits on the instrument's strings."""
     notes = sorted({n["midi"]: n for n in slice_notes}.values(), key=lambda n: -n.get("velocity", 0.5))
     notes = [n for n in notes if _candidates(n["midi"], spec)]
     while notes:
-        states = _slice_assignments(notes, grip, spec)
+        states = _slice_assignments(notes, grip, spec, held)
         if states:
             return notes, states
         notes = notes[:-1]
@@ -451,6 +497,15 @@ def _state_arrays(states: list) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.
     return np.array([c for c, _, _ in states], dtype=float), anchor, string, fret
 
 
+def _strings_after(states: list, members: list[dict]) -> tuple[np.ndarray, np.ndarray]:
+    """Per state and string: when the note plucked on it ends (0 = not plucked here), and its pitch."""
+    ends, pitches = np.zeros((len(states), 7)), np.zeros((len(states), 7))
+    for i, (_, combo, _) in enumerate(states):
+        for n, (s, _f) in zip(members, combo):
+            ends[i, s], pitches[i, s] = n["end"], n["midi"]
+    return ends, pitches
+
+
 def solve_guitar_string_fret_sequence(
     notes: list[dict], chord_at: Optional[Callable[[float], str]] = None, spec: StringSpec = GUITAR
 ) -> list[dict]:
@@ -469,10 +524,11 @@ def solve_guitar_string_fret_sequence(
 
     slice_notes: list[list[dict]] = []
     slice_states: list[list] = []
-    for g in _slices(notes):
-        members = [notes[i] for i in g]
-        chord = members[0].get("chord") or chord_at(members[0]["start"])
-        kept, states = _playable_slice(members, _chord_grip(chord, spec), spec)
+    groups = [[notes[i] for i in g] for g in _slices(notes)]
+    chords = [str(g[0].get("chord") or chord_at(g[0]["start"]) or "") for g in groups]
+    held = _held_shapes(groups, chords, spec) if spec.grips else np.zeros(len(groups))
+    for members, chord, h in zip(groups, chords, held):
+        kept, states = _playable_slice(members, _chord_grip(chord, spec), spec, float(h))
         if states:
             slice_notes.append(kept)
             slice_states.append(states)
@@ -480,22 +536,28 @@ def solve_guitar_string_fret_sequence(
         return []
 
     # Viterbi over slices; state = (fingering, hand box). Moving the box costs,
-    # moving fingers inside it does not.
+    # moving fingers inside it does not. On the guitar, so does cutting off a ringing string.
+    w_shift, w_leave, w_ring = (G_SHIFT, G_LEAVE_BOX, G_RING) if spec.grips else (W_SHIFT, W_LEAVE_BOX, 0.0)
+    ringing, sounding = _strings_after(slice_states[0], slice_notes[0])
     cost, p_anchor, p_string, p_fret = _state_arrays(slice_states[0])
     back: list[np.ndarray] = [np.full(len(cost), -1)]
     for k in range(1, len(slice_states)):
         prev_notes, cur_notes = slice_notes[k - 1], slice_notes[k]
         gap = cur_notes[0]["start"] - prev_notes[0]["start"]
-        scale = W_SHIFT * (1.0 if gap < 0.5 else 0.5)
+        scale = w_shift * (1.0 if gap < 0.5 else 0.25 if spec.grips and gap >= 1.5 else 0.5)
         legato = (gap < LEGATO_S and len(prev_notes) == 1 and len(cur_notes) == 1
                   and _is_soft(prev_notes[0], cur_notes[0]))
         emit, c_anchor, c_string, c_fret = _state_arrays(slice_states[k])
+        ends, pitches = _strings_after(slice_states[k], cur_notes)
+        still = ringing > cur_notes[0]["start"] + 0.06
         new_cost = np.empty(len(emit))
         new_back = np.empty(len(emit), dtype=int)
         for i in range(len(emit)):
             shift = np.abs(c_anchor[i] - p_anchor)
             shift = np.where(np.isnan(shift), 0.0, shift)
-            total = cost + scale * shift + W_LEAVE_BOX * (shift > spec.box)
+            total = cost + scale * shift + w_leave * (shift > spec.box)
+            if w_ring:
+                total = total + w_ring * (still & (ends[i] > 0) & (sounding != pitches[i])).sum(axis=1)
             if legato:
                 # A quick soft second note a few frets away is usually slurred on the same string.
                 d = np.abs(c_fret[i] - p_fret)
@@ -503,6 +565,7 @@ def solve_guitar_string_fret_sequence(
             j = int(np.argmin(total))
             new_cost[i], new_back[i] = total[j] + emit[i], j
         cost, p_anchor, p_string, p_fret = new_cost, c_anchor, c_string, c_fret
+        ringing, sounding = np.where(ends > 0, ends, ringing[new_back]), np.where(ends > 0, pitches, sounding[new_back])
         back.append(new_back)
     path = [int(np.argmin(cost))]
     for k in range(len(slice_states) - 1, 0, -1):
@@ -644,6 +707,7 @@ def guitar_sheet_model(notes: list[dict], analysis: dict, title: str = "Song") -
                 "technique": n.get("technique"), "techniqueStart": n.get("techniqueStart"),
                 "brightness": n.get("brightness"), "onset": n.get("onset"), "glide": n.get("glide", 0.0),
                 "velocity": round(float(n.get("velocity", 0.5)), 3),
+                "t0": round(float(n["start"]), 3), "t1": round(float(n["end"]), 3),  # seconds in the recording
             }
     model_notes = sorted(out.values(), key=lambda n: (n["start"], -n["string"]))
     last: dict[int, dict] = {}
@@ -670,6 +734,8 @@ def guitar_sheet_model(notes: list[dict], analysis: dict, title: str = "Song") -
         "beatsPerBar": beats_per_bar,
         "key": _key_label(analysis.get("key", "")),
         "tuning": [STANDARD_TUNING[s] for s in (6, 5, 4, 3, 2, 1)],
+        # Where a note added in the editor sits in the recording: [quarter notes from bar 1, seconds] at every beat.
+        "beatTimes": [[round(float(clock(t)) - origin + shift, 3), round(float(t), 3)] for t in analysis.get("beats") or []],
         "notes": model_notes,
         "chords": [{"start": s + shift, "end": e + shift, "name": n} for s, e, n in merged],
     }

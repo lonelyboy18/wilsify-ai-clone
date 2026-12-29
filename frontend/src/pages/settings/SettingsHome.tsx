@@ -11,6 +11,9 @@ import { OPTIONS, TUNINGS, type HistoryRetention, type TuningId } from "../../li
 import { initialsOf } from "../../lib/settings/profile";
 import { settingsService } from "../../lib/settings/settingsService";
 import { clearCache, formatBytes, getStorageUsage, type StorageUsage } from "../../lib/localData";
+import { clearMedia } from "../../lib/mediaStore";
+import { clearNotes } from "../../lib/guitar/notes";
+import { forgetSheets } from "../../lib/keptSheet";
 import { pruneLibrary } from "../../lib/library";
 import { previewClicks } from "../../lib/metronome";
 import { PLANS } from "../../lib/plans";
@@ -76,7 +79,7 @@ export function SettingsHome() {
 
   async function handleClearCache() {
     const removed = await clearCache();
-    setCacheMessage(removed ? `Cleared ${removed} cache store${removed === 1 ? "" : "s"}.` : "There was nothing cached to clear.");
+    setCacheMessage(`The files of recent songs are removed${removed ? `, and ${removed} browser cache${removed === 1 ? "" : "s"}` : ""}.`);
     setDialog("cacheDone");
   }
 
@@ -88,6 +91,7 @@ export function SettingsHome() {
       return;
     }
     settingsService.deleteAllLocalData();
+    await Promise.all([clearMedia(), clearNotes(), forgetSheets()]); // before the page goes away
     window.location.assign("/studio");
   }
 
@@ -180,6 +184,12 @@ export function SettingsHome() {
       <SettingsSection title="Music display">
         <SettingsSelect label="Chord notation" value={display.accidentals} options={OPTIONS.accidentals} onChange={(v) => update("display", { accidentals: v })} />
         <SettingsSelect label="Notation system" value={display.notation} options={OPTIONS.notation} onChange={(v) => update("display", { notation: v })} />
+        <SettingsToggle
+          label="Simple chord names"
+          description="Shows G7/D as G7, with “D in the bass” in small text. The Advanced level always shows the full name."
+          checked={display.simpleChordNames}
+          onChange={(v) => update("display", { simpleChordNames: v })}
+        />
         <SettingsSelect label="Primary instrument" description="Which chord view opens first." value={display.instrument} options={OPTIONS.instrument} onChange={(v) => update("display", { instrument: v })} />
         <SettingsToggle
           label="Left-handed chord diagrams"
@@ -239,9 +249,9 @@ export function SettingsHome() {
         />
       </SettingsSection>
 
-      <SettingsSection title="Storage" note="Your Library, practice history and chats are saved to your account; settings stay in this browser. Uploaded audio is never stored.">
+      <SettingsSection title="Storage" note="Your Library, practice history and chats are saved to your account; settings stay in this browser. The files of your last 3 songs stay in this browser too, so they play when you reopen them. Clear cache removes them.">
         <SettingsRow label="Storage used" value={usage ? formatBytes(usage.appBytes) : "…"} onClick={() => setDialog("storage")} />
-        <SettingsRow label="Clear cache" description="Browser caches and per-tab data. Your Library and settings stay." onClick={() => setDialog("cache")} />
+        <SettingsRow label="Clear cache" description="Browser caches and the files of recent songs. Your Library and settings stay." onClick={() => setDialog("cache")} />
         <SettingsSelect
           label="Analysis history"
           description="Older saved analyses are removed automatically. Favourites are always kept."

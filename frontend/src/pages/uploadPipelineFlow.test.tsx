@@ -103,6 +103,8 @@ describe("pipeline analysis from the Upload page", () => {
     const pollsBeforeRelease = calls.length;
     released = true;
 
+    // It never leaves the page by itself: the user opens it.
+    await user.click(await page().findByRole("button", { name: "Open" }, { timeout: 10_000 }));
     await waitFor(() => expect(window.location.pathname).toBe("/analysis"), { timeout: 10_000 });
     // The pipeline's section band, fill marker and notes reach the existing Chord Timeline.
     // The Analysis page is lazy-loaded; on a busy machine it can take a few seconds to draw.
@@ -112,8 +114,7 @@ describe("pipeline analysis from the Upload page", () => {
     // Polling stopped at completion: exactly one poll answered "completed", none after it.
     expect(pollsAfterRelease).toBe(1);
     expect(calls.length).toBeGreaterThan(pollsBeforeRelease);
-    expect(getLibrary()).toHaveLength(0);
-    await user.click(await screen.findByRole("button", { name: "Save to Library" }));
+    expect(getLibrary()).toHaveLength(1); // saved by itself
     const saved = getLibrary()[0];
     expect(saved.analysis.engine).toBe("pipeline");
     expect(saved.analysis.chordProgression).toEqual(["Am7", "D7"]);
@@ -124,9 +125,10 @@ describe("pipeline analysis from the Upload page", () => {
     const calls = server([jobView({ status: "completed", stage: "completed", progress: 100, cached: true, result: RESULT })], { cached: true });
     const { user } = await renderApp({ session, path: "/upload" });
     await analyse(user);
+    // It never leaves the page by itself: the user opens it.
+    await user.click(await page().findByRole("button", { name: "Open" }, { timeout: 10_000 }));
     await waitFor(() => expect(window.location.pathname).toBe("/analysis"), { timeout: 10_000 });
-    expect(getLibrary()).toHaveLength(0);
-    await user.click(await screen.findByRole("button", { name: "Save to Library" }));
+    expect(getLibrary()).toHaveLength(1); // saved by itself
     expect(getLibrary()[0].analysis.key).toBe("A Minor");
     expect(calls.filter((c) => c.url.includes(`/api/pipeline/jobs/${JOB}`))).toHaveLength(1);
   }, TIMEOUT);

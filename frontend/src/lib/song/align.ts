@@ -94,6 +94,7 @@ export function alignLine(
       endTime: Math.min(seg.end, line.endTime),
       charIndex: idx,
       confidence: seg.confidence,
+      added: seg.added,
       carried,
     });
   }

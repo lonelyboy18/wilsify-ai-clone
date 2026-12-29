@@ -1,22 +1,26 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useMvp } from "../lib/MvpContext";
+import { usePublicConfig } from "../lib/publicMode";
+import { useSignedAudio } from "../lib/useSignedAudio";
+import { useRights } from "../components/RightsCheck";
 import {
-  loadChordEdits,
   persistActiveSongRef,
   resolveCanonicalSongId,
   resolveLibrarySong,
-  saveChordEdits,
   updateLibrarySongState,
 } from "../lib/library";
 import { resolveServerAudioUrl, type AnalysisResult, type ChordSegment } from "../lib/api";
-import { DEFAULT_LOW_CONFIDENCE, formatTime } from "../lib/chordSync";
+import { formatTime } from "../lib/chordSync";
+import { useSettings } from "../lib/settings/settingsContext";
 import { capoSuggestions, transposeAnalysis, transposeChord, transposeKey } from "../lib/transpose";
 import { usePlaybackClock } from "../lib/usePlaybackClock";
 import { simplifyChord } from "../lib/song/simplify";
 import { lineAt } from "../lib/song/sections";
 import { buildSheet } from "../lib/song/sheetData";
-import type { ChordEdit } from "../lib/song/chordEdits";
+import { useChordView } from "../lib/useChordView";
+import { ChordViewSwitch } from "../components/analysis/ChordViewSwitch";
+import { useCorrections } from "../lib/song/corrections";
 import type { ChordEvent, SongSection } from "../lib/song/model";
 import {
   loadDisplay,
@@ -70,11 +74,11 @@ function useSong(songId: string | undefined) {
   return useMemo(() => {
     if (songId === "current" || !songId) {
       const ref = mvp.libraryId || mvp.fileName || mvp.analysis?.fileName || "";
-      const saved = ref ? resolveLibrarySong(ref) : null;
+      const saved = ref ? resolveLibrarySong(ref, mvp.analysis?.fileHash) : null;
       const analysis = mvp.analysis ?? saved?.analysis ?? null;
       if (!analysis) return null;
       const fileName = mvp.fileName ?? saved?.fileName ?? analysis.fileName;
-      const canonicalId = saved?.id ?? resolveCanonicalSongId(mvp.libraryId || fileName);
+      const canonicalId = saved?.id ?? resolveCanonicalSongId(mvp.libraryId || fileName, analysis.fileHash);
       return {
         id: canonicalId,
         fileName,
@@ -161,7 +165,7 @@ function SongView({
   id,
   fileName,
   analysis,
-  audioUrl,
+  audioUrl: songUrl,
   sessionAudioUrl,
   savedTranspose,
   savedCapo,
@@ -186,7 +190,14 @@ function SongView({
   const navigate = useNavigate();
   const audioRef = useRef<HTMLAudioElement>(null);
   const reattachInputRef = useRef<HTMLInputElement>(null);
+  const { url: audioUrl, renew } = useSignedAudio(songUrl);
   const clock = usePlaybackClock(audioRef, audioUrl);
+  useEffect(() => {
+    if (clock.error) renew(); // a private link that ran out
+  }, [clock.error, renew]);
+  // Public mode hides every lyric, also the ones saved earlier. They stay stored, so they are back when it is off.
+  const { lyrics: lyricsOn } = usePublicConfig();
+  const rights = useRights();
   const [shift, setShiftState] = useState(() => (typeof savedTranspose === "number" ? savedTranspose : 0));
   const [capo, setCapoState] = useState(() =>
     typeof savedCapo === "number" ? savedCapo : analysis.capo?.detected ? analysis.capo.fret : 0,
@@ -205,7 +216,7 @@ function SongView({
   const [showSettings, setShowSettings] = useState(false);
   const [searchParams] = useSearchParams();
   // User chord corrections, kept apart from the analysis (RAW ANALYSIS + CORRECTIONS = this sheet).
-  const [edits, setEditsState] = useState<ChordEdit[]>(() => loadChordEdits(id, fileName));
+  const { corrected, edits, setEdits: commitEdits } = useCorrections(analysis, id, fileName);
   const [editingChords, setEditingChords] = useState(false);
   const [view, setView] = useState<SheetView>("sheet");
   // No lyrics yet: transcribe them from the song's own audio (once per song).
@@ -248,14 +259,6 @@ function SongView({
     [id, fileName],
   );
 
-  const commitEdits = useCallback(
-    (next: ChordEdit[]) => {
-      setEditsState(next);
-      saveChordEdits(id, fileName, next);
-    },
-    [id, fileName],
-  );
-
   const applySpeed = useCallback((s: number) => {
     const a = audioRef.current;
     if (a) {
@@ -283,8 +286,12 @@ function SongView({
   );
   const handleOpenPracticeStudio = useCallback(() => openAs("/practice"), [openAs]);
 
-  const parsed = useMemo(() => (stored ? materializeLyrics(stored) : null), [stored]);
-  const sheet = useMemo(() => buildSheet(analysis, edits, parsed), [analysis, edits, parsed]);
+  const parsed = useMemo(() => (stored && lyricsOn ? materializeLyrics(stored) : null), [stored, lyricsOn]);
+  const [chordView] = useChordView();
+  // Corrections are made on the full list of detected chords, whatever level is shown.
+  const level = editingChords ? "advanced" : chordView;
+  const { showUncertain } = useSettings().settings.practice;
+  const sheet = useMemo(() => buildSheet(analysis, edits, parsed, level, showUncertain), [analysis, edits, parsed, level, showUncertain]);
   const sections = sheet.sections;
   const cursor = useSongCursor(clock, sections);
   const activeSegment = useActiveSegment(clock, sheet.analysis.chordTimeline);
@@ -363,7 +370,7 @@ function SongView({
   const sectionName = sections.find((s) => s.id === cursor.sectionId)?.name ?? null;
   const key_ = transposeKey(analysis.key, shift);
   const firstChord = sheet.analysis.chordTimeline[0]?.chord;
-  const lowConfidence = analysis.lowConfidenceThreshold ?? DEFAULT_LOW_CONFIDENCE;
+  const { lowConfidence } = sheet;
   // Practice view: big enough to read from a music stand; Compact: more of the song per screen.
   const scale = view === "practice" ? 1.45 : view === "compact" ? 0.82 : 1;
   const options = {
@@ -426,12 +433,14 @@ function SongView({
             <button
               type="button"
               onClick={() => reattachInputRef.current?.click()}
+              disabled={!rights.ok}
               className="btn-secondary shrink-0 px-3 py-1 text-xs font-semibold"
             >
               Re-attach audio file
             </button>
           </div>
         )}
+        {!audioUrl && rights.box}
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-2xl border border-[var(--color-ns-border)] bg-[var(--color-ns-card)] p-3">
           <TransposeControl value={shift} onChange={setShift} />
           <CapoControl
@@ -492,14 +501,14 @@ function SongView({
           >
             Edit chords{edits.length ? ` (${edits.length})` : ""}
           </button>
-          <button
+          {lyricsOn && <button
             type="button"
             onClick={() => setEditing((v) => !v)}
             title="Edit words, split or merge lines, and rename or reorder [Section] headers"
             className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${editing ? "border-[var(--color-ns-purple-light)] bg-[var(--color-ns-purple)]/20 text-[var(--color-ns-purple-light)]" : "border-[var(--color-ns-border)] text-[var(--color-ns-muted)] hover:text-[var(--color-ns-text)]"}`}
           >
             {editing ? "Close edit" : stored ? "Edit lyrics" : "Add lyrics"}
-          </button>
+          </button>}
           <button
             type="button"
             onClick={() => setShowSettings((v) => !v)}
@@ -510,7 +519,8 @@ function SongView({
           </button>
         </div>
         {showSettings && <DisplaySettings value={display} onChange={setDisplay} />}
-        {editing && (
+        {!editingChords && <ChordViewSwitch timeline={timelineAnalysis.chordTimeline} />}
+        {lyricsOn && editing && (
           <LyricsEditor
             initial={stored?.raw ?? ""}
             hasLyrics={Boolean(stored)}
@@ -590,12 +600,12 @@ function SongView({
             )}
           </div>
         )}
-        {stored?.source === "transcribed" && !editing && (
+        {lyricsOn && stored?.source === "transcribed" && !editing && (
           <p className="rounded-2xl border border-[var(--color-ns-border)] bg-[var(--color-ns-card)] px-4 py-2 text-[11px] text-[var(--color-ns-muted)]">
             Lyrics transcribed automatically from this recording&apos;s vocals — they may contain mistakes. Use <strong>Edit lyrics</strong> to correct words or lines.
           </p>
         )}
-        {!stored && !editing && lyricsState.status === "running" && (
+        {lyricsOn && !stored && !editing && lyricsState.status === "running" && (
           <div role="status" className="rounded-2xl border border-[var(--color-ns-purple-light)]/35 bg-[var(--color-ns-purple)]/10 px-4 py-3">
             <p className="text-xs text-[var(--color-ns-text)]">
               <strong>Transcribing lyrics from the audio…</strong> {lyricsState.message} {Math.round(lyricsState.progress)}%
@@ -606,7 +616,7 @@ function SongView({
             <p className="mt-1.5 text-[11px] text-[var(--color-ns-dim)]">This takes a few minutes on the first run. The chord sheet below works meanwhile; lyrics appear above the chords when ready.</p>
           </div>
         )}
-        {!stored && !editing && lyricsState.status !== "running" && (
+        {lyricsOn && !stored && !editing && lyricsState.status !== "running" && (
           <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[var(--color-ns-border)] bg-[var(--color-ns-card)] px-4 py-3 sm:flex-row sm:items-center">
             <p className="text-xs text-[var(--color-ns-muted)]">
               {lyricsState.status === "no-vocals" ? (
@@ -674,6 +684,7 @@ function SongView({
               syncOffsetMs={0}
               activeIndex={activeSegment}
               selectedChord={selected ? render(selected) : null}
+              fullNames={editingChords}
               isPlaying={clock.isPlaying}
               interactive={canSeek}
               onPickSegment={(seg) => {
@@ -725,7 +736,7 @@ function SongView({
             disabled={!canSeek}
           />
           <AskWilsify
-            analysis={analysis}
+            analysis={corrected ?? analysis}
             fileName={fileName}
             seedQuestion={seed}
             context={() => ({

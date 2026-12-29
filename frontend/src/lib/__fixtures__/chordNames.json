@@ -1,0 +1,6 @@
+{
+  "about": "How a chord name must be read. backend/tests/test_chord_symbol.py and frontend/src/lib/chordLevels.test.ts both check every root x type x bass in here.",
+  "notes": { "C": 0, "C#": 1, "D": 2, "D#": 3, "E": 4, "F": 5, "F#": 6, "G": 7, "G#": 8, "A": 9, "A#": 10, "B": 11, "Db": 1, "Eb": 3, "Gb": 6, "Ab": 8, "Bb": 10, "Cb": 11, "E#": 5, "F♯": 6, "B♭": 10 },
+  "types": ["", "m", "7", "maj7", "m7", "sus2", "sus4", "add9", "dim", "dim7", "aug", "m7b5"],
+  "notChords": ["N.C.", "N", "NC", "", "H7", "G/", "G/X", "c"]
+}

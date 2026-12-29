@@ -3,3 +3,4 @@
 pytest>=8.0,<10.0
 httpx>=0.27,<1.0
 openpyxl>=3.1,<4.0  # evaluation.import_ground_truth: reading/writing .xlsx ground-truth sheets
+mir_eval>=0.8,<0.9  # evaluation.compare_engines and safer_names: the standard chord measures (MIT)

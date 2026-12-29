@@ -1,7 +1,10 @@
-import { useCallback, useEffect, useSyncExternalStore } from "react";
-import { getLyricsJob, startLyricsTranscription, type AnalysisResult } from "../../lib/api";
-import { mediaIdOf, transcriptionToLrc } from "../../lib/song/autoLyrics";
-import { saveLyrics, type StoredLyrics } from "../../lib/song/songStore";
+import { useCallback, useEffect, useRef } from "react";
+import type { AnalysisResult } from "../../lib/api";
+import type { LyricsJobData } from "../../lib/jobs/lyricsJob";
+import "../../lib/jobs/lyricsJob";
+import { dismissJob, startJob, useJobs } from "../../lib/jobs/store";
+import { mediaIdOf } from "../../lib/song/autoLyrics";
+import { loadLyrics, type StoredLyrics } from "../../lib/song/songStore";
 
 export type AutoLyricsState =
   | { status: "idle" }
@@ -11,84 +14,10 @@ export type AutoLyricsState =
   | { status: "failed"; error: string }
   | { status: "done"; lyrics: StoredLyrics };
 
-interface Run {
-  state: AutoLyricsState;
-  listeners: Set<() => void>;
-}
-
-const POLL_MS = 2000;
-/** One transcription per song per page session, shared by every view of that song. */
-const runs = new Map<string, Run>();
-
-function runFor(key: string): Run {
-  let run = runs.get(key);
-  if (!run) {
-    run = { state: { status: "idle" }, listeners: new Set() };
-    runs.set(key, run);
-  }
-  return run;
-}
-
-function publish(run: Run, state: AutoLyricsState) {
-  run.state = state;
-  run.listeners.forEach((l) => l());
-}
-
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-async function transcribe(run: Run, opts: { songRef: string; fileName: string; analysis: AnalysisResult; sessionAudioUrl: string | null }) {
-  const { songRef, fileName, analysis, sessionAudioUrl } = opts;
-  publish(run, { status: "running", progress: 0, message: "Starting…" });
-  try {
-    let jobId: string | null = null;
-    const mediaId = mediaIdOf(analysis.audioUrl);
-    let firstError: unknown = null;
-    if (mediaId) {
-      try {
-        jobId = await startLyricsTranscription({ mediaId });
-      } catch (e) {
-        firstError = e; // e.g. the server copy expired: fall back to the file opened this session
-      }
-    }
-    if (!jobId && sessionAudioUrl) {
-      const blob = await (await fetch(sessionAudioUrl)).blob();
-      jobId = await startLyricsTranscription({ file: blob, fileName });
-    }
-    if (!jobId) {
-      if (firstError) throw firstError;
-      publish(run, { status: "needs-audio" });
-      return;
-    }
-    for (;;) {
-      const job = await getLyricsJob(jobId);
-      if (job.status === "failed") throw new Error(job.error || "Lyrics transcription failed.");
-      if (job.status === "complete" && job.result) {
-        if (job.result.noVocals || !job.result.lines.length) {
-          publish(run, { status: "no-vocals" });
-          return;
-        }
-        const lyrics: StoredLyrics = {
-          raw: transcriptionToLrc(job.result, analysis.sections ?? []),
-          source: "transcribed",
-          updatedAt: new Date().toISOString(),
-        };
-        saveLyrics(songRef, lyrics);
-        publish(run, { status: "done", lyrics });
-        return;
-      }
-      publish(run, { status: "running", progress: job.progress, message: job.message });
-      await wait(POLL_MS);
-    }
-  } catch (e) {
-    publish(run, { status: "failed", error: e instanceof Error ? e.message : "Lyrics transcription failed." });
-  }
-}
-
 /**
- * Lyrics from the song's own audio, started only when the user asks
- * (`generate`): Demucs + Whisper take minutes on CPU. Uses the server's
- * playback copy (no re-upload), else the audio file opened this session;
- * with neither, reports "needs-audio".
+ * Lyrics from the song's own audio, started only when the user asks (`generate`): Demucs + Whisper take minutes on CPU.
+ * Uses the server's playback copy (no re-upload), else the audio file opened this session; with neither, reports
+ * "needs-audio". One transcription per song, shared by every view of it, and it goes on when the page is left.
  */
 export function useAutoLyrics(opts: {
   songRef: string;
@@ -98,30 +27,31 @@ export function useAutoLyrics(opts: {
   onLyrics?: (lyrics: StoredLyrics) => void;
 }) {
   const { songRef, fileName, analysis, sessionAudioUrl, onLyrics } = opts;
-  const key = fileName;
-  const subscribe = useCallback(
-    (cb: () => void) => {
-      const run = runFor(key);
-      run.listeners.add(cb);
-      return () => {
-        run.listeners.delete(cb);
-      };
-    },
-    [key],
-  );
-  const state = useSyncExternalStore(subscribe, () => runFor(key).state);
+  const job = useJobs().findLast((j) => j.kind === "lyrics" && j.name === fileName);
 
   const generate = useCallback(() => {
-    const run = runFor(key);
-    if (run.state.status !== "running") void transcribe(run, { songRef, fileName, analysis, sessionAudioUrl });
-  }, [key, songRef, fileName, analysis, sessionAudioUrl]);
+    if (job?.status === "running") return;
+    if (job) dismissJob(job.id);
+    const data: LyricsJobData = { songRef, mediaId: mediaIdOf(analysis.audioUrl), sections: analysis.sections ?? [] };
+    startJob("lyrics", fileName, data, sessionAudioUrl ?? undefined);
+  }, [job, songRef, fileName, analysis, sessionAudioUrl]);
 
-  // Hand freshly transcribed lyrics to the view showing them.
+  const noVocals = Boolean((job?.data as Partial<LyricsJobData> | undefined)?.noVocals);
+  // Hand freshly transcribed lyrics to the view showing them, once.
+  const ready = job?.status === "ready" && !noVocals ? job.id : null;
+  const handed = useRef<string | null>(null);
   useEffect(() => {
-    if (state.status === "done") onLyrics?.(state.lyrics);
-  }, [state, onLyrics]);
+    if (!ready || handed.current === ready) return;
+    handed.current = ready;
+    const lyrics = loadLyrics(songRef) ?? loadLyrics(`file:${fileName}`);
+    if (lyrics) onLyrics?.(lyrics);
+  }, [ready, songRef, fileName, onLyrics]);
 
+  let state: AutoLyricsState = { status: "idle" };
+  if (job?.status === "running") state = { status: "running", progress: job.percent ?? 0, message: job.detail };
+  else if (job?.status === "failed") state = job.error?.kind === "needs-audio" ? { status: "needs-audio" } : { status: "failed", error: job.error?.message ?? "Lyrics transcription failed." };
+  else if (job && noVocals) state = { status: "no-vocals" };
   // No audio to transcribe at all: say so up front instead of offering a button that can't work.
-  const noAudio = state.status === "idle" && !mediaIdOf(analysis.audioUrl) && !sessionAudioUrl;
-  return { state: noAudio ? ({ status: "needs-audio" } as const) : state, generate };
+  else if (!job && !mediaIdOf(analysis.audioUrl) && !sessionAudioUrl) state = { status: "needs-audio" };
+  return { state, generate };
 }

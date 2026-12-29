@@ -13,7 +13,7 @@ Timeline API: progressive file/link analysis and live microphone / browser-tab a
     WS   /ws/live-analyze                       -> live frames, ~25 per second of audio
 
 WebSocket protocol. Client first sends a text JSON start message
-    {"type": "start", "sample_rate": 48000, "format": "f32" | "s16", "channels": 1,
+    {"type": "start", "access_token": "<only in public mode>", "sample_rate": 48000, "format": "f32" | "s16", "channels": 1,
      "source": "microphone" | "browser_tab", "instrument": "guitar" | "bass" | "ukulele" | "piano"}
 then binary PCM blocks (little-endian, interleaved), and {"type": "stop"} to finish. The
 server answers {"type": "ready", "update_hz": 25, ...}, then {"type": "frame", ...} messages
@@ -39,6 +39,8 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel
 from starlette.concurrency import run_in_threadpool
 
+from services import private_media, public_mode
+from services.audio_extract import cleanup
 from services.pipeline.errors import PipelineError
 
 logger = logging.getLogger(__name__)
@@ -132,6 +134,8 @@ def lyrics_event(mono: np.ndarray, sr: int) -> dict:
     """
     from services.pipeline.audio_intelligence import LyricsUnavailable, faster_whisper_available, transcribe_vocals
 
+    if public_mode.on():
+        return {"type": "lyrics", "status": "unavailable", "words": [], "message": public_mode.LYRICS_OFF}
     if not faster_whisper_available():
         return {"type": "lyrics", "status": "unavailable", "words": [],
                 "message": "Lyrics need faster-whisper on the server (pip install faster-whisper)."}
@@ -141,7 +145,8 @@ def lyrics_event(mono: np.ndarray, sr: int) -> dict:
 
         mix = resample(np.asarray(mono, dtype=np.float32), sr, ss.SAMPLE_RATE)
         stereo = np.stack([mix, mix])
-        vocals = ss.separate(stereo)["vocals"]
+        # Without the separator the whole mix is transcribed: less accurate, but still lyrics.
+        vocals = stereo if not ss.available() else ss.separate(stereo)["vocals"]
         if ss.level_db(vocals, stereo) < ss.SILENT_DB:
             return {"type": "lyrics", "status": "no_vocals", "words": []}
         words, language = transcribe_vocals(vocals.mean(axis=0), ss.SAMPLE_RATE)
@@ -165,6 +170,7 @@ def create_timeline_router(
     save_upload: Callable[[UploadFile, str], Awaitable[tuple[str, int]]],
     display_name: Callable[[Optional[str]], str],
     allowed_origins: list[str],
+    user_of: Optional[Callable[[str], str]] = None,  # sign-in token -> user id, or HTTPException; needed in public mode
     *,
     orchestrator_factory: Optional[Callable[[], object]] = None,
 ) -> APIRouter:
@@ -184,9 +190,16 @@ def create_timeline_router(
     # ── files ──────────────────────────────────────────────────────────
     @router.post("/api/timeline/file")
     async def timeline_file(file: UploadFile = File(...), lyrics: bool = Form(False)):
+        if lyrics and public_mode.on():
+            raise HTTPException(status_code=403, detail=public_mode.LYRICS_OFF)
         ext = validate_upload(file)
         upload_path, _size = await save_upload(file, ext)
-        job = jobs.create()
+        try:
+            job = jobs.create()
+            private_media.attach(upload_path, "timeline", job.id, forget=lambda: jobs.jobs.pop(job.id, None))
+        except Exception:
+            cleanup(upload_path)
+            raise
         name = display_name(file.filename)
 
         def start():
@@ -197,8 +210,7 @@ def create_timeline_router(
             try:
                 audio = ingest_file(upload_path, workdir, file_name=name, max_seconds=MAX_TIMELINE_SECONDS)
             finally:
-                if os.path.exists(upload_path):
-                    os.remove(upload_path)
+                cleanup(upload_path)
             try:
                 orch = jobs.make_orchestrator()
                 chunks = orch.stream(audio.analysis_audio, audio.analysis_sr)
@@ -237,7 +249,7 @@ def create_timeline_router(
         client = request.client.host if request.client else "unknown"
 
         def work():
-            from services.audio_extract import AudioExtractionError, cleanup, normalize_for_playback
+            from services.audio_extract import AudioExtractionError, normalize_for_playback
             from services.media_fetch import MediaFetchError, fetch_media
 
             try:
@@ -328,6 +340,17 @@ def create_timeline_router(
             start = json.loads(await ws.receive_text())
             if start.get("type") != "start":
                 raise ValueError("first message must be a start message")
+            if public_mode.on():  # a browser can't send a sign-in header with a socket, and the token must stay out of the address
+                try:
+                    await run_in_threadpool(user_of, str(start.get("access_token") or ""))
+                except HTTPException as e:
+                    await ws.send_json({"type": "error", "code": "sign_in", "message": e.detail})
+                    await ws.close(code=1008)
+                    return
+                if start.get("source") == "browser_tab":
+                    await ws.send_json({"type": "error", "code": "not_available", "message": public_mode.TAB_AUDIO_OFF})
+                    await ws.close(code=1008)
+                    return
             session = LiveTimelineSession(
                 int(start.get("sample_rate", 48000)), source_type=start.get("source", "microphone"),
                 instrument=start.get("instrument", "guitar"), sample_format=start.get("format", "f32"),

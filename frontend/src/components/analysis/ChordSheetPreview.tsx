@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import type { AnalysisResult } from "../../lib/api";
-import { DEFAULT_LOW_CONFIDENCE, displayKey } from "../../lib/chordSync";
+import { displayKey } from "../../lib/chordSync";
+import { useSettings } from "../../lib/settings/settingsContext";
 import { formatBpm, timeSignatureValue } from "../../lib/analysisDisplay";
-import { loadChordEdits } from "../../lib/library";
+import { useCorrections } from "../../lib/song/corrections";
 import { buildSheet, sheetPath } from "../../lib/song/sheetData";
+import { useChordView } from "../../lib/useChordView";
 import { loadLyrics, materializeLyrics } from "../../lib/song/songStore";
 import { lineAt } from "../../lib/song/sections";
 import { ChordLyricLine, type LineRenderOptions } from "../song/ChordLyricLine";
 import { useAutoLyrics } from "../song/useAutoLyrics";
 import { BusyCard } from "../ui";
+import { usePublicConfig } from "../../lib/publicMode";
 import { translateLyrics, type TranslatedLine } from "../../lib/api";
 
 interface Props {
@@ -83,12 +86,17 @@ export function ChordSheetPreview({
     [fontSizeDelta, showRomanized, targetLang],
   );
 
+  const [chordView] = useChordView();
+  const { showUncertain } = useSettings().settings.practice;
+  // Public mode hides every lyric, also the ones saved earlier (they stay stored).
+  const { lyrics: lyricsOn } = usePublicConfig();
+  const { edits } = useCorrections(analysis, libraryId, fileName);
   const sheet = useMemo(() => {
     const ref = libraryId ?? fileName;
-    const stored = loadLyrics(ref) ?? loadLyrics(`file:${fileName}`);
-    return buildSheet(analysis, loadChordEdits(ref, fileName), stored ? materializeLyrics(stored) : null);
+    const stored = lyricsOn ? (loadLyrics(ref) ?? loadLyrics(`file:${fileName}`)) : null;
+    return buildSheet(analysis, edits, stored ? materializeLyrics(stored) : null, chordView, showUncertain);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [analysis, libraryId, fileName, version, lyricsVersion]);
+  }, [analysis, edits, libraryId, fileName, version, lyricsVersion, chordView, lyricsOn, showUncertain]);
 
   // Total lines across all sections
   const totalLines = useMemo(
@@ -278,7 +286,6 @@ export function ChordSheetPreview({
     }
   }, []);
 
-  const threshold = analysis.lowConfidenceThreshold ?? DEFAULT_LOW_CONFIDENCE;
   const hasChords = sheet.analysis.chordTimeline.length > 0;
   const hasMoreLines = totalLines > PREVIEW_LINES;
 
@@ -294,7 +301,7 @@ export function ChordSheetPreview({
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 id="sheet-preview-title" className="font-heading text-lg font-bold text-[var(--color-ns-text)]">
-            Chord & Lyric Sheet
+            {lyricsOn ? "Chord & Lyric Sheet" : "Chord Sheet"}
           </h2>
           <p className="mt-0.5 text-xs text-[var(--color-ns-muted)]">
             Key {displayKey(shownKey)} · {formatBpm(analysis)} BPM · {timeSignatureValue(analysis)} — built from this analysis, nothing is re-analysed.
@@ -341,7 +348,7 @@ export function ChordSheetPreview({
       </div>
 
       {/* Google Translate-Style Language Bar */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--color-ns-border)] bg-[var(--color-ns-surface)]/80 p-2 sm:p-2.5">
+      {lyricsOn && <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--color-ns-border)] bg-[var(--color-ns-surface)]/80 p-2 sm:p-2.5">
         <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
           {/* Left dropdown (Source Language) */}
           <div className="relative">
@@ -431,9 +438,9 @@ export function ChordSheetPreview({
             </button>
           )}
         </div>
-      </div>
+      </div>}
 
-      {!sheet.hasLyrics && lyricsState.status === "running" && (
+      {lyricsOn && !sheet.hasLyrics && lyricsState.status === "running" && (
         <div className="mb-4">
           <BusyCard
             title="Transcribing lyrics from the audio…"
@@ -443,7 +450,7 @@ export function ChordSheetPreview({
         </div>
       )}
 
-      {!sheet.hasLyrics && (lyricsState.status === "idle" || lyricsState.status === "failed") && (
+      {lyricsOn && !sheet.hasLyrics && (lyricsState.status === "idle" || lyricsState.status === "failed") && (
         <div className="mb-4 flex flex-col gap-3 rounded-xl border border-[var(--color-ns-border)] bg-[var(--color-ns-surface)]/80 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-[var(--color-ns-muted)]">
             {lyricsState.status === "failed"
@@ -458,12 +465,12 @@ export function ChordSheetPreview({
 
       {/* Status pills */}
       <div className="mb-4 flex flex-wrap gap-2 text-[11px]">
-        {!sheet.hasLyrics && lyricsState.status === "no-vocals" && (
+        {lyricsOn && !sheet.hasLyrics && lyricsState.status === "no-vocals" && (
           <span className="rounded-md border border-[var(--color-ns-border)] px-2 py-0.5 text-[var(--color-ns-muted)]">
             No singing detected — chords only.
           </span>
         )}
-        {!sheet.hasLyrics && lyricsState.status === "needs-audio" && (
+        {lyricsOn && !sheet.hasLyrics && lyricsState.status === "needs-audio" && (
           <span className="rounded-md border border-[var(--color-ns-border)] px-2 py-0.5 text-[var(--color-ns-muted)]">
             Lyrics unavailable for this analysis — re-attach the audio to transcribe them.
           </span>
@@ -504,7 +511,7 @@ export function ChordSheetPreview({
                     activeChordTime={activeHit?.lineId === line.id ? activeHit.chordTime : null}
                     activeWordIndex={activeHit?.lineId === line.id ? activeHit.wordIndex : null}
                     selectedChord={NO_SELECTION}
-                    lowConfidence={threshold}
+                    lowConfidence={sheet.lowConfidence}
                     canSeek
                     onSeek={playFrom}
                     onChord={(c) => playFrom(c.time)}

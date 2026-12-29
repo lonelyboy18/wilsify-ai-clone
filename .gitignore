@@ -124,3 +124,7 @@ backend/evaluation/reports/
 backend/data/tutor_cache.json
 backend/data/tutor_cache.json.tmp
 backend/data/analysis_cache.json
+
+# ── Recording page (ml_training/recorder): recordings, permission forms and backups never go into git ──
+wilsify-recordings*/
+take-[0-9][0-9][0-9].*

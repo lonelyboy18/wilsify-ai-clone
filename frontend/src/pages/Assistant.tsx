@@ -5,6 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { askAssistant, type SongContext } from "../lib/api";
 import { useMvp } from "../lib/MvpContext";
 import { getWeakChords } from "../lib/practiceLog";
+import { useCorrections } from "../lib/song/corrections";
 import { firstNameOf } from "../lib/settings/profile";
 import { useSettings } from "../lib/settings/settingsContext";
 import {
@@ -266,24 +267,25 @@ function RevealText({ text, animate, onTick, onDone }: { text: string; animate: 
 }
 
 export function Assistant() {
-  const { fileName, analysis } = useMvp();
+  const { libraryId, fileName, analysis } = useMvp();
   const navigate = useNavigate();
   const { settings } = useSettings();
 
+  const { corrected } = useCorrections(analysis, libraryId, fileName);
   const songContext: SongContext | null = useMemo(
     () =>
-      analysis
+      analysis && corrected
         ? {
             fileName: fileName ?? analysis.fileName,
             key: analysis.key,
             bpm: analysis.bpm,
             timeSignature: analysis.timeSignature,
-            chordProgression: analysis.chordProgression,
+            chordProgression: corrected.chordProgression,
             difficultyLabel: analysis.difficulty?.difficultyLabel,
             weakChords: getWeakChords().map((w) => w.chord),
           }
         : null,
-    [analysis, fileName]
+    [analysis, corrected, fileName]
   );
 
   const [conversations, setConversations] = useState<Conversation[]>(loadConversations);

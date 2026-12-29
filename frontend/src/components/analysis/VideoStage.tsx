@@ -22,6 +22,12 @@ export function VideoStage({ src, poster = null, audioRef }: VideoStageProps) {
   const [hasVideo, setHasVideo] = useState(false);
   const [posterFailed, setPosterFailed] = useState(false);
 
+  // A local file can finish loading before React has put this page on screen, and then
+  // loadedmetadata is never heard. So also ask the element itself once it is mounted.
+  useEffect(() => {
+    if (videoRef.current && videoRef.current.videoWidth > 0) setHasVideo(true);
+  }, [src]);
+
   useEffect(() => {
     const audio = audioRef.current;
     const video = videoRef.current;

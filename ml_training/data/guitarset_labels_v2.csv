@@ -1,0 +1,2161 @@
+recording,start,end,sheet_label,played_label,old_label,new_label,decision,reason
+00_BN1-129-Eb_comp,0.0,7.442,D#:maj,D#:sus2(7)/1,D#sus2,D#maj7,changed,the notes fit another chord
+00_BN1-129-Eb_comp,7.442,11.163,G#:maj,G#:maj6(*5)/1,G#,unsure,unsure,a note that would change the name sounds only a little
+00_BN1-129-Eb_comp,11.163,14.884,D#:maj,D#:maj7/1,D#maj7,D#maj7,kept,the notes fit
+00_BN1-129-Eb_comp,14.884,16.744,A#:maj,A#:maj/1,A#,A#,kept,the notes fit
+00_BN1-129-Eb_comp,16.744,18.605,G#:maj,"G#:maj6(2,b5,*5)/1",G#,unsure,unsure,no chord fits: other notes are played as well
+00_BN1-129-Eb_comp,18.605,22.324,D#:maj,D#:maj7/1,D#maj7,D#maj7,kept,the notes fit
+00_BN1-147-Gb_comp,0.0,6.531,F#:maj,F#:maj7/1,F#maj7,F#maj7,kept,the notes fit
+00_BN1-147-Gb_comp,6.531,9.796,B:maj,"B:maj6(b5,*5)/1",B,unsure,unsure,no chord fits: other notes are played as well
+00_BN1-147-Gb_comp,9.796,13.061,F#:maj,F#:maj7/1,F#maj7,F#maj7,kept,the notes fit
+00_BN1-147-Gb_comp,13.061,14.694,C#:maj,C#:7(*5)/1,C#7,C#7,kept,the notes fit
+00_BN1-147-Gb_comp,14.694,16.326,B:maj,B:maj7/1,Bmaj7,Bmaj7,kept,the notes fit
+00_BN1-147-Gb_comp,16.326,19.586,F#:maj,F#:maj7/1,F#maj7,F#maj7,kept,the notes fit
+00_BN2-131-B_comp,0.0,1.832,E:min,E:min7(4)/4,Em7/A,unsure,unsure,no chord fits: other notes are played as well
+00_BN2-131-B_comp,1.832,3.664,A:7,A:7(*5)/1,A7,A7,kept,the notes fit
+00_BN2-131-B_comp,3.664,5.496,D:maj,D:maj7/5,Dmaj7/A,Dmaj7/A,kept,the notes fit
+00_BN2-131-B_comp,5.496,7.328,G:maj,G:maj7/1,Gmaj7,unsure,unsure,no chord fits: other notes are played as well
+00_BN2-131-B_comp,7.328,9.16,C#:hdim7,C#:hdim7(11)/4,C#dim/F#,C#dim/F#,kept,the notes fit
+00_BN2-131-B_comp,9.16,10.992,F#:7,F#:7(*5)/1,F#7,F#7,kept,the notes fit
+00_BN2-131-B_comp,10.992,14.656,B:min,B:min7/1,Bm7,Bm7,kept,the notes fit
+00_BN2-131-B_comp,14.656,16.488,E:min,E:min7/1,Em7,unsure,unsure,the notes fit another root that is not the lowest note
+00_BN2-131-B_comp,16.488,18.321,A:7,A:7(*5)/1,A7,A7,kept,the notes fit
+00_BN2-131-B_comp,18.321,20.153,D:maj,D:maj7(6)/1,Dmaj7,unsure,unsure,two names fit the same notes
+00_BN2-131-B_comp,20.153,21.985,G:maj,G:maj7/1,Gmaj7,Gmaj7,kept,the notes fit
+00_BN2-131-B_comp,21.985,23.817,C#:hdim7,"C#:7(#9,*5)/3",C#dim/F,C#m7,changed,the notes fit another chord
+00_BN2-131-B_comp,23.817,25.649,F#:7,F#:7(*5)/1,F#7,F#7,kept,the notes fit
+00_BN2-131-B_comp,25.649,29.306,B:min,B:min/1,Bm,Bm7,changed,the notes fit another chord
+00_BN2-166-Ab_comp,0.0,1.446,C#:min,C#:min6/1,C#m,unsure,unsure,no chord fits: other notes are played as well
+00_BN2-166-Ab_comp,1.446,2.892,F#:7,F#:7/1,F#7,F#7,kept,the notes fit
+00_BN2-166-Ab_comp,2.892,4.337,B:maj,B:maj7/5,Bmaj7/F#,Bmaj7/F#,kept,the notes fit
+00_BN2-166-Ab_comp,4.337,5.783,E:maj,"E:(1,5)/1",E,unsure,unsure,no chord fits: a note that names it is missing
+00_BN2-166-Ab_comp,5.783,7.229,A#:hdim7,A#:hdim7(11)/1,A#dim,A#dim,kept,the notes fit
+00_BN2-166-Ab_comp,7.229,8.675,D#:7,"D#:7(b9,*5)/1",D#7,unsure,unsure,no chord fits: other notes are played as well
+00_BN2-166-Ab_comp,8.675,11.566,G#:min,"G#:min7(4,*5)/1",G#m7,G#m7,kept,the notes fit
+00_BN2-166-Ab_comp,11.566,13.012,C#:min,C#:min7/5,C#m7/G#,C#m7/G#,kept,the notes fit
+00_BN2-166-Ab_comp,13.012,14.458,F#:7,F#:7/1,F#7,F#7,kept,the notes fit
+00_BN2-166-Ab_comp,14.458,15.904,B:maj,B:maj7/5,Bmaj7/F#,unsure,unsure,a note that would change the name sounds only a little
+00_BN2-166-Ab_comp,15.904,17.349,E:maj,E:maj/1,E,E,kept,the notes fit
+00_BN2-166-Ab_comp,17.349,18.795,A#:hdim7,A#:hdim7/1,A#dim,A#dim,kept,the notes fit
+00_BN2-166-Ab_comp,18.795,20.241,D#:7,"D#:7(b9,*5)/1",D#7,unsure,unsure,no chord fits: other notes are played as well
+00_BN2-166-Ab_comp,20.241,23.13,G#:min,G#:min7/1,G#m7,G#m7,kept,the notes fit
+00_BN3-119-G_comp,0.0,2.017,G:maj,G:maj7(*5)/1,Gmaj7,Gmaj7,kept,the notes fit
+00_BN3-119-G_comp,2.017,4.034,D:maj,D:maj6/1,D,D,kept,the notes fit
+00_BN3-119-G_comp,4.034,6.05,E:min,E:min9/1,Em7,unsure,unsure,no chord fits: a note that names it is missing
+00_BN3-119-G_comp,6.05,8.067,B:min,B:min9(*1)/2,Bm7/C#,unsure,unsure,the root is not played
+00_BN3-119-G_comp,8.067,10.084,C:maj,C:sus2(7)/5,Csus2/G,unsure,unsure,no chord fits: other notes are played as well
+00_BN3-119-G_comp,10.084,12.101,G:maj,G:maj/1,G,G,kept,the notes fit
+00_BN3-119-G_comp,12.101,14.118,C:maj,C:sus2(7)/1,Csus2,unsure,unsure,no chord fits: other notes are played as well
+00_BN3-119-G_comp,14.118,16.134,D:maj,D:sus2(b7)/1,Dsus2,unsure,unsure,no chord fits: other notes are played as well
+00_BN3-119-G_comp,16.134,18.151,G:maj,"G:maj(2,*5)/1",G,unsure,unsure,a note that would change the name sounds only a little
+00_BN3-119-G_comp,18.151,20.168,D:maj,D:maj6/1,D,D,kept,the notes fit
+00_BN3-119-G_comp,20.168,22.185,E:min,E:min9(*5)/1,Em7,Em7,kept,the notes fit
+00_BN3-119-G_comp,22.185,24.202,B:min,B:min7(4)/4,Bm7/E,Bm7/E,kept,the notes fit
+00_BN3-119-G_comp,24.202,26.218,C:maj,C:sus2/1,Csus2,Csus2,kept,the notes fit
+00_BN3-119-G_comp,26.218,28.235,G:maj,"G:(1,5,6)/1",G,Em7,changed,the notes fit another chord
+00_BN3-119-G_comp,28.235,30.252,C:maj,C:maj(2)/1,C,Cadd9,changed,the notes fit another chord
+00_BN3-119-G_comp,30.252,32.263,D:maj,D:sus2/1,Dsus2,Dsus2,kept,the notes fit
+00_BN3-154-E_comp,0.0,1.558,E:maj,E:maj7/1,Emaj7,Emaj7,kept,the notes fit
+00_BN3-154-E_comp,1.558,3.117,B:maj,"B:7(13,*5)/1",B7,unsure,unsure,no chord fits: a note that names it is missing
+00_BN3-154-E_comp,3.117,4.675,C#:min,C#:min7/1,C#m7,unsure,unsure,no chord fits: other notes are played as well
+00_BN3-154-E_comp,4.675,6.234,G#:min,G#:min7/1,G#m7,G#m7,kept,the notes fit
+00_BN3-154-E_comp,6.234,7.792,A:maj,A:maj/1,A,A,kept,the notes fit
+00_BN3-154-E_comp,7.792,9.351,E:maj,E:maj7/1,Emaj7,Emaj7,kept,the notes fit
+00_BN3-154-E_comp,9.351,10.909,A:maj,A:maj/1,A,A,kept,the notes fit
+00_BN3-154-E_comp,10.909,12.467,B:maj,B:maj/1,B,B,kept,the notes fit
+00_BN3-154-E_comp,12.467,14.026,E:maj,E:maj7/5,Emaj7/B,Emaj7/B,kept,the notes fit
+00_BN3-154-E_comp,14.026,15.584,B:maj,"B:7(13,*5)/1",B7,unsure,unsure,no chord fits: other notes are played as well
+00_BN3-154-E_comp,15.584,17.143,C#:min,C#:min7/1,C#m7,unsure,unsure,no chord fits: other notes are played as well
+00_BN3-154-E_comp,17.143,18.701,G#:min,G#:min7/1,G#m7,G#m7,kept,the notes fit
+00_BN3-154-E_comp,18.701,20.26,A:maj,A:maj/1,A,A,kept,the notes fit
+00_BN3-154-E_comp,20.26,21.818,E:maj,E:maj(*5)/1,E,E,kept,the notes fit
+00_BN3-154-E_comp,21.818,23.377,A:maj,A:maj(#11)/1,A,unsure,unsure,no chord fits: other notes are played as well
+00_BN3-154-E_comp,23.377,24.932,B:maj,B:maj/1,B,B,kept,the notes fit
+00_Funk1-114-Ab_comp,0.0,8.421,G#:maj,G#:maj/1,G#,unsure,unsure,no chord fits: other notes are played as well
+00_Funk1-114-Ab_comp,8.421,12.632,C#:maj,C#:7/1,C#7,C#7,kept,the notes fit
+00_Funk1-114-Ab_comp,12.632,16.842,G#:maj,G#:maj/1,G#,G#,kept,the notes fit
+00_Funk1-114-Ab_comp,16.842,18.947,D#:maj,"D#:(1,5,b9,b7)/5",D#,unsure,unsure,no chord fits: other notes are played as well
+00_Funk1-114-Ab_comp,18.947,21.053,C#:maj,"C#:7(#9,*1)/b3",C#7/E,unsure,unsure,no chord fits: other notes are played as well
+00_Funk1-114-Ab_comp,21.053,25.258,G#:maj,G#:maj/3,G#/C,G#/C,kept,the notes fit
+00_Funk1-97-C_comp,0.0,9.897,C:maj,C:7/1,C7,C7,kept,the notes fit
+00_Funk1-97-C_comp,9.897,14.845,F:maj,F:7(b13)/b6,F7/C#,unsure,unsure,no chord fits: other notes are played as well
+00_Funk1-97-C_comp,14.845,19.794,C:maj,C:7/1,C7,C7,kept,the notes fit
+00_Funk1-97-C_comp,19.794,22.268,G:maj,"G:(1,5,2,b7,4)/1",G,unsure,unsure,no chord fits: a note that names it is missing
+00_Funk1-97-C_comp,22.268,24.742,F:maj,F:7(11)/5,F7/C,unsure,unsure,no chord fits: other notes are played as well
+00_Funk1-97-C_comp,24.742,29.688,C:maj,C:maj/1,C,unsure,unsure,a note that would change the name sounds only a little
+00_Funk2-108-Eb_comp,0.0,2.222,G#:min,G#:min7/5,G#m7/D#,G#m7/D#,kept,the notes fit
+00_Funk2-108-Eb_comp,2.222,4.444,C#:7,C#:7/1,C#7,unsure,unsure,the root is not played
+00_Funk2-108-Eb_comp,4.444,6.667,F#:maj,F#:maj/1,F#,F#,kept,the notes fit
+00_Funk2-108-Eb_comp,6.667,8.889,B:maj,B:maj/1,B,Badd9,changed,the notes fit another chord
+00_Funk2-108-Eb_comp,8.889,11.111,F:hdim7,F:hdim7(11)/1,Fdim,Fdim,kept,the notes fit
+00_Funk2-108-Eb_comp,11.111,13.333,A#:7,A#:7/1,A#7,A#7,kept,the notes fit
+00_Funk2-108-Eb_comp,13.333,17.778,D#:min,D#:min7/1,D#m7,D#m7,kept,the notes fit
+00_Funk2-108-Eb_comp,17.778,20.0,G#:min,G#:min7/1,G#m7,G#m7,kept,the notes fit
+00_Funk2-108-Eb_comp,20.0,22.222,C#:7,C#:7(#9)/b3,C#7/E,C#7/E,kept,the notes fit
+00_Funk2-108-Eb_comp,22.222,24.444,F#:maj,F#:sus4/1,F#sus4,unsure,unsure,no chord fits: other notes are played as well
+00_Funk2-108-Eb_comp,24.444,26.667,B:maj,B:maj/1,B,B,kept,the notes fit
+00_Funk2-108-Eb_comp,26.667,28.889,F:hdim7,F:hdim7(b6)/1,Fdim,Fdim,kept,the notes fit
+00_Funk2-108-Eb_comp,28.889,31.111,A#:7,A#:7(11)/1,A#7,unsure,unsure,no chord fits: other notes are played as well
+00_Funk2-108-Eb_comp,31.111,35.548,D#:min,D#:sus2/5,D#m/A#,unsure,unsure,no chord fits: other notes are played as well
+00_Funk2-119-G_comp,0.0,2.017,C:min,C:min7/1,Cm7,Cm7,kept,the notes fit
+00_Funk2-119-G_comp,2.017,4.034,F:7,F:7/5,F7/C,F7/C,kept,the notes fit
+00_Funk2-119-G_comp,4.034,6.05,A#:maj,A#:maj(#11)/1,A#,unsure,unsure,no chord fits: other notes are played as well
+00_Funk2-119-G_comp,6.05,8.067,D#:maj,D#:maj7(#11)/5,D#maj7/A#,unsure,unsure,no chord fits: other notes are played as well
+00_Funk2-119-G_comp,8.067,10.084,A:hdim7,"A:7(b5,#9,*5)/1",Adim,unsure,unsure,no chord fits: other notes are played as well
+00_Funk2-119-G_comp,10.084,12.101,D:7,"D:7(#9,*5)/1",D7,unsure,unsure,no chord fits: other notes are played as well
+00_Funk2-119-G_comp,12.101,16.134,G:min,G:min7/1,Gm7,Gm7,kept,the notes fit
+00_Funk2-119-G_comp,16.134,18.151,C:min,C:sus2(b7)/1,Cm,unsure,unsure,no chord fits: a note that names it is missing
+00_Funk2-119-G_comp,18.151,20.168,F:7,F:7/5,F7/C,F/C,changed,the notes fit another chord
+00_Funk2-119-G_comp,20.168,22.185,A#:maj,A#:9/1,A#7,A#7,kept,the notes fit
+00_Funk2-119-G_comp,22.185,24.202,D#:maj,D#:maj7/5,D#maj7/A#,D#maj7/A#,kept,the notes fit
+00_Funk2-119-G_comp,24.202,26.218,A:hdim7,"A:7(b5,#9,*5)/1",Adim,unsure,unsure,no chord fits: other notes are played as well
+00_Funk2-119-G_comp,26.218,28.235,D:7,"D:7(#9,*5)/1",D7,unsure,unsure,no chord fits: other notes are played as well
+00_Funk2-119-G_comp,28.235,32.263,G:min,G:min(*1)/5,Gm/D,Gm/D,kept,the notes fit
+00_Funk3-112-C#_comp,0.0,2.143,C#:maj,C#:maj/1,C#,C#,kept,the notes fit
+00_Funk3-112-C#_comp,2.143,4.286,G#:maj,G#:maj(*5)/1,G#,G#,kept,the notes fit
+00_Funk3-112-C#_comp,4.286,6.429,A#:min,"A#:(1,5)/1",A#m,unsure,unsure,no chord fits: a note that names it is missing
+00_Funk3-112-C#_comp,6.429,8.571,F:min,F:min7/5,Fm7/C,unsure,unsure,two names fit the same notes
+00_Funk3-112-C#_comp,8.571,10.714,F#:maj,F#:maj/5,F#/C#,F#add9/C#,changed,the notes fit another chord
+00_Funk3-112-C#_comp,10.714,12.857,C#:maj,C#:maj/1,C#,C#,kept,the notes fit
+00_Funk3-112-C#_comp,12.857,15.0,F#:maj,F#:maj/5,F#/C#,F#add9/C#,changed,the notes fit another chord
+00_Funk3-112-C#_comp,15.0,17.143,G#:maj,"G#:(1,5,2,b7,4)/4",G#,unsure,unsure,no chord fits: a note that names it is missing
+00_Funk3-112-C#_comp,17.143,19.286,C#:maj,C#:maj/1,C#,unsure,unsure,no chord fits: other notes are played as well
+00_Funk3-112-C#_comp,19.286,21.429,G#:maj,"G#:maj(2,*5)/2",G#/A#,G#/A#,kept,the notes fit
+00_Funk3-112-C#_comp,21.429,23.571,A#:min,"A#:(1,5)/1",A#m,unsure,unsure,no chord fits: a note that names it is missing
+00_Funk3-112-C#_comp,23.571,25.714,F:min,F:min7/5,Fm7/C,unsure,unsure,two names fit the same notes
+00_Funk3-112-C#_comp,25.714,27.857,F#:maj,F#:maj/5,F#/C#,F#/C#,kept,the notes fit
+00_Funk3-112-C#_comp,27.857,30.0,C#:maj,C#:maj6/1,C#,C#,kept,the notes fit
+00_Funk3-112-C#_comp,30.0,32.143,F#:maj,F#:maj/5,F#/C#,F#add9/C#,changed,the notes fit another chord
+00_Funk3-112-C#_comp,32.143,34.284,G#:maj,G#:7/1,G#7,G#7,kept,the notes fit
+00_Funk3-98-A_comp,0.0,2.449,A:maj,A:maj/1,A,A,kept,the notes fit
+00_Funk3-98-A_comp,2.449,4.898,E:maj,E:maj(*5)/3,E/G#,E/G#,kept,the notes fit
+00_Funk3-98-A_comp,4.898,7.347,F#:min,F#:sus2(b7)/1,F#m,F#m7,changed,the notes fit another chord
+00_Funk3-98-A_comp,7.347,9.796,C#:min,C#:min7/1,C#m7,C#m7,kept,the notes fit
+00_Funk3-98-A_comp,9.796,12.245,D:maj,D:maj/1,D,D,kept,the notes fit
+00_Funk3-98-A_comp,12.245,14.694,A:maj,A:maj/1,A,A,kept,the notes fit
+00_Funk3-98-A_comp,14.694,17.143,D:maj,D:maj/1,D,Dmaj7/C#,changed,the notes fit another chord
+00_Funk3-98-A_comp,17.143,19.592,E:maj,E:maj/5,E/B,E/B,kept,the notes fit
+00_Funk3-98-A_comp,19.592,22.041,A:maj,A:maj/1,A,A,kept,the notes fit
+00_Funk3-98-A_comp,22.041,24.49,E:maj,E:maj(*5)/1,E,E,kept,the notes fit
+00_Funk3-98-A_comp,24.49,26.939,F#:min,F#:min/1,F#m,F#m,kept,the notes fit
+00_Funk3-98-A_comp,26.939,29.388,C#:min,C#:min7/1,C#m7,C#m7,kept,the notes fit
+00_Funk3-98-A_comp,29.388,31.837,D:maj,D:maj/1,D,D,kept,the notes fit
+00_Funk3-98-A_comp,31.837,34.286,A:maj,A:maj/1,A,A,kept,the notes fit
+00_Funk3-98-A_comp,34.286,36.735,D:maj,D:sus2/1,Dsus2,Dadd9,changed,the notes fit another chord
+00_Funk3-98-A_comp,36.735,39.179,E:maj,E:7(11)/1,E7,unsure,unsure,no chord fits: other notes are played as well
+00_Jazz1-130-D_comp,0.0,7.385,D:maj,D:7/1,D7,D7,kept,the notes fit
+00_Jazz1-130-D_comp,7.385,11.077,G:maj,G:7/1,G7,G7,kept,the notes fit
+00_Jazz1-130-D_comp,11.077,14.769,D:maj,D:7/1,D7,D7,kept,the notes fit
+00_Jazz1-130-D_comp,14.769,16.615,A:maj,A:maj/1,A,unsure,unsure,a note that would change the name sounds only a little
+00_Jazz1-130-D_comp,16.615,18.462,G:maj,"G:(1,5,2,b7,4)/5",G,unsure,unsure,no chord fits: a note that names it is missing
+00_Jazz1-130-D_comp,18.462,22.147,D:maj,D:maj/1,D,D,kept,the notes fit
+00_Jazz1-200-B_comp,0.0,4.8,B:maj,B:7(#9)/1,B7,unsure,unsure,no chord fits: other notes are played as well
+00_Jazz1-200-B_comp,4.8,7.2,E:maj,E:7(#11)/1,E7,unsure,unsure,no chord fits: other notes are played as well
+00_Jazz1-200-B_comp,7.2,9.6,B:maj,B:maj/5,B/F#,B/F#,kept,the notes fit
+00_Jazz1-200-B_comp,9.6,10.8,F#:maj,F#:9/1,F#7,unsure,unsure,no chord fits: other notes are played as well
+00_Jazz1-200-B_comp,10.8,12.0,E:maj,E:9(#11)/b5,E7/A#,E7/A#,kept,the notes fit
+00_Jazz1-200-B_comp,12.0,14.4,B:maj,B:maj/1,B,unsure,unsure,a note that would change the name sounds only a little
+00_Jazz2-110-Bb_comp,0.0,2.182,D#:min,D#:sus2(b7)/1,D#m,D#m7,changed,the notes fit another chord
+00_Jazz2-110-Bb_comp,2.182,4.364,G#:7,G#:min7/1,G#7,unsure,unsure,no chord fits: other notes are played as well
+00_Jazz2-110-Bb_comp,4.364,6.545,C#:maj,C#:maj7/5,C#maj7/G#,unsure,unsure,a note that would change the name sounds only a little
+00_Jazz2-110-Bb_comp,6.545,8.727,F#:maj,F#:maj/5,F#/C#,F#/C#,kept,the notes fit
+00_Jazz2-110-Bb_comp,8.727,10.909,C:hdim7,C:hdim7/1,Cdim,Cdim,kept,the notes fit
+00_Jazz2-110-Bb_comp,10.909,13.091,F:7,"F:7(#9,*5)/1",F7,unsure,unsure,no chord fits: other notes are played as well
+00_Jazz2-110-Bb_comp,13.091,17.454,A#:min,A#:min7/1,A#m7,unsure,unsure,no chord fits: a note that names it is missing
+00_Jazz2-110-Bb_comp,17.454,19.636,D#:min,D#:sus4(b7)/1,D#m,unsure,unsure,no chord fits: other notes are played as well
+00_Jazz2-110-Bb_comp,19.636,21.818,G#:7,G#:7/1,G#7,unsure,unsure,no chord fits: other notes are played as well
+00_Jazz2-110-Bb_comp,21.818,24.0,C#:maj,C#:7/1,C#7,C#7,kept,the notes fit
+00_Jazz2-110-Bb_comp,24.0,26.182,F#:maj,F#:9/1,F#7,F#7,kept,the notes fit
+00_Jazz2-110-Bb_comp,26.182,28.364,C:hdim7,"C:7(b5,#9,*5)/1",Cdim,unsure,unsure,no chord fits: other notes are played as well
+00_Jazz2-110-Bb_comp,28.364,30.546,F:7,"F:7(#9,*5)/1",F7,unsure,unsure,no chord fits: other notes are played as well
+00_Jazz2-110-Bb_comp,30.546,34.903,A#:min,A#:min7/1,A#m7,A#m7,kept,the notes fit
+00_Jazz2-187-F#_comp,0.0,1.283,B:min,B:min7/1,Bm7,Bm7,kept,the notes fit
+00_Jazz2-187-F#_comp,1.283,2.567,E:7,E:7/5,E7/B,unsure,unsure,a note that would change the name sounds only a little
+00_Jazz2-187-F#_comp,2.567,3.85,A:maj,A:maj(#11)/1,A,unsure,unsure,no chord fits: other notes are played as well
+00_Jazz2-187-F#_comp,3.85,5.134,D:maj,D:maj7/1,Dmaj7,Dmaj7,kept,the notes fit
+00_Jazz2-187-F#_comp,5.134,6.417,G#:hdim7,G#:hdim7(b6)/1,G#dim,unsure,unsure,the notes fit another root that is not the lowest note
+00_Jazz2-187-F#_comp,6.417,7.7,C#:7,"C#:7(b9,#9,*5)/b3",C#7/E,unsure,unsure,no chord fits: other notes are played as well
+00_Jazz2-187-F#_comp,7.7,10.267,F#:min,F#:min/1,F#m,F#m7,changed,the notes fit another chord
+00_Jazz2-187-F#_comp,10.267,11.551,B:min,B:min7/b7,Bm7/A,unsure,unsure,two names fit the same notes
+00_Jazz2-187-F#_comp,11.551,12.834,E:7,E:7/1,E7,unsure,unsure,no chord fits: other notes are played as well
+00_Jazz2-187-F#_comp,12.834,14.118,A:maj,A:maj/5,A/E,A/E,kept,the notes fit
+00_Jazz2-187-F#_comp,14.118,15.401,D:maj,D:maj7/1,Dmaj7,Dmaj7,kept,the notes fit
+00_Jazz2-187-F#_comp,15.401,16.684,G#:hdim7,G#:hdim7/1,G#dim,G#dim,kept,the notes fit
+00_Jazz2-187-F#_comp,16.684,17.968,C#:7,"C#:7(#9,*5)/1",C#7,unsure,unsure,no chord fits: other notes are played as well
+00_Jazz2-187-F#_comp,17.968,20.532,F#:min,F#:min/1,F#m,F#m,kept,the notes fit
+00_Jazz3-137-Eb_comp,0.0,1.752,D#:maj,D#:maj7(*1)/5,D#maj7/A#,unsure,unsure,the root is not played
+00_Jazz3-137-Eb_comp,1.752,3.504,A#:maj,A#:maj6(*5)/1,A#,unsure,unsure,the notes fit another root that is not the lowest note
+00_Jazz3-137-Eb_comp,3.504,5.255,C:min,C:min7/1,Cm7,unsure,unsure,a note that would change the name sounds only a little
+00_Jazz3-137-Eb_comp,5.255,7.007,G:min,G:min7/1,Gm7,unsure,unsure,the root is not played
+00_Jazz3-137-Eb_comp,7.007,8.759,G#:maj,G#:maj/1,G#,G#,kept,the notes fit
+00_Jazz3-137-Eb_comp,8.759,10.511,D#:maj,D#:maj/1,D#,unsure,unsure,a note that would change the name sounds only a little
+00_Jazz3-137-Eb_comp,10.511,12.263,G#:maj,G#:maj/1,G#,G#,kept,the notes fit
+00_Jazz3-137-Eb_comp,12.263,14.015,A#:maj,"A#:7(13,11,*5)/4",A#7/D#,unsure,unsure,no chord fits: other notes are played as well
+00_Jazz3-137-Eb_comp,14.015,15.766,D#:maj,D#:maj7/5,D#maj7/A#,D#maj7/A#,kept,the notes fit
+00_Jazz3-137-Eb_comp,15.766,17.518,A#:maj,A#:maj6(*5)/1,A#,unsure,unsure,the notes fit another root that is not the lowest note
+00_Jazz3-137-Eb_comp,17.518,19.27,C:min,C:min7/1,Cm7,Cm7,kept,the notes fit
+00_Jazz3-137-Eb_comp,19.27,21.022,G:min,G:min7(*1)/5,Gm7/D,unsure,unsure,the root is not played
+00_Jazz3-137-Eb_comp,21.022,22.774,G#:maj,G#:maj/1,G#,G#,kept,the notes fit
+00_Jazz3-137-Eb_comp,22.774,24.526,D#:maj,D#:maj6(*5)/1,D#,D#,kept,the notes fit
+00_Jazz3-137-Eb_comp,24.526,26.277,G#:maj,G#:maj(2)/1,G#,G#,kept,the notes fit
+00_Jazz3-137-Eb_comp,26.277,28.023,A#:maj,"A#:7(13,11,*5)/1",A#7,unsure,unsure,no chord fits: other notes are played as well
+00_Jazz3-150-C_comp,0.0,1.6,C:maj,C:maj7/1,Cmaj7,Cmaj7,kept,the notes fit
+00_Jazz3-150-C_comp,1.6,3.2,G:maj,G:maj7/1,Gmaj7,unsure,unsure,the root is not played
+00_Jazz3-150-C_comp,3.2,4.8,A:min,A:min7/1,Am7,Am7,kept,the notes fit
+00_Jazz3-150-C_comp,4.8,6.4,E:min,E:min7/1,Em7,Em7,kept,the notes fit
+00_Jazz3-150-C_comp,6.4,8.0,F:maj,F:maj7/5,Fmaj7/C,Fmaj7/C,kept,the notes fit
+00_Jazz3-150-C_comp,8.0,9.6,C:maj,C:maj/1,C,C,kept,the notes fit
+00_Jazz3-150-C_comp,9.6,11.2,F:maj,F:maj7/1,Fmaj7,Fmaj7,kept,the notes fit
+00_Jazz3-150-C_comp,11.2,12.8,G:maj,G:9/1,G7,G7,kept,the notes fit
+00_Jazz3-150-C_comp,12.8,14.4,C:maj,C:maj6/1,C,unsure,unsure,the notes fit another root that is not the lowest note
+00_Jazz3-150-C_comp,14.4,16.0,G:maj,G:maj7(11)/4,Gmaj7/C,unsure,unsure,a note that would change the name sounds only a little
+00_Jazz3-150-C_comp,16.0,17.6,A:min,A:min7/1,Am7,Am7,kept,the notes fit
+00_Jazz3-150-C_comp,17.6,19.2,E:min,E:min/5,Em/B,Em/B,kept,the notes fit
+00_Jazz3-150-C_comp,19.2,20.8,F:maj,F:maj7/1,Fmaj7,Fmaj7,kept,the notes fit
+00_Jazz3-150-C_comp,20.8,22.4,C:maj,C:maj/1,C,C,kept,the notes fit
+00_Jazz3-150-C_comp,22.4,24.0,F:maj,F:maj7(*1)/5,Fmaj7/C,unsure,unsure,the root is not played
+00_Jazz3-150-C_comp,24.0,25.6,G:maj,"G:(1,5,2,b7,4)/1",G,unsure,unsure,no chord fits: a note that names it is missing
+00_Rock1-130-A_comp,0.0,7.385,A:maj,A:maj/1,A,unsure,unsure,a note that would change the name sounds only a little
+00_Rock1-130-A_comp,7.385,11.077,D:maj,D:maj/5,D/A,D/A,kept,the notes fit
+00_Rock1-130-A_comp,11.077,14.769,A:maj,A:maj/1,A,A,kept,the notes fit
+00_Rock1-130-A_comp,14.769,16.615,E:maj,E:maj/1,E,E,kept,the notes fit
+00_Rock1-130-A_comp,16.615,18.462,D:maj,D:sus2/2,Dsus2/E,Dadd9/E,changed,the notes fit another chord
+00_Rock1-130-A_comp,18.462,22.147,A:maj,A:maj/5,A/E,A/E,kept,the notes fit
+00_Rock1-90-C#_comp,0.0,10.667,C#:maj,C#:maj/5,C#/G#,C#/G#,kept,the notes fit
+00_Rock1-90-C#_comp,10.667,16.0,F#:maj,F#:maj/1,F#,unsure,unsure,a note that would change the name sounds only a little
+00_Rock1-90-C#_comp,16.0,21.333,C#:maj,C#:maj(b13)/b6,C#/A,C#/A,kept,the notes fit
+00_Rock1-90-C#_comp,21.333,24.0,G#:maj,G#:maj/1,G#,G#,kept,the notes fit
+00_Rock1-90-C#_comp,24.0,26.667,F#:maj,F#:maj/1,F#,F#,kept,the notes fit
+00_Rock1-90-C#_comp,26.667,32.0,C#:maj,C#:maj/1,C#,C#,kept,the notes fit
+00_Rock2-142-D_comp,0.0,1.69,G:min,G:min/1,Gm,Gm,kept,the notes fit
+00_Rock2-142-D_comp,1.69,3.38,C:7,C:7/5,C7/G,C7/G,kept,the notes fit
+00_Rock2-142-D_comp,3.38,5.07,F:maj,F:maj/3,F/A,F/A,kept,the notes fit
+00_Rock2-142-D_comp,5.07,6.761,A#:maj,A#:maj/1,A#,A#,kept,the notes fit
+00_Rock2-142-D_comp,6.761,8.451,E:hdim7,E:hdim7(11)/4,Edim/A,unsure,unsure,two names fit the same notes
+00_Rock2-142-D_comp,8.451,10.141,A:7,A:7/1,A7,A7,kept,the notes fit
+00_Rock2-142-D_comp,10.141,13.521,D:min,"D:(1,5,2,b7,4)/4",Dm,Dm7,changed,the notes fit another chord
+00_Rock2-142-D_comp,13.521,15.211,G:min,G:min7/1,Gm7,Gm7,kept,the notes fit
+00_Rock2-142-D_comp,15.211,16.901,C:7,C:7/5,C7/G,C7/G,kept,the notes fit
+00_Rock2-142-D_comp,16.901,18.591,F:maj,F:maj/1,F,F,kept,the notes fit
+00_Rock2-142-D_comp,18.591,20.282,A#:maj,A#:maj/1,A#,unsure,unsure,no chord fits: other notes are played as well
+00_Rock2-142-D_comp,20.282,21.972,E:hdim7,E:hdim7/1,Edim,Edim,kept,the notes fit
+00_Rock2-142-D_comp,21.972,23.662,A:7,A:7/1,A7,A7,kept,the notes fit
+00_Rock2-142-D_comp,23.662,27.042,D:min,D:min/5,Dm/A,unsure,unsure,two names fit the same notes
+00_Rock2-85-F_comp,0.0,2.824,A#:min,A#:min/1,A#m,A#m,kept,the notes fit
+00_Rock2-85-F_comp,2.824,5.647,D#:7,D#:7/5,D#7/A#,D#7/A#,kept,the notes fit
+00_Rock2-85-F_comp,5.647,8.471,G#:maj,G#:maj/1,G#,G#,kept,the notes fit
+00_Rock2-85-F_comp,8.471,11.294,C#:maj,C#:maj(#9)/b3,C#/E,C#/E,kept,the notes fit
+00_Rock2-85-F_comp,11.294,14.118,G:hdim7,G:hdim7/1,Gdim,unsure,unsure,no chord fits: a note that names it is missing
+00_Rock2-85-F_comp,14.118,16.941,C:7,C:7/1,C7,C7,kept,the notes fit
+00_Rock2-85-F_comp,16.941,22.588,F:min,F:min/1,Fm,unsure,unsure,no chord fits: other notes are played as well
+00_Rock2-85-F_comp,22.588,25.412,A#:min,A#:min7/1,A#m7,A#m7,kept,the notes fit
+00_Rock2-85-F_comp,25.412,28.235,D#:7,D#:7/5,D#7/A#,D#7/A#,kept,the notes fit
+00_Rock2-85-F_comp,28.235,31.059,G#:maj,G#:maj/1,G#,G#,kept,the notes fit
+00_Rock2-85-F_comp,31.059,33.882,C#:maj,C#:sus2/5,C#sus2/G#,C#add9/G#,changed,the notes fit another chord
+00_Rock2-85-F_comp,33.882,36.706,G:hdim7,"G:(1,b5,b7)/1",Gdim,unsure,unsure,no chord fits: a note that names it is missing
+00_Rock2-85-F_comp,36.706,39.529,C:7,C:7/5,C7/G,unsure,unsure,no chord fits: other notes are played as well
+00_Rock2-85-F_comp,39.529,45.173,F:min,F:min/1,Fm,Fm,kept,the notes fit
+00_Rock3-117-Bb_comp,0.0,2.051,A#:maj,A#:maj/1,A#,A#,kept,the notes fit
+00_Rock3-117-Bb_comp,2.051,4.103,F:maj,F:maj/1,F,unsure,unsure,a note that would change the name sounds only a little
+00_Rock3-117-Bb_comp,4.103,6.154,G:min,G:min/1,Gm,Gm,kept,the notes fit
+00_Rock3-117-Bb_comp,6.154,8.205,D:min,D:min/1,Dm,Dm,kept,the notes fit
+00_Rock3-117-Bb_comp,8.205,10.256,D#:maj,D#:maj/5,D#/A#,D#/A#,kept,the notes fit
+00_Rock3-117-Bb_comp,10.256,12.308,A#:maj,A#:maj/1,A#,A#,kept,the notes fit
+00_Rock3-117-Bb_comp,12.308,14.359,D#:maj,D#:maj/5,D#/A#,D#/A#,kept,the notes fit
+00_Rock3-117-Bb_comp,14.359,16.41,F:maj,F:maj(#11)/b5,F/B,unsure,unsure,no chord fits: other notes are played as well
+00_Rock3-117-Bb_comp,16.41,18.462,A#:maj,A#:maj/1,A#,A#,kept,the notes fit
+00_Rock3-117-Bb_comp,18.462,20.513,F:maj,F:maj(*5)/1,F,F,kept,the notes fit
+00_Rock3-117-Bb_comp,20.513,22.564,G:min,G:min/1,Gm,Gm,kept,the notes fit
+00_Rock3-117-Bb_comp,22.564,24.615,D:min,D:min/1,Dm,Dm,kept,the notes fit
+00_Rock3-117-Bb_comp,24.615,26.667,D#:maj,D#:maj/5,D#/A#,unsure,unsure,a note that would change the name sounds only a little
+00_Rock3-117-Bb_comp,26.667,28.718,A#:maj,A#:maj/1,A#,unsure,unsure,a note that would change the name sounds only a little
+00_Rock3-117-Bb_comp,28.718,30.769,D#:maj,D#:maj/5,D#/A#,D#add9/A#,changed,the notes fit another chord
+00_Rock3-117-Bb_comp,30.769,32.816,F:maj,F:maj/1,F,F,kept,the notes fit
+00_Rock3-148-C_comp,0.0,1.622,C:maj,C:maj/1,C,C,kept,the notes fit
+00_Rock3-148-C_comp,1.622,3.243,G:maj,G:maj/3,G/B,G/B,kept,the notes fit
+00_Rock3-148-C_comp,3.243,4.865,A:min,A:min7/1,Am7,Am7,kept,the notes fit
+00_Rock3-148-C_comp,4.865,6.487,E:min,E:min/1,Em,Em,kept,the notes fit
+00_Rock3-148-C_comp,6.487,8.108,F:maj,F:maj/1,F,F,kept,the notes fit
+00_Rock3-148-C_comp,8.108,9.73,C:maj,C:maj/1,C,C,kept,the notes fit
+00_Rock3-148-C_comp,9.73,11.351,F:maj,F:maj/1,F,unsure,unsure,no chord fits: other notes are played as well
+00_Rock3-148-C_comp,11.351,12.973,G:maj,G:maj/1,G,G,kept,the notes fit
+00_Rock3-148-C_comp,12.973,14.595,C:maj,C:maj/1,C,C,kept,the notes fit
+00_Rock3-148-C_comp,14.595,16.216,G:maj,G:maj/1,G,G,kept,the notes fit
+00_Rock3-148-C_comp,16.216,17.838,A:min,A:min/1,Am,Am,kept,the notes fit
+00_Rock3-148-C_comp,17.838,19.459,E:min,E:min/1,Em,Em,kept,the notes fit
+00_Rock3-148-C_comp,19.459,21.081,F:maj,F:maj/1,F,F,kept,the notes fit
+00_Rock3-148-C_comp,21.081,22.703,C:maj,C:maj/3,C/E,C/E,kept,the notes fit
+00_Rock3-148-C_comp,22.703,24.324,F:maj,F:maj/1,F,F,kept,the notes fit
+00_Rock3-148-C_comp,24.324,25.941,G:maj,G:maj/1,G,G,kept,the notes fit
+00_SS1-100-C#_comp,0.0,9.6,C#:maj,C#:maj/5,C#/G#,C#/G#,kept,the notes fit
+00_SS1-100-C#_comp,9.6,14.4,F#:maj,F#:maj/1,F#,F#,kept,the notes fit
+00_SS1-100-C#_comp,14.4,19.2,C#:maj,C#:maj/5,C#/G#,C#/G#,kept,the notes fit
+00_SS1-100-C#_comp,19.2,21.6,G#:maj,G#:maj(2)/1,G#,G#add9,changed,the notes fit another chord
+00_SS1-100-C#_comp,21.6,24.0,F#:maj,F#:maj/1,F#,F#,kept,the notes fit
+00_SS1-100-C#_comp,24.0,28.8,C#:maj,C#:maj/5,C#/G#,C#/G#,kept,the notes fit
+00_SS1-68-E_comp,0.0,14.118,E:maj,E:maj/1,E,E,kept,the notes fit
+00_SS1-68-E_comp,14.118,21.177,A:maj,A:maj/5,A/E,A/E,kept,the notes fit
+00_SS1-68-E_comp,21.177,28.235,E:maj,E:maj/1,E,E,kept,the notes fit
+00_SS1-68-E_comp,28.235,31.765,B:maj,B:7(11)/4,B7/E,unsure,unsure,no chord fits: other notes are played as well
+00_SS1-68-E_comp,31.765,35.294,A:maj,A:maj/5,A/E,A/E,kept,the notes fit
+00_SS1-68-E_comp,35.294,42.346,E:maj,E:maj/1,E,E,kept,the notes fit
+00_SS2-107-Ab_comp,0.0,2.243,C#:min,C#:min/5,C#m/G#,C#m/G#,kept,the notes fit
+00_SS2-107-Ab_comp,2.243,4.486,F#:7,F#:7/1,F#7,F#7,kept,the notes fit
+00_SS2-107-Ab_comp,4.486,6.729,B:maj,B:maj/5,B/F#,B/F#,kept,the notes fit
+00_SS2-107-Ab_comp,6.729,8.972,E:maj,E:maj/1,E,E,kept,the notes fit
+00_SS2-107-Ab_comp,8.972,11.215,A#:hdim7,A#:hdim7/1,A#dim,unsure,unsure,two names fit the same notes
+00_SS2-107-Ab_comp,11.215,13.458,D#:7,D#:7(*5)/1,D#7,D#7,kept,the notes fit
+00_SS2-107-Ab_comp,13.458,17.944,G#:min,G#:min/1,G#m,G#m,kept,the notes fit
+00_SS2-107-Ab_comp,17.944,20.187,C#:min,C#:min/5,C#m/G#,C#m/G#,kept,the notes fit
+00_SS2-107-Ab_comp,20.187,22.43,F#:7,F#:maj/1,F#7,F#,changed,the notes fit another chord
+00_SS2-107-Ab_comp,22.43,24.673,B:maj,B:maj/5,B/F#,B/F#,kept,the notes fit
+00_SS2-107-Ab_comp,24.673,26.916,E:maj,E:maj/1,E,E,kept,the notes fit
+00_SS2-107-Ab_comp,26.916,29.159,A#:hdim7,A#:hdim7/1,A#dim,A#dim,kept,the notes fit
+00_SS2-107-Ab_comp,29.159,31.402,D#:7,D#:7/5,D#7/A#,D#7/A#,kept,the notes fit
+00_SS2-107-Ab_comp,31.402,35.886,G#:min,G#:min/1,G#m,G#m,kept,the notes fit
+00_SS2-88-F_comp,0.0,2.727,A#:min,A#:min/1,A#m,A#m,kept,the notes fit
+00_SS2-88-F_comp,2.727,5.455,D#:7,D#:7/5,D#7/A#,D#7/A#,kept,the notes fit
+00_SS2-88-F_comp,5.455,8.182,G#:maj,G#:maj/1,G#,G#,kept,the notes fit
+00_SS2-88-F_comp,8.182,10.909,C#:maj,C#:maj/1,C#,C#,kept,the notes fit
+00_SS2-88-F_comp,10.909,13.636,G:hdim7,G:hdim7/1,Gdim,Gdim,kept,the notes fit
+00_SS2-88-F_comp,13.636,16.364,C:7,C:7(*5)/1,C7,C7,kept,the notes fit
+00_SS2-88-F_comp,16.364,21.818,F:min,F:min/1,Fm,Fm,kept,the notes fit
+00_SS2-88-F_comp,21.818,24.546,A#:min,A#:min/1,A#m,A#m,kept,the notes fit
+00_SS2-88-F_comp,24.546,27.273,D#:7,D#:7/5,D#7/A#,D#7/A#,kept,the notes fit
+00_SS2-88-F_comp,27.273,30.0,G#:maj,G#:maj7(*5)/1,G#maj7,unsure,unsure,no chord fits: a note that names it is missing
+00_SS2-88-F_comp,30.0,32.727,C#:maj,C#:7/1,C#7,C#7,kept,the notes fit
+00_SS2-88-F_comp,32.727,35.455,G:hdim7,G:hdim7/1,Gdim,Gdim,kept,the notes fit
+00_SS2-88-F_comp,35.455,38.182,C:7,C:7(*5)/1,C7,C7,kept,the notes fit
+00_SS2-88-F_comp,38.182,43.629,F:min,F:min/1,Fm,Fm,kept,the notes fit
+00_SS3-84-Bb_comp,0.0,2.857,A#:maj,A#:maj/1,A#,A#,kept,the notes fit
+00_SS3-84-Bb_comp,2.857,5.714,F:maj,F:maj/1,F,F,kept,the notes fit
+00_SS3-84-Bb_comp,5.714,8.571,G:min,G:min/1,Gm,Gm,kept,the notes fit
+00_SS3-84-Bb_comp,8.571,11.429,D:min,D:min/1,Dm,Dm,kept,the notes fit
+00_SS3-84-Bb_comp,11.429,14.286,D#:maj,D#:maj/1,D#,unsure,unsure,a note that would change the name sounds only a little
+00_SS3-84-Bb_comp,14.286,17.143,A#:maj,A#:maj/1,A#,A#,kept,the notes fit
+00_SS3-84-Bb_comp,17.143,20.0,D#:maj,D#:maj/5,D#/A#,D#/A#,kept,the notes fit
+00_SS3-84-Bb_comp,20.0,22.857,F:maj,F:maj(#11)/1,F,unsure,unsure,no chord fits: a note that names it is missing
+00_SS3-84-Bb_comp,22.857,25.714,A#:maj,A#:min/1,A#,unsure,unsure,no chord fits: other notes are played as well
+00_SS3-84-Bb_comp,25.714,28.571,F:maj,F:maj/1,F,F,kept,the notes fit
+00_SS3-84-Bb_comp,28.571,31.429,G:min,G:min/1,Gm,Gm,kept,the notes fit
+00_SS3-84-Bb_comp,31.429,34.286,D:min,D:min/1,Dm,Dm,kept,the notes fit
+00_SS3-84-Bb_comp,34.286,37.143,D#:maj,D#:maj(#11)/1,D#,D#add9,changed,the notes fit another chord
+00_SS3-84-Bb_comp,37.143,40.0,A#:maj,A#:maj/1,A#,A#,kept,the notes fit
+00_SS3-84-Bb_comp,40.0,42.857,D#:maj,D#:maj/1,D#,D#,kept,the notes fit
+00_SS3-84-Bb_comp,42.857,45.708,F:maj,F:maj/1,F,F,kept,the notes fit
+00_SS3-98-C_comp,0.0,2.449,C:maj,C:maj/5,C/G,C/G,kept,the notes fit
+00_SS3-98-C_comp,2.449,4.898,G:maj,G:maj/1,G,G,kept,the notes fit
+00_SS3-98-C_comp,4.898,7.347,A:min,A:min7/5,Am7/E,Am/E,changed,the notes fit another chord
+00_SS3-98-C_comp,7.347,9.796,E:min,E:min/1,Em,Em,kept,the notes fit
+00_SS3-98-C_comp,9.796,12.245,F:maj,F:maj/1,F,F,kept,the notes fit
+00_SS3-98-C_comp,12.245,14.694,C:maj,C:maj/5,C/G,C/G,kept,the notes fit
+00_SS3-98-C_comp,14.694,17.143,F:maj,F:maj/1,F,F,kept,the notes fit
+00_SS3-98-C_comp,17.143,19.592,G:maj,G:maj(2)/1,G,Gadd9,changed,the notes fit another chord
+00_SS3-98-C_comp,19.592,22.041,C:maj,C:maj/5,C/G,C/G,kept,the notes fit
+00_SS3-98-C_comp,22.041,24.49,G:maj,G:maj/1,G,G,kept,the notes fit
+00_SS3-98-C_comp,24.49,26.939,A:min,A:min/1,Am,Am,kept,the notes fit
+00_SS3-98-C_comp,26.939,29.388,E:min,E:min/1,Em,Em,kept,the notes fit
+00_SS3-98-C_comp,29.388,31.837,F:maj,F:maj/1,F,F,kept,the notes fit
+00_SS3-98-C_comp,31.837,34.286,C:maj,C:maj/5,C/G,unsure,unsure,no chord fits: other notes are played as well
+00_SS3-98-C_comp,34.286,36.735,F:maj,F:maj/1,F,F,kept,the notes fit
+00_SS3-98-C_comp,36.735,39.179,G:maj,G:maj(#9)/1,G,G,kept,the notes fit
+01_BN1-129-Eb_comp,0.0,7.442,D#:maj,D#:maj/1,D#,unsure,unsure,no chord fits: a note that names it is missing
+01_BN1-129-Eb_comp,7.442,11.163,G#:maj,G#:maj/1,G#,G#,kept,the notes fit
+01_BN1-129-Eb_comp,11.163,14.884,D#:maj,D#:maj/1,D#,D#,kept,the notes fit
+01_BN1-129-Eb_comp,14.884,16.744,A#:maj,A#:maj/1,A#,A#,kept,the notes fit
+01_BN1-129-Eb_comp,16.744,18.605,G#:maj,G#:maj/1,G#,G#add9,changed,the notes fit another chord
+01_BN1-129-Eb_comp,18.605,22.324,D#:maj,D#:maj/1,D#,D#,kept,the notes fit
+01_BN1-147-Gb_comp,0.0,6.531,F#:maj,F#:maj/5,F#/C#,F#/C#,kept,the notes fit
+01_BN1-147-Gb_comp,6.531,9.796,B:maj,B:maj/1,B,B,kept,the notes fit
+01_BN1-147-Gb_comp,9.796,13.061,F#:maj,F#:maj/1,F#,F#,kept,the notes fit
+01_BN1-147-Gb_comp,13.061,14.694,C#:maj,C#:maj/1,C#,C#,kept,the notes fit
+01_BN1-147-Gb_comp,14.694,16.326,B:maj,B:maj/1,B,B,kept,the notes fit
+01_BN1-147-Gb_comp,16.326,19.586,F#:maj,F#:maj/1,F#,F#,kept,the notes fit
+01_BN2-131-B_comp,0.0,1.832,E:min,E:min/1,Em,Em,kept,the notes fit
+01_BN2-131-B_comp,1.832,3.664,A:7,A:7/1,A7,A7,kept,the notes fit
+01_BN2-131-B_comp,3.664,5.496,D:maj,D:maj/5,D/A,D/A,kept,the notes fit
+01_BN2-131-B_comp,5.496,7.328,G:maj,G:maj/1,G,G,kept,the notes fit
+01_BN2-131-B_comp,7.328,9.16,C#:hdim7,C#:maj/1,C#dim,unsure,unsure,no chord fits: a note that names it is missing
+01_BN2-131-B_comp,9.16,10.992,F#:7,F#:maj(*1)/5,F#7/C#,unsure,unsure,the root is not played
+01_BN2-131-B_comp,10.992,14.656,B:min,B:min/1,Bm,Bm,kept,the notes fit
+01_BN2-131-B_comp,14.656,16.488,E:min,E:min/1,Em,Em,kept,the notes fit
+01_BN2-131-B_comp,16.488,18.321,A:7,A:7/1,A7,A7,kept,the notes fit
+01_BN2-131-B_comp,18.321,20.153,D:maj,D:maj/1,D,D,kept,the notes fit
+01_BN2-131-B_comp,20.153,21.985,G:maj,G:maj/1,G,G,kept,the notes fit
+01_BN2-131-B_comp,21.985,23.817,C#:hdim7,C#:maj(*5)/1,C#dim,C#,changed,the notes fit another chord
+01_BN2-131-B_comp,23.817,25.649,F#:7,F#:maj/1,F#7,F#,changed,the notes fit another chord
+01_BN2-131-B_comp,25.649,29.306,B:min,B:min/1,Bm,Bm,kept,the notes fit
+01_BN2-166-Ab_comp,0.0,1.446,C#:min,C#:min/1,C#m,C#m,kept,the notes fit
+01_BN2-166-Ab_comp,1.446,2.892,F#:7,F#:7/1,F#7,F#7,kept,the notes fit
+01_BN2-166-Ab_comp,2.892,4.337,B:maj,B:maj/1,B,B,kept,the notes fit
+01_BN2-166-Ab_comp,4.337,5.783,E:maj,E:maj/1,E,E,kept,the notes fit
+01_BN2-166-Ab_comp,5.783,7.229,A#:hdim7,A#:7/1,A#dim,A#7,changed,the notes fit another chord
+01_BN2-166-Ab_comp,7.229,8.675,D#:7,D#:7/1,D#7,D#7,kept,the notes fit
+01_BN2-166-Ab_comp,8.675,11.566,G#:min,G#:min/1,G#m,G#m,kept,the notes fit
+01_BN2-166-Ab_comp,11.566,13.012,C#:min,C#:min/1,C#m,C#m,kept,the notes fit
+01_BN2-166-Ab_comp,13.012,14.458,F#:7,F#:maj/5,F#7/C#,F#/C#,changed,the notes fit another chord
+01_BN2-166-Ab_comp,14.458,15.904,B:maj,B:maj/1,B,unsure,unsure,a note that would change the name sounds only a little
+01_BN2-166-Ab_comp,15.904,17.349,E:maj,"E:(1,5,#11)/1",E,unsure,unsure,no chord fits: a note that names it is missing
+01_BN2-166-Ab_comp,17.349,18.795,A#:hdim7,A#:maj/1,A#dim,A#,changed,the notes fit another chord
+01_BN2-166-Ab_comp,18.795,20.241,D#:7,D#:7/1,D#7,D#7,kept,the notes fit
+01_BN2-166-Ab_comp,20.241,23.13,G#:min,G#:min/1,G#m,G#m,kept,the notes fit
+01_BN3-119-G_comp,0.0,2.017,G:maj,G:maj/3,G/B,G/B,kept,the notes fit
+01_BN3-119-G_comp,2.017,4.034,D:maj,D:maj/5,D/A,D/A,kept,the notes fit
+01_BN3-119-G_comp,4.034,6.05,E:min,E:min/5,Em/B,Em/B,kept,the notes fit
+01_BN3-119-G_comp,6.05,8.067,B:min,B:min/1,Bm,Bm,kept,the notes fit
+01_BN3-119-G_comp,8.067,10.084,C:maj,C:maj/1,C,C,kept,the notes fit
+01_BN3-119-G_comp,10.084,12.101,G:maj,G:maj/3,G/B,G/B,kept,the notes fit
+01_BN3-119-G_comp,12.101,14.118,C:maj,C:maj/1,C,C,kept,the notes fit
+01_BN3-119-G_comp,14.118,16.134,D:maj,D:maj/1,D,Dmaj7/C#,changed,the notes fit another chord
+01_BN3-119-G_comp,16.134,18.151,G:maj,G:maj/3,G/B,G/B,kept,the notes fit
+01_BN3-119-G_comp,18.151,20.168,D:maj,D:maj/5,D/A,D/A,kept,the notes fit
+01_BN3-119-G_comp,20.168,22.185,E:min,E:min/5,Em/B,Em/B,kept,the notes fit
+01_BN3-119-G_comp,22.185,24.202,B:min,B:min/1,Bm,Bm,kept,the notes fit
+01_BN3-119-G_comp,24.202,26.218,C:maj,C:maj/1,C,C,kept,the notes fit
+01_BN3-119-G_comp,26.218,28.235,G:maj,G:maj/3,G/B,G/B,kept,the notes fit
+01_BN3-119-G_comp,28.235,30.252,C:maj,C:maj/1,C,C,kept,the notes fit
+01_BN3-119-G_comp,30.252,32.263,D:maj,D:maj/1,D,D,kept,the notes fit
+01_BN3-154-E_comp,0.0,1.558,E:maj,E:maj/1,E,unsure,unsure,a note that would change the name sounds only a little
+01_BN3-154-E_comp,1.558,3.117,B:maj,B:maj/5,B/F#,B/F#,kept,the notes fit
+01_BN3-154-E_comp,3.117,4.675,C#:min,C#:min/1,C#m,C#m,kept,the notes fit
+01_BN3-154-E_comp,4.675,6.234,G#:min,G#:min/1,G#m,G#m,kept,the notes fit
+01_BN3-154-E_comp,6.234,7.792,A:maj,A:maj/1,A,A,kept,the notes fit
+01_BN3-154-E_comp,7.792,9.351,E:maj,E:maj/1,E,E,kept,the notes fit
+01_BN3-154-E_comp,9.351,10.909,A:maj,A:maj/1,A,A,kept,the notes fit
+01_BN3-154-E_comp,10.909,12.467,B:maj,B:maj/5,B/F#,B/F#,kept,the notes fit
+01_BN3-154-E_comp,12.467,14.026,E:maj,E:maj/1,E,E,kept,the notes fit
+01_BN3-154-E_comp,14.026,15.584,B:maj,B:maj/1,B,B,kept,the notes fit
+01_BN3-154-E_comp,15.584,17.143,C#:min,C#:min/5,C#m/G#,C#m/G#,kept,the notes fit
+01_BN3-154-E_comp,17.143,18.701,G#:min,G#:min/1,G#m,G#m,kept,the notes fit
+01_BN3-154-E_comp,18.701,20.26,A:maj,A:maj/1,A,A,kept,the notes fit
+01_BN3-154-E_comp,20.26,21.818,E:maj,"E:(1,5)/1",E,unsure,unsure,no chord fits: a note that names it is missing
+01_BN3-154-E_comp,21.818,23.377,A:maj,A:maj/1,A,A,kept,the notes fit
+01_BN3-154-E_comp,23.377,24.932,B:maj,"B:(1,5)/1",B,unsure,unsure,no chord fits: a note that names it is missing
+01_Funk1-114-Ab_comp,0.0,8.421,G#:maj,G#:min/b3,G#/B,G#m/B,changed,the notes fit another chord
+01_Funk1-114-Ab_comp,8.421,12.632,C#:maj,C#:min/5,C#/G#,C#m/G#,changed,the notes fit another chord
+01_Funk1-114-Ab_comp,12.632,16.842,G#:maj,G#:min/b3,G#/B,G#m/B,changed,the notes fit another chord
+01_Funk1-114-Ab_comp,16.842,18.947,D#:maj,D#:maj/5,D#/A#,D#/A#,kept,the notes fit
+01_Funk1-114-Ab_comp,18.947,21.053,C#:maj,C#:maj/5,C#/G#,C#/G#,kept,the notes fit
+01_Funk1-114-Ab_comp,21.053,25.258,G#:maj,G#:maj/1,G#,unsure,unsure,no chord fits: a note that names it is missing
+01_Funk1-97-C_comp,0.0,9.897,C:maj,C:maj/3,C/E,C/E,kept,the notes fit
+01_Funk1-97-C_comp,9.897,14.845,F:maj,F:maj/5,F/C,F/C,kept,the notes fit
+01_Funk1-97-C_comp,14.845,19.794,C:maj,C:maj/3,C/E,C/E,kept,the notes fit
+01_Funk1-97-C_comp,19.794,22.268,G:maj,G:maj/5,G/D,G/D,kept,the notes fit
+01_Funk1-97-C_comp,22.268,24.742,F:maj,F:maj/5,F/C,F/C,kept,the notes fit
+01_Funk1-97-C_comp,24.742,29.688,C:maj,C:maj/3,C/E,C/E,kept,the notes fit
+01_Funk2-108-Eb_comp,0.0,2.222,G#:min,"G#:(1,5)/1",G#m,unsure,unsure,no chord fits: a note that names it is missing
+01_Funk2-108-Eb_comp,2.222,4.444,C#:7,C#:7(*1)/5,C#7/G#,unsure,unsure,the root is not played
+01_Funk2-108-Eb_comp,4.444,6.667,F#:maj,F#:maj/1,F#,F#,kept,the notes fit
+01_Funk2-108-Eb_comp,6.667,8.889,B:maj,B:maj/5,B/F#,B/F#,kept,the notes fit
+01_Funk2-108-Eb_comp,8.889,11.111,F:hdim7,F:maj/1,Fdim,F,changed,the notes fit another chord
+01_Funk2-108-Eb_comp,11.111,13.333,A#:7,A#:maj/5,A#7/F,A#,changed,the notes fit another chord
+01_Funk2-108-Eb_comp,13.333,17.778,D#:min,"D#:(1,5)/5",D#m,unsure,unsure,no chord fits: a note that names it is missing
+01_Funk2-108-Eb_comp,17.778,20.0,G#:min,"G#:(1,5)/1",G#m,unsure,unsure,no chord fits: a note that names it is missing
+01_Funk2-108-Eb_comp,20.0,22.222,C#:7,C#:maj/5,C#7/G#,C#,changed,the notes fit another chord
+01_Funk2-108-Eb_comp,22.222,24.444,F#:maj,F#:maj/1,F#,F#,kept,the notes fit
+01_Funk2-108-Eb_comp,24.444,26.667,B:maj,B:maj/5,B/F#,B/F#,kept,the notes fit
+01_Funk2-108-Eb_comp,26.667,28.889,F:hdim7,F:maj/1,Fdim,F,changed,the notes fit another chord
+01_Funk2-108-Eb_comp,28.889,31.111,A#:7,A#:maj/5,A#7/F,A#/D,changed,the notes fit another chord
+01_Funk2-108-Eb_comp,31.111,35.548,D#:min,D#:min/5,D#m/A#,D#m/A#,kept,the notes fit
+01_Funk2-119-G_comp,0.0,2.017,C:min,C:min/1,Cm,Cm,kept,the notes fit
+01_Funk2-119-G_comp,2.017,4.034,F:7,F:maj7/1,Fmaj7,unsure,unsure,a note that would change the name sounds only a little
+01_Funk2-119-G_comp,4.034,6.05,A#:maj,A#:maj/5,A#/F,A#/F,kept,the notes fit
+01_Funk2-119-G_comp,6.05,8.067,D#:maj,D#:maj/1,D#,D#,kept,the notes fit
+01_Funk2-119-G_comp,8.067,10.084,A:hdim7,A:maj/1,Adim,A,changed,the notes fit another chord
+01_Funk2-119-G_comp,10.084,12.101,D:7,D:maj/1,D7,D,changed,the notes fit another chord
+01_Funk2-119-G_comp,12.101,16.134,G:min,G:min/1,Gm,Gm,kept,the notes fit
+01_Funk2-119-G_comp,16.134,18.151,C:min,C:min/1,Cm,Cm,kept,the notes fit
+01_Funk2-119-G_comp,18.151,20.168,F:7,F:maj7/1,Fmaj7,F,changed,the notes fit another chord
+01_Funk2-119-G_comp,20.168,22.185,A#:maj,A#:maj/5,A#/F,A#/F,kept,the notes fit
+01_Funk2-119-G_comp,22.185,24.202,D#:maj,D#:maj/1,D#,D#,kept,the notes fit
+01_Funk2-119-G_comp,24.202,26.218,A:hdim7,A:maj/5,Adim/E,A/E,changed,the notes fit another chord
+01_Funk2-119-G_comp,26.218,28.235,D:7,D:maj(2)/5,D7/A,Dadd9/A,changed,the notes fit another chord
+01_Funk2-119-G_comp,28.235,32.263,G:min,G:min/1,Gm,Gm,kept,the notes fit
+01_Funk3-112-C#_comp,0.0,2.143,C#:maj,C#:maj/5,C#/G#,C#/G#,kept,the notes fit
+01_Funk3-112-C#_comp,2.143,4.286,G#:maj,G#:maj/1,G#,G#,kept,the notes fit
+01_Funk3-112-C#_comp,4.286,6.429,A#:min,A#:min/1,A#m,A#m,kept,the notes fit
+01_Funk3-112-C#_comp,6.429,8.571,F:min,F:min/5,Fm/C,Fm/C,kept,the notes fit
+01_Funk3-112-C#_comp,8.571,10.714,F#:maj,F#:maj/5,F#/C#,F#/C#,kept,the notes fit
+01_Funk3-112-C#_comp,10.714,12.857,C#:maj,C#:maj/5,C#/G#,C#/G#,kept,the notes fit
+01_Funk3-112-C#_comp,12.857,15.0,F#:maj,F#:maj/5,F#/C#,F#/C#,kept,the notes fit
+01_Funk3-112-C#_comp,15.0,17.143,G#:maj,G#:maj/5,G#/D#,G#/D#,kept,the notes fit
+01_Funk3-112-C#_comp,17.143,19.286,C#:maj,C#:maj/5,C#/G#,C#/G#,kept,the notes fit
+01_Funk3-112-C#_comp,19.286,21.429,G#:maj,G#:maj/1,G#,G#,kept,the notes fit
+01_Funk3-112-C#_comp,21.429,23.571,A#:min,A#:min/1,A#m,A#m,kept,the notes fit
+01_Funk3-112-C#_comp,23.571,25.714,F:min,F:min/5,Fm/C,Fm/C,kept,the notes fit
+01_Funk3-112-C#_comp,25.714,27.857,F#:maj,F#:maj/5,F#/C#,F#/C#,kept,the notes fit
+01_Funk3-112-C#_comp,27.857,30.0,C#:maj,C#:maj/5,C#/G#,C#/G#,kept,the notes fit
+01_Funk3-112-C#_comp,30.0,32.143,F#:maj,F#:maj/5,F#/C#,F#/C#,kept,the notes fit
+01_Funk3-112-C#_comp,32.143,34.284,G#:maj,G#:maj/5,G#/D#,G#/D#,kept,the notes fit
+01_Funk3-98-A_comp,0.0,2.449,A:maj,A:maj/1,A,A,kept,the notes fit
+01_Funk3-98-A_comp,2.449,4.898,E:maj,E:maj/5,E/B,E/B,kept,the notes fit
+01_Funk3-98-A_comp,4.898,7.347,F#:min,F#:min/5,F#m/C#,F#m/C#,kept,the notes fit
+01_Funk3-98-A_comp,7.347,9.796,C#:min,C#:min/5,C#m/G#,C#m/G#,kept,the notes fit
+01_Funk3-98-A_comp,9.796,12.245,D:maj,D:maj/5,D/A,D/A,kept,the notes fit
+01_Funk3-98-A_comp,12.245,14.694,A:maj,A:maj/1,A,A,kept,the notes fit
+01_Funk3-98-A_comp,14.694,17.143,D:maj,D:maj/5,D/A,D/A,kept,the notes fit
+01_Funk3-98-A_comp,17.143,19.592,E:maj,E:maj/3,E/G#,E/G#,kept,the notes fit
+01_Funk3-98-A_comp,19.592,22.041,A:maj,A:maj/3,A/C#,A/C#,kept,the notes fit
+01_Funk3-98-A_comp,22.041,24.49,E:maj,E:maj/5,E/B,E/B,kept,the notes fit
+01_Funk3-98-A_comp,24.49,26.939,F#:min,F#:min(b13)/b6,F#m/D,F#m/D,kept,the notes fit
+01_Funk3-98-A_comp,26.939,29.388,C#:min,C#:min/5,C#m/G#,C#m/G#,kept,the notes fit
+01_Funk3-98-A_comp,29.388,31.837,D:maj,D:maj/5,D/A,D/A,kept,the notes fit
+01_Funk3-98-A_comp,31.837,34.286,A:maj,A:maj/1,A,A,kept,the notes fit
+01_Funk3-98-A_comp,34.286,36.735,D:maj,D:maj/5,D/A,D/A,kept,the notes fit
+01_Funk3-98-A_comp,36.735,39.179,E:maj,E:maj/5,E/B,E/B,kept,the notes fit
+01_Jazz1-130-D_comp,0.0,7.385,D:maj,D:maj/5,D/A,D/A,kept,the notes fit
+01_Jazz1-130-D_comp,7.385,11.077,G:maj,G:maj/1,G,G,kept,the notes fit
+01_Jazz1-130-D_comp,11.077,14.769,D:maj,D:maj/5,D/A,D/A,kept,the notes fit
+01_Jazz1-130-D_comp,14.769,16.615,A:maj,A:maj/1,A,A,kept,the notes fit
+01_Jazz1-130-D_comp,16.615,18.462,G:maj,G:maj7(*1)/7,Gmaj7/F#,unsure,unsure,the root is not played
+01_Jazz1-130-D_comp,18.462,22.147,D:maj,D:maj/5,D/A,D/A,kept,the notes fit
+01_Jazz1-200-B_comp,0.0,4.8,B:maj,B:maj/1,B,B,kept,the notes fit
+01_Jazz1-200-B_comp,4.8,7.2,E:maj,E:maj/1,E,E,kept,the notes fit
+01_Jazz1-200-B_comp,7.2,9.6,B:maj,B:maj/1,B,B,kept,the notes fit
+01_Jazz1-200-B_comp,9.6,10.8,F#:maj,F#:maj/1,F#,F#,kept,the notes fit
+01_Jazz1-200-B_comp,10.8,12.0,E:maj,E:maj/1,E,E,kept,the notes fit
+01_Jazz1-200-B_comp,12.0,14.4,B:maj,B:maj/1,B,Bmaj7/A#,changed,the notes fit another chord
+01_Jazz2-110-Bb_comp,0.0,2.182,D#:min,D#:min/1,D#m,D#m,kept,the notes fit
+01_Jazz2-110-Bb_comp,2.182,4.364,G#:7,G#:7/1,G#7,G#7,kept,the notes fit
+01_Jazz2-110-Bb_comp,4.364,6.545,C#:maj,C#:maj/1,C#,C#,kept,the notes fit
+01_Jazz2-110-Bb_comp,6.545,8.727,F#:maj,F#:maj/1,F#,F#,kept,the notes fit
+01_Jazz2-110-Bb_comp,8.727,10.909,C:hdim7,C:7/1,Cdim,C7,changed,the notes fit another chord
+01_Jazz2-110-Bb_comp,10.909,13.091,F:7,F:7/1,F7,F7,kept,the notes fit
+01_Jazz2-110-Bb_comp,13.091,17.454,A#:min,"A#:(1,5)/1",A#m,unsure,unsure,no chord fits: a note that names it is missing
+01_Jazz2-110-Bb_comp,17.454,19.636,D#:min,D#:min/1,D#m,D#m,kept,the notes fit
+01_Jazz2-110-Bb_comp,19.636,21.818,G#:7,G#:7/1,G#7,G#7,kept,the notes fit
+01_Jazz2-110-Bb_comp,21.818,24.0,C#:maj,C#:maj/1,C#,C#,kept,the notes fit
+01_Jazz2-110-Bb_comp,24.0,26.182,F#:maj,F#:maj/1,F#,F#,kept,the notes fit
+01_Jazz2-110-Bb_comp,26.182,28.364,C:hdim7,C:7/1,Cdim,C7,changed,the notes fit another chord
+01_Jazz2-110-Bb_comp,28.364,30.546,F:7,F:7/1,F7,F7,kept,the notes fit
+01_Jazz2-110-Bb_comp,30.546,34.903,A#:min,A#:min/1,A#m,A#m,kept,the notes fit
+01_Jazz2-187-F#_comp,0.0,1.283,B:min,B:min/1,Bm,Bm,kept,the notes fit
+01_Jazz2-187-F#_comp,1.283,2.567,E:7,E:7/1,E7,unsure,unsure,no chord fits: a note that names it is missing
+01_Jazz2-187-F#_comp,2.567,3.85,A:maj,A:7/1,A7,A7,kept,the notes fit
+01_Jazz2-187-F#_comp,3.85,5.134,D:maj,"D:maj(b5,b9,*5)/b2",D/D#,unsure,unsure,no chord fits: other notes are played as well
+01_Jazz2-187-F#_comp,5.134,6.417,G#:hdim7,G#:7/1,G#dim,unsure,unsure,no chord fits: a note that names it is missing
+01_Jazz2-187-F#_comp,6.417,7.7,C#:7,C#:7/1,C#7,C#7,kept,the notes fit
+01_Jazz2-187-F#_comp,7.7,10.267,F#:min,F#:min/1,F#m,F#m,kept,the notes fit
+01_Jazz2-187-F#_comp,10.267,11.551,B:min,B:min/1,Bm,Bm,kept,the notes fit
+01_Jazz2-187-F#_comp,11.551,12.834,E:7,E:7/1,E7,unsure,unsure,a note that would change the name sounds only a little
+01_Jazz2-187-F#_comp,12.834,14.118,A:maj,A:7/1,A7,A7,kept,the notes fit
+01_Jazz2-187-F#_comp,14.118,15.401,D:maj,"D:maj(#11,b9)/b2",D/D#,unsure,unsure,no chord fits: other notes are played as well
+01_Jazz2-187-F#_comp,15.401,16.684,G#:hdim7,G#:7/1,G#dim,unsure,unsure,no chord fits: a note that names it is missing
+01_Jazz2-187-F#_comp,16.684,17.968,C#:7,C#:7/1,C#7,C#7,kept,the notes fit
+01_Jazz2-187-F#_comp,17.968,20.532,F#:min,F#:min/1,F#m,F#m,kept,the notes fit
+01_Jazz3-137-Eb_comp,0.0,1.752,D#:maj,D#:maj/1,D#,D#,kept,the notes fit
+01_Jazz3-137-Eb_comp,1.752,3.504,A#:maj,A#:maj/1,A#,unsure,unsure,no chord fits: a note that names it is missing
+01_Jazz3-137-Eb_comp,3.504,5.255,C:min,C:min(*5)/1,Cm,Cm,kept,the notes fit
+01_Jazz3-137-Eb_comp,5.255,7.007,G:min,G:min/1,Gm,Gm,kept,the notes fit
+01_Jazz3-137-Eb_comp,7.007,8.759,G#:maj,G#:maj/1,G#,G#,kept,the notes fit
+01_Jazz3-137-Eb_comp,8.759,10.511,D#:maj,D#:maj/1,D#,D#,kept,the notes fit
+01_Jazz3-137-Eb_comp,10.511,12.263,G#:maj,G#:maj/1,G#,G#,kept,the notes fit
+01_Jazz3-137-Eb_comp,12.263,14.015,A#:maj,A#:maj/1,A#,A#,kept,the notes fit
+01_Jazz3-137-Eb_comp,14.015,15.766,D#:maj,D#:maj/1,D#,D#,kept,the notes fit
+01_Jazz3-137-Eb_comp,15.766,17.518,A#:maj,A#:maj/1,A#,A#,kept,the notes fit
+01_Jazz3-137-Eb_comp,17.518,19.27,C:min,C:min/1,Cm,Cm,kept,the notes fit
+01_Jazz3-137-Eb_comp,19.27,21.022,G:min,G:min/5,Gm/D,Gm/D,kept,the notes fit
+01_Jazz3-137-Eb_comp,21.022,22.774,G#:maj,G#:maj/1,G#,G#,kept,the notes fit
+01_Jazz3-137-Eb_comp,22.774,24.526,D#:maj,D#:maj/1,D#,D#,kept,the notes fit
+01_Jazz3-137-Eb_comp,24.526,26.277,G#:maj,G#:maj/1,G#,G#,kept,the notes fit
+01_Jazz3-137-Eb_comp,26.277,28.023,A#:maj,A#:maj/1,A#,A#,kept,the notes fit
+01_Jazz3-150-C_comp,0.0,1.6,C:maj,C:maj/1,C,C,kept,the notes fit
+01_Jazz3-150-C_comp,1.6,3.2,G:maj,G:maj/3,G/B,G/B,kept,the notes fit
+01_Jazz3-150-C_comp,3.2,4.8,A:min,A:min/1,Am,Am,kept,the notes fit
+01_Jazz3-150-C_comp,4.8,6.4,E:min,E:min/5,Em/B,Em/B,kept,the notes fit
+01_Jazz3-150-C_comp,6.4,8.0,F:maj,F:maj/5,F/C,F/C,kept,the notes fit
+01_Jazz3-150-C_comp,8.0,9.6,C:maj,C:maj/1,C,C,kept,the notes fit
+01_Jazz3-150-C_comp,9.6,11.2,F:maj,F:maj/5,F/C,F/C,kept,the notes fit
+01_Jazz3-150-C_comp,11.2,12.8,G:maj,G:maj/3,G/B,G/B,kept,the notes fit
+01_Jazz3-150-C_comp,12.8,14.4,C:maj,C:maj/1,C,C,kept,the notes fit
+01_Jazz3-150-C_comp,14.4,16.0,G:maj,G:maj/3,G/B,G/B,kept,the notes fit
+01_Jazz3-150-C_comp,16.0,17.6,A:min,A:min/1,Am,Am,kept,the notes fit
+01_Jazz3-150-C_comp,17.6,19.2,E:min,E:min/5,Em/B,Em/B,kept,the notes fit
+01_Jazz3-150-C_comp,19.2,20.8,F:maj,F:maj/5,F/C,F/C,kept,the notes fit
+01_Jazz3-150-C_comp,20.8,22.4,C:maj,C:maj/1,C,C,kept,the notes fit
+01_Jazz3-150-C_comp,22.4,24.0,F:maj,F:maj/5,F/C,unsure,unsure,no chord fits: a note that names it is missing
+01_Jazz3-150-C_comp,24.0,25.6,G:maj,G:maj/3,G/B,G/B,kept,the notes fit
+01_Rock1-130-A_comp,0.0,7.385,A:maj,A:maj/1,A,A,kept,the notes fit
+01_Rock1-130-A_comp,7.385,11.077,D:maj,"D:(1,5)/5",D,unsure,unsure,no chord fits: a note that names it is missing
+01_Rock1-130-A_comp,11.077,14.769,A:maj,A:maj/5,A/E,unsure,unsure,no chord fits: a note that names it is missing
+01_Rock1-130-A_comp,14.769,16.615,E:maj,E:maj/1,E,unsure,unsure,no chord fits: other notes are played as well
+01_Rock1-130-A_comp,16.615,18.462,D:maj,"D:(1,5)/5",D,unsure,unsure,no chord fits: a note that names it is missing
+01_Rock1-130-A_comp,18.462,22.147,A:maj,A:maj/1,A,A,kept,the notes fit
+01_Rock1-90-C#_comp,0.0,10.667,C#:maj,C#:maj/1,C#,C#,kept,the notes fit
+01_Rock1-90-C#_comp,10.667,16.0,F#:maj,F#:maj/1,F#,F#,kept,the notes fit
+01_Rock1-90-C#_comp,16.0,21.333,C#:maj,C#:maj/1,C#,C#,kept,the notes fit
+01_Rock1-90-C#_comp,21.333,24.0,G#:maj,G#:maj/1,G#,G#,kept,the notes fit
+01_Rock1-90-C#_comp,24.0,26.667,F#:maj,F#:maj/1,F#,F#,kept,the notes fit
+01_Rock1-90-C#_comp,26.667,32.0,C#:maj,C#:maj/1,C#,C#,kept,the notes fit
+01_Rock2-142-D_comp,0.0,1.69,G:min,G:min/1,Gm,Gm,kept,the notes fit
+01_Rock2-142-D_comp,1.69,3.38,C:7,C:maj/3,C7/E,C/E,changed,the notes fit another chord
+01_Rock2-142-D_comp,3.38,5.07,F:maj,F:maj/1,F,Fmaj7/E,changed,the notes fit another chord
+01_Rock2-142-D_comp,5.07,6.761,A#:maj,A#:maj(#11)/b5,A#/E,unsure,unsure,no chord fits: other notes are played as well
+01_Rock2-142-D_comp,6.761,8.451,E:hdim7,"E:(1,5)/1",Edim,unsure,unsure,no chord fits: a note that names it is missing
+01_Rock2-142-D_comp,8.451,10.141,A:7,A:maj/5,A7/E,A/E,changed,the notes fit another chord
+01_Rock2-142-D_comp,10.141,13.521,D:min,D:min/5,Dm/A,Dm/A,kept,the notes fit
+01_Rock2-142-D_comp,13.521,15.211,G:min,G:min/1,Gm,Gm,kept,the notes fit
+01_Rock2-142-D_comp,15.211,16.901,C:7,C:maj/3,C7/E,unsure,unsure,no chord fits: a note that names it is missing
+01_Rock2-142-D_comp,16.901,18.591,F:maj,F:maj/1,F,F,kept,the notes fit
+01_Rock2-142-D_comp,18.591,20.282,A#:maj,A#:maj(#11)/b5,A#/E,unsure,unsure,no chord fits: a note that names it is missing
+01_Rock2-142-D_comp,20.282,21.972,E:hdim7,E:min/1,Em,unsure,unsure,no chord fits: a note that names it is missing
+01_Rock2-142-D_comp,21.972,23.662,A:7,"A:(1,5)/5",A7,unsure,unsure,no chord fits: a note that names it is missing
+01_Rock2-142-D_comp,23.662,27.042,D:min,D:min/5,Dm/A,Dm/A,kept,the notes fit
+01_Rock2-85-F_comp,0.0,2.824,A#:min,A#:min/1,A#m,A#m,kept,the notes fit
+01_Rock2-85-F_comp,2.824,5.647,D#:7,D#:7/1,D#7,unsure,unsure,no chord fits: a note that names it is missing
+01_Rock2-85-F_comp,5.647,8.471,G#:maj,G#:maj/1,G#,G#,kept,the notes fit
+01_Rock2-85-F_comp,8.471,11.294,C#:maj,C#:maj(#9)/b3,C#/E,C#/E,kept,the notes fit
+01_Rock2-85-F_comp,11.294,14.118,G:hdim7,"G:(1,5)/1",Gdim,unsure,unsure,no chord fits: a note that names it is missing
+01_Rock2-85-F_comp,14.118,16.941,C:7,C:maj/3,C7/E,unsure,unsure,no chord fits: a note that names it is missing
+01_Rock2-85-F_comp,16.941,22.588,F:min,F:min/1,Fm,Fm,kept,the notes fit
+01_Rock2-85-F_comp,22.588,25.412,A#:min,A#:min/1,A#m,A#m,kept,the notes fit
+01_Rock2-85-F_comp,25.412,28.235,D#:7,"D#:(1,5)/1",D#7,unsure,unsure,no chord fits: a note that names it is missing
+01_Rock2-85-F_comp,28.235,31.059,G#:maj,G#:maj/1,G#,G#,kept,the notes fit
+01_Rock2-85-F_comp,31.059,33.882,C#:maj,C#:maj(#9)/b3,C#/E,C#/E,kept,the notes fit
+01_Rock2-85-F_comp,33.882,36.706,G:hdim7,G:min/1,Gm,unsure,unsure,no chord fits: a note that names it is missing
+01_Rock2-85-F_comp,36.706,39.529,C:7,"C:(1,5)/1",C7,unsure,unsure,no chord fits: a note that names it is missing
+01_Rock2-85-F_comp,39.529,45.173,F:min,F:min/1,Fm,Fm,kept,the notes fit
+01_Rock3-117-Bb_comp,0.0,2.051,A#:maj,A#:maj/1,A#,A#,kept,the notes fit
+01_Rock3-117-Bb_comp,2.051,4.103,F:maj,F:maj/1,F,F,kept,the notes fit
+01_Rock3-117-Bb_comp,4.103,6.154,G:min,G:min/1,Gm,Gm,kept,the notes fit
+01_Rock3-117-Bb_comp,6.154,8.205,D:min,D:min/1,Dm,Dm,kept,the notes fit
+01_Rock3-117-Bb_comp,8.205,10.256,D#:maj,D#:maj/1,D#,D#,kept,the notes fit
+01_Rock3-117-Bb_comp,10.256,12.308,A#:maj,A#:maj/1,A#,A#,kept,the notes fit
+01_Rock3-117-Bb_comp,12.308,14.359,D#:maj,D#:maj/1,D#,D#,kept,the notes fit
+01_Rock3-117-Bb_comp,14.359,16.41,F:maj,F:maj/1,F,F,kept,the notes fit
+01_Rock3-117-Bb_comp,16.41,18.462,A#:maj,A#:maj/1,A#,A#,kept,the notes fit
+01_Rock3-117-Bb_comp,18.462,20.513,F:maj,F:maj/1,F,F,kept,the notes fit
+01_Rock3-117-Bb_comp,20.513,22.564,G:min,G:min/1,Gm,unsure,unsure,no chord fits: other notes are played as well
+01_Rock3-117-Bb_comp,22.564,24.615,D:min,D:min/1,Dm,Dm,kept,the notes fit
+01_Rock3-117-Bb_comp,24.615,26.667,D#:maj,D#:maj/1,D#,D#,kept,the notes fit
+01_Rock3-117-Bb_comp,26.667,28.718,A#:maj,A#:maj/1,A#,A#,kept,the notes fit
+01_Rock3-117-Bb_comp,28.718,30.769,D#:maj,D#:maj/1,D#,D#,kept,the notes fit
+01_Rock3-117-Bb_comp,30.769,32.816,F:maj,F:maj/1,F,F,kept,the notes fit
+01_Rock3-148-C_comp,0.0,1.622,C:maj,C:(1)/1,C,unsure,unsure,no chord fits: a note that names it is missing
+01_Rock3-148-C_comp,1.622,3.243,G:maj,G:(1)/1,G,unsure,unsure,no chord fits: a note that names it is missing
+01_Rock3-148-C_comp,3.243,4.865,A:min,A:(1)/1,Am,unsure,unsure,no chord fits: a note that names it is missing
+01_Rock3-148-C_comp,4.865,6.487,E:min,E:(1)/1,Em,unsure,unsure,no chord fits: a note that names it is missing
+01_Rock3-148-C_comp,6.487,8.108,F:maj,F:(1)/1,F,unsure,unsure,no chord fits: a note that names it is missing
+01_Rock3-148-C_comp,8.108,9.73,C:maj,C:maj(*5)/3,C/E,unsure,unsure,no chord fits: a note that names it is missing
+01_Rock3-148-C_comp,9.73,11.351,F:maj,F:(1)/1,F,unsure,unsure,no chord fits: a note that names it is missing
+01_Rock3-148-C_comp,11.351,12.973,G:maj,G:(1)/1,G,unsure,unsure,no chord fits: a note that names it is missing
+01_Rock3-148-C_comp,12.973,14.595,C:maj,C:(1)/1,C,unsure,unsure,no chord fits: a note that names it is missing
+01_Rock3-148-C_comp,14.595,16.216,G:maj,G:(1)/1,G,unsure,unsure,no chord fits: a note that names it is missing
+01_Rock3-148-C_comp,16.216,17.838,A:min,A:(1)/1,Am,unsure,unsure,no chord fits: a note that names it is missing
+01_Rock3-148-C_comp,17.838,19.459,E:min,E:(1)/1,Em,unsure,unsure,no chord fits: a note that names it is missing
+01_Rock3-148-C_comp,19.459,21.081,F:maj,F:(1)/1,F,unsure,unsure,no chord fits: a note that names it is missing
+01_Rock3-148-C_comp,21.081,22.703,C:maj,C:(1)/1,C,unsure,unsure,no chord fits: a note that names it is missing
+01_Rock3-148-C_comp,22.703,24.324,F:maj,F:(1)/1,F,unsure,unsure,no chord fits: a note that names it is missing
+01_Rock3-148-C_comp,24.324,25.941,G:maj,G:(1)/1,G,unsure,unsure,no chord fits: a note that names it is missing
+01_SS1-100-C#_comp,0.0,9.6,C#:maj,C#:maj/1,C#,C#,kept,the notes fit
+01_SS1-100-C#_comp,9.6,14.4,F#:maj,F#:maj/1,F#,F#,kept,the notes fit
+01_SS1-100-C#_comp,14.4,19.2,C#:maj,C#:maj/1,C#,C#,kept,the notes fit
+01_SS1-100-C#_comp,19.2,21.6,G#:maj,G#:maj/1,G#,G#,kept,the notes fit
+01_SS1-100-C#_comp,21.6,24.0,F#:maj,F#:maj/1,F#,F#,kept,the notes fit
+01_SS1-100-C#_comp,24.0,28.8,C#:maj,C#:maj/1,C#,C#,kept,the notes fit
+01_SS1-68-E_comp,0.0,14.118,E:maj,E:maj/1,E,E,kept,the notes fit
+01_SS1-68-E_comp,14.118,21.177,A:maj,A:maj/5,A/E,Aadd9/E,changed,the notes fit another chord
+01_SS1-68-E_comp,21.177,28.235,E:maj,E:maj/1,E,E,kept,the notes fit
+01_SS1-68-E_comp,28.235,31.765,B:maj,B:maj(11)/1,B,unsure,unsure,no chord fits: other notes are played as well
+01_SS1-68-E_comp,31.765,35.294,A:maj,A:maj/1,A,A,kept,the notes fit
+01_SS1-68-E_comp,35.294,42.346,E:maj,E:maj/1,E,E,kept,the notes fit
+01_SS2-107-Ab_comp,0.0,2.243,C#:min,C#:min/1,C#m,C#m,kept,the notes fit
+01_SS2-107-Ab_comp,2.243,4.486,F#:7,F#:maj/5,F#7/C#,unsure,unsure,the root is not played
+01_SS2-107-Ab_comp,4.486,6.729,B:maj,B:maj/1,B,unsure,unsure,a note that would change the name sounds only a little
+01_SS2-107-Ab_comp,6.729,8.972,E:maj,E:maj/1,E,E,kept,the notes fit
+01_SS2-107-Ab_comp,8.972,11.215,A#:hdim7,A#:7/1,A#dim,A#7,changed,the notes fit another chord
+01_SS2-107-Ab_comp,11.215,13.458,D#:7,"D#:(1,5)/1",D#7,unsure,unsure,no chord fits: a note that names it is missing
+01_SS2-107-Ab_comp,13.458,17.944,G#:min,"G#:(1,5)/1",G#m,unsure,unsure,no chord fits: a note that names it is missing
+01_SS2-107-Ab_comp,17.944,20.187,C#:min,C#:min/1,C#m,C#m,kept,the notes fit
+01_SS2-107-Ab_comp,20.187,22.43,F#:7,"F#:(1,5,#11,b7)/b7",F#7,unsure,unsure,no chord fits: a note that names it is missing
+01_SS2-107-Ab_comp,22.43,24.673,B:maj,"B:(1,5)/1",B,unsure,unsure,no chord fits: a note that names it is missing
+01_SS2-107-Ab_comp,24.673,26.916,E:maj,E:maj/1,E,E,kept,the notes fit
+01_SS2-107-Ab_comp,26.916,29.159,A#:hdim7,A#:7/1,A#dim,unsure,unsure,no chord fits: a note that names it is missing
+01_SS2-107-Ab_comp,29.159,31.402,D#:7,D#:maj/1,D#7,D#,changed,the notes fit another chord
+01_SS2-107-Ab_comp,31.402,35.886,G#:min,"G#:(1,5)/1",G#m,unsure,unsure,no chord fits: a note that names it is missing
+01_SS2-88-F_comp,0.0,2.727,A#:min,A#:min/1,A#m,A#m,kept,the notes fit
+01_SS2-88-F_comp,2.727,5.455,D#:7,"D#:(1,5)/1",D#7,unsure,unsure,no chord fits: a note that names it is missing
+01_SS2-88-F_comp,5.455,8.182,G#:maj,G#:maj/1,G#,G#,kept,the notes fit
+01_SS2-88-F_comp,8.182,10.909,C#:maj,"C#:(1,5)/1",C#,unsure,unsure,no chord fits: a note that names it is missing
+01_SS2-88-F_comp,10.909,13.636,G:hdim7,G:min/1,Gm,unsure,unsure,no chord fits: a note that names it is missing
+01_SS2-88-F_comp,13.636,16.364,C:7,C:maj/3,C7/E,C/E,changed,the notes fit another chord
+01_SS2-88-F_comp,16.364,21.818,F:min,F:min/1,Fm,Fm,kept,the notes fit
+01_SS2-88-F_comp,21.818,24.546,A#:min,A#:min/1,A#m,A#m,kept,the notes fit
+01_SS2-88-F_comp,24.546,27.273,D#:7,D#:maj/5,D#7/A#,unsure,unsure,no chord fits: a note that names it is missing
+01_SS2-88-F_comp,27.273,30.0,G#:maj,G#:maj/1,G#,G#,kept,the notes fit
+01_SS2-88-F_comp,30.0,32.727,C#:maj,C#:maj/1,C#,C#,kept,the notes fit
+01_SS2-88-F_comp,32.727,35.455,G:hdim7,"G:(1,5)/1",Gdim,unsure,unsure,no chord fits: a note that names it is missing
+01_SS2-88-F_comp,35.455,38.182,C:7,"C:(1,5,#11)/b5",C7,unsure,unsure,no chord fits: a note that names it is missing
+01_SS2-88-F_comp,38.182,43.629,F:min,F:min/1,Fm,Fm,kept,the notes fit
+01_SS3-84-Bb_comp,0.0,2.857,A#:maj,A#:maj(*5)/1,A#,A#,kept,the notes fit
+01_SS3-84-Bb_comp,2.857,5.714,F:maj,F:maj/1,F,F,kept,the notes fit
+01_SS3-84-Bb_comp,5.714,8.571,G:min,G:min/1,Gm,Gm,kept,the notes fit
+01_SS3-84-Bb_comp,8.571,11.429,D:min,D:min/1,Dm,unsure,unsure,a note that would change the name sounds only a little
+01_SS3-84-Bb_comp,11.429,14.286,D#:maj,D#:maj/5,D#/A#,D#/A#,kept,the notes fit
+01_SS3-84-Bb_comp,14.286,17.143,A#:maj,A#:maj/1,A#,A#,kept,the notes fit
+01_SS3-84-Bb_comp,17.143,20.0,D#:maj,D#:maj/1,D#,D#,kept,the notes fit
+01_SS3-84-Bb_comp,20.0,22.857,F:maj,F:maj/1,F,F,kept,the notes fit
+01_SS3-84-Bb_comp,22.857,25.714,A#:maj,A#:maj/1,A#,A#,kept,the notes fit
+01_SS3-84-Bb_comp,25.714,28.571,F:maj,F:maj/1,F,F,kept,the notes fit
+01_SS3-84-Bb_comp,28.571,31.429,G:min,G:min/1,Gm,Gm,kept,the notes fit
+01_SS3-84-Bb_comp,31.429,34.286,D:min,D:min/1,Dm,Dm,kept,the notes fit
+01_SS3-84-Bb_comp,34.286,37.143,D#:maj,D#:maj/1,D#,D#,kept,the notes fit
+01_SS3-84-Bb_comp,37.143,40.0,A#:maj,A#:maj/1,A#,A#,kept,the notes fit
+01_SS3-84-Bb_comp,40.0,42.857,D#:maj,D#:maj/1,D#,D#,kept,the notes fit
+01_SS3-84-Bb_comp,42.857,45.708,F:maj,F:maj/1,F,F,kept,the notes fit
+01_SS3-98-C_comp,0.0,2.449,C:maj,C:maj/1,C,C,kept,the notes fit
+01_SS3-98-C_comp,2.449,4.898,G:maj,G:maj(2)/1,G,G,kept,the notes fit
+01_SS3-98-C_comp,4.898,7.347,A:min,A:min/1,Am,Am,kept,the notes fit
+01_SS3-98-C_comp,7.347,9.796,E:min,E:min/1,Em,Em,kept,the notes fit
+01_SS3-98-C_comp,9.796,12.245,F:maj,F:maj/1,F,F,kept,the notes fit
+01_SS3-98-C_comp,12.245,14.694,C:maj,C:maj(#11)/b5,C/F#,C/F#,kept,the notes fit
+01_SS3-98-C_comp,14.694,17.143,F:maj,F:maj/1,F,F,kept,the notes fit
+01_SS3-98-C_comp,17.143,19.592,G:maj,G:maj/1,G,G,kept,the notes fit
+01_SS3-98-C_comp,19.592,22.041,C:maj,C:maj/1,C,C,kept,the notes fit
+01_SS3-98-C_comp,22.041,24.49,G:maj,G:maj/1,G,G,kept,the notes fit
+01_SS3-98-C_comp,24.49,26.939,A:min,A:min/1,Am,Am,kept,the notes fit
+01_SS3-98-C_comp,26.939,29.388,E:min,E:min/1,Em,Em,kept,the notes fit
+01_SS3-98-C_comp,29.388,31.837,F:maj,F:maj/1,F,F,kept,the notes fit
+01_SS3-98-C_comp,31.837,34.286,C:maj,C:maj(11)/4,C/F,C/F,kept,the notes fit
+01_SS3-98-C_comp,34.286,36.735,F:maj,F:maj/1,F,F,kept,the notes fit
+01_SS3-98-C_comp,36.735,39.179,G:maj,G:maj/1,G,G,kept,the notes fit
+02_BN1-129-Eb_comp,0.0,7.442,D#:maj,D#:maj6(*5)/1,D#,unsure,unsure,no chord fits: other notes are played as well
+02_BN1-129-Eb_comp,7.442,11.163,G#:maj,"G#:(1,5,7)/1",G#,unsure,unsure,no chord fits: a note that names it is missing
+02_BN1-129-Eb_comp,11.163,14.884,D#:maj,D#:maj(*5)/1,D#,unsure,unsure,a note that would change the name sounds only a little
+02_BN1-129-Eb_comp,14.884,16.744,A#:maj,"A#:sus4(7,*5)/1",A#sus4,unsure,unsure,no chord fits: other notes are played as well
+02_BN1-129-Eb_comp,16.744,18.605,G#:maj,"G#:(1,5,7)/1",G#,unsure,unsure,no chord fits: a note that names it is missing
+02_BN1-129-Eb_comp,18.605,22.324,D#:maj,D#:maj(*5)/1,D#,D#,kept,the notes fit
+02_BN1-147-Gb_comp,0.0,6.531,F#:maj,F#:maj/1,F#,F#,kept,the notes fit
+02_BN1-147-Gb_comp,6.531,9.796,B:maj,B:maj/1,B,B,kept,the notes fit
+02_BN1-147-Gb_comp,9.796,13.061,F#:maj,F#:maj/1,F#,F#,kept,the notes fit
+02_BN1-147-Gb_comp,13.061,14.694,C#:maj,C#:7/1,C#7,C#7,kept,the notes fit
+02_BN1-147-Gb_comp,14.694,16.326,B:maj,B:maj/1,B,B,kept,the notes fit
+02_BN1-147-Gb_comp,16.326,19.586,F#:maj,F#:maj/1,F#,F#,kept,the notes fit
+02_BN2-131-B_comp,0.0,1.832,E:min,E:min/1,Em,Em,kept,the notes fit
+02_BN2-131-B_comp,1.832,3.664,A:7,A:maj/1,A7,A,changed,the notes fit another chord
+02_BN2-131-B_comp,3.664,5.496,D:maj,D:maj(2)/2,D/E,D/E,kept,the notes fit
+02_BN2-131-B_comp,5.496,7.328,G:maj,G:maj/1,G,G,kept,the notes fit
+02_BN2-131-B_comp,7.328,9.16,C#:hdim7,C#:maj6(#9)/b3,C#dim/E,unsure,unsure,a note that would change the name sounds only a little
+02_BN2-131-B_comp,9.16,10.992,F#:7,"F#:(1,5)/1",F#7,unsure,unsure,no chord fits: a note that names it is missing
+02_BN2-131-B_comp,10.992,14.656,B:min,B:min(4)/4,Bm/E,Bm/E,kept,the notes fit
+02_BN2-131-B_comp,14.656,16.488,E:min,E:min/1,Em,Em,kept,the notes fit
+02_BN2-131-B_comp,16.488,18.321,A:7,A:maj/1,A7,A,changed,the notes fit another chord
+02_BN2-131-B_comp,18.321,20.153,D:maj,D:maj(2)/2,D/E,D/E,kept,the notes fit
+02_BN2-131-B_comp,20.153,21.985,G:maj,G:maj/1,G,G,kept,the notes fit
+02_BN2-131-B_comp,21.985,23.817,C#:hdim7,C#:maj6/1,C#dim,C#,changed,the notes fit another chord
+02_BN2-131-B_comp,23.817,25.649,F#:7,"F#:(1,5)/1",F#7,unsure,unsure,no chord fits: a note that names it is missing
+02_BN2-131-B_comp,25.649,29.306,B:min,B:maj(11)/4,Bm/E,B,changed,the notes fit another chord
+02_BN2-166-Ab_comp,0.0,1.446,C#:min,"C#:(1,5)/1",C#m,Amaj7,changed,the notes fit another chord
+02_BN2-166-Ab_comp,1.446,2.892,F#:7,"F#:7(#9,*5)/b3",F#7/A,unsure,unsure,no chord fits: other notes are played as well
+02_BN2-166-Ab_comp,2.892,4.337,B:maj,B:maj/1,B,B,kept,the notes fit
+02_BN2-166-Ab_comp,4.337,5.783,E:maj,E:maj/1,E,E,kept,the notes fit
+02_BN2-166-Ab_comp,5.783,7.229,A#:hdim7,"A#:(1,5)/1",A#dim,unsure,unsure,no chord fits: a note that names it is missing
+02_BN2-166-Ab_comp,7.229,8.675,D#:7,"D#:(1,5)/1",D#7,unsure,unsure,no chord fits: a note that names it is missing
+02_BN2-166-Ab_comp,8.675,11.566,G#:min,"G#:(1,5,7)/1",G#m,unsure,unsure,no chord fits: a note that names it is missing
+02_BN2-166-Ab_comp,11.566,13.012,C#:min,C#:maj(#9)/b3,C#m/E,C#,changed,the notes fit another chord
+02_BN2-166-Ab_comp,13.012,14.458,F#:7,F#:maj6(*5)/1,F#7,unsure,unsure,the notes fit another root that is not the lowest note
+02_BN2-166-Ab_comp,14.458,15.904,B:maj,B:maj/1,B,B,kept,the notes fit
+02_BN2-166-Ab_comp,15.904,17.349,E:maj,E:maj/1,E,E,kept,the notes fit
+02_BN2-166-Ab_comp,17.349,18.795,A#:hdim7,"A#:(1,5)/1",A#dim,A#sus4,changed,the notes fit another chord
+02_BN2-166-Ab_comp,18.795,20.241,D#:7,"D#:(1,5)/1",D#7,unsure,unsure,no chord fits: a note that names it is missing
+02_BN2-166-Ab_comp,20.241,23.13,G#:min,"G#:(1,5)/1",G#m,unsure,unsure,no chord fits: a note that names it is missing
+02_BN3-119-G_comp,0.0,2.017,G:maj,G:maj/1,G,G,kept,the notes fit
+02_BN3-119-G_comp,2.017,4.034,D:maj,D:maj/5,D/A,unsure,unsure,a note that would change the name sounds only a little
+02_BN3-119-G_comp,4.034,6.05,E:min,E:min/1,Em,Em7,changed,the notes fit another chord
+02_BN3-119-G_comp,6.05,8.067,B:min,B:min/1,Bm,Bm,kept,the notes fit
+02_BN3-119-G_comp,8.067,10.084,C:maj,C:maj/1,C,C,kept,the notes fit
+02_BN3-119-G_comp,10.084,12.101,G:maj,G:maj/1,G,G,kept,the notes fit
+02_BN3-119-G_comp,12.101,14.118,C:maj,C:maj/1,C,unsure,unsure,a note that would change the name sounds only a little
+02_BN3-119-G_comp,14.118,16.134,D:maj,"D:(1,5)/5",D,unsure,unsure,no chord fits: a note that names it is missing
+02_BN3-119-G_comp,16.134,18.151,G:maj,G:maj/1,G,G,kept,the notes fit
+02_BN3-119-G_comp,18.151,20.168,D:maj,D:maj/5,D/A,D/A,kept,the notes fit
+02_BN3-119-G_comp,20.168,22.185,E:min,E:min/1,Em,unsure,unsure,a note that would change the name sounds only a little
+02_BN3-119-G_comp,22.185,24.202,B:min,B:min(4)/1,Bm,unsure,unsure,no chord fits: other notes are played as well
+02_BN3-119-G_comp,24.202,26.218,C:maj,C:maj/1,C,C,kept,the notes fit
+02_BN3-119-G_comp,26.218,28.235,G:maj,G:maj/1,G,G,kept,the notes fit
+02_BN3-119-G_comp,28.235,30.252,C:maj,C:maj/1,C,C,kept,the notes fit
+02_BN3-119-G_comp,30.252,32.263,D:maj,D:maj/1,D,D,kept,the notes fit
+02_BN3-154-E_comp,0.0,1.558,E:maj,E:maj/1,E,E,kept,the notes fit
+02_BN3-154-E_comp,1.558,3.117,B:maj,B:maj(11)/4,B/E,unsure,unsure,no chord fits: other notes are played as well
+02_BN3-154-E_comp,3.117,4.675,C#:min,C#:min/1,C#m,C#m,kept,the notes fit
+02_BN3-154-E_comp,4.675,6.234,G#:min,G#:min/1,G#m,G#m,kept,the notes fit
+02_BN3-154-E_comp,6.234,7.792,A:maj,A:maj/1,A,A,kept,the notes fit
+02_BN3-154-E_comp,7.792,9.351,E:maj,E:maj/1,E,E,kept,the notes fit
+02_BN3-154-E_comp,9.351,10.909,A:maj,A:maj6/1,A,A,kept,the notes fit
+02_BN3-154-E_comp,10.909,12.467,B:maj,B:maj/1,B,B,kept,the notes fit
+02_BN3-154-E_comp,12.467,14.026,E:maj,E:maj/1,E,E,kept,the notes fit
+02_BN3-154-E_comp,14.026,15.584,B:maj,B:maj(11)/4,B/E,unsure,unsure,no chord fits: other notes are played as well
+02_BN3-154-E_comp,15.584,17.143,C#:min,C#:min/1,C#m,C#m,kept,the notes fit
+02_BN3-154-E_comp,17.143,18.701,G#:min,G#:min/1,G#m,G#m,kept,the notes fit
+02_BN3-154-E_comp,18.701,20.26,A:maj,A:maj/1,A,unsure,unsure,no chord fits: other notes are played as well
+02_BN3-154-E_comp,20.26,21.818,E:maj,E:sus4/1,Esus4,Esus4,kept,the notes fit
+02_BN3-154-E_comp,21.818,23.377,A:maj,A:maj/5,A/E,A/E,kept,the notes fit
+02_BN3-154-E_comp,23.377,24.932,B:maj,B:maj/1,B,B,kept,the notes fit
+02_Funk1-114-Ab_comp,0.0,8.421,G#:maj,G#:maj/1,G#,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk1-114-Ab_comp,8.421,12.632,C#:maj,"C#:(1,5)/1",C#,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk1-114-Ab_comp,12.632,16.842,G#:maj,"G#:(1,5)/1",G#,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk1-114-Ab_comp,16.842,18.947,D#:maj,"D#:(1,5)/1",D#,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk1-114-Ab_comp,18.947,21.053,C#:maj,"C#:(1,5)/1",C#,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk1-114-Ab_comp,21.053,25.258,G#:maj,"G#:(1,5)/1",G#,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk1-97-C_comp,0.0,9.897,C:maj,C:sus4/4,Csus4/F,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk1-97-C_comp,9.897,14.845,F:maj,"F:(1,5)/1",F,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk1-97-C_comp,14.845,19.794,C:maj,C:maj/3,C/E,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk1-97-C_comp,19.794,22.268,G:maj,"G:(1,5)/1",G,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk1-97-C_comp,22.268,24.742,F:maj,"F:(1,5)/1",F,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk1-97-C_comp,24.742,29.688,C:maj,"C:(1,5)/1",C,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk2-108-Eb_comp,0.0,2.222,G#:min,"G#:(1,5)/1",G#m,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk2-108-Eb_comp,2.222,4.444,C#:7,"C#:(1,5)/1",C#7,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk2-108-Eb_comp,4.444,6.667,F#:maj,"F#:(1,5)/1",F#,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk2-108-Eb_comp,6.667,8.889,B:maj,"B:(1,5)/1",B,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk2-108-Eb_comp,8.889,11.111,F:hdim7,"F:(1,5)/1",Fdim,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk2-108-Eb_comp,11.111,13.333,A#:7,A#:maj/1,A#7,A#,changed,the notes fit another chord
+02_Funk2-108-Eb_comp,13.333,17.778,D#:min,"D#:(1,5)/1",D#m,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk2-108-Eb_comp,17.778,20.0,G#:min,G#:sus4/1,G#m,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk2-108-Eb_comp,20.0,22.222,C#:7,C#:maj/1,C#7,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk2-108-Eb_comp,22.222,24.444,F#:maj,F#:sus4/1,F#sus4,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk2-108-Eb_comp,24.444,26.667,B:maj,"B:(1,5)/1",B,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk2-108-Eb_comp,26.667,28.889,F:hdim7,"F:(1,b5)/1",Fdim,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk2-108-Eb_comp,28.889,31.111,A#:7,"A#:(1,5,#11)/b5",A#7,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk2-108-Eb_comp,31.111,35.548,D#:min,"D#:(1,5)/1",D#m,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk2-119-G_comp,0.0,2.017,C:min,C:minmaj7/1,Cm,Cm,kept,the notes fit
+02_Funk2-119-G_comp,2.017,4.034,F:7,"F:(1,5)/1",F7,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk2-119-G_comp,4.034,6.05,A#:maj,A#:maj/1,A#,A#,kept,the notes fit
+02_Funk2-119-G_comp,6.05,8.067,D#:maj,"D#:(1,5,b9)/b2",D#,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk2-119-G_comp,8.067,10.084,A:hdim7,"A:(1,5)/1",Adim,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk2-119-G_comp,10.084,12.101,D:7,"D:(1,5)/1",D7,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk2-119-G_comp,12.101,16.134,G:min,"G:(1,5)/1",Gm,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk2-119-G_comp,16.134,18.151,C:min,"C:(1,5)/1",Cm,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk2-119-G_comp,18.151,20.168,F:7,"F:(1,5,7,#11)/7",F7,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk2-119-G_comp,20.168,22.185,A#:maj,"A#:(1,5)/5",A#,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk2-119-G_comp,22.185,24.202,D#:maj,"D#:(1,5)/1",D#,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk2-119-G_comp,24.202,26.218,A:hdim7,A:sus2(*5)/1,Adim,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk2-119-G_comp,26.218,28.235,D:7,D:sus2/2,Dsus2/E,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk2-119-G_comp,28.235,32.263,G:min,"G:(1,5)/1",Gm,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk3-112-C#_comp,0.0,2.143,C#:maj,C#:min7/b3,C#/E,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk3-112-C#_comp,2.143,4.286,G#:maj,G#:min/1,G#,G#m,changed,the notes fit another chord
+02_Funk3-112-C#_comp,4.286,6.429,A#:min,"A#:(1,5)/1",A#m,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk3-112-C#_comp,6.429,8.571,F:min,"F:(1,5)/1",Fm,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk3-112-C#_comp,8.571,10.714,F#:maj,"F#:(1,5)/1",F#,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk3-112-C#_comp,10.714,12.857,C#:maj,"C#:(1,5)/1",C#,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk3-112-C#_comp,12.857,15.0,F#:maj,"F#:(1,5)/1",F#,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk3-112-C#_comp,15.0,17.143,G#:maj,"G#:(1,5)/1",G#,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk3-112-C#_comp,17.143,19.286,C#:maj,"C#:(1,5)/1",C#,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk3-112-C#_comp,19.286,21.429,G#:maj,"G#:(1,5)/1",G#,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk3-112-C#_comp,21.429,23.571,A#:min,"A#:(1,5)/1",A#m,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk3-112-C#_comp,23.571,25.714,F:min,"F:(1,5)/1",Fm,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk3-112-C#_comp,25.714,27.857,F#:maj,"F#:(1,5)/1",F#,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk3-112-C#_comp,27.857,30.0,C#:maj,"C#:(1,5,b7)/1",C#,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk3-112-C#_comp,30.0,32.143,F#:maj,"F#:(1,5)/1",F#,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk3-112-C#_comp,32.143,34.284,G#:maj,"G#:(1,5)/1",G#,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk3-98-A_comp,0.0,2.449,A:maj,"A:(1,5)/1",A,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk3-98-A_comp,2.449,4.898,E:maj,"E:(1,5)/1",E,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk3-98-A_comp,4.898,7.347,F#:min,"F#:(1,5)/1",F#m,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk3-98-A_comp,7.347,9.796,C#:min,"C#:(1,5)/1",C#m,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk3-98-A_comp,9.796,12.245,D:maj,D:maj/5,D/A,D/A,kept,the notes fit
+02_Funk3-98-A_comp,12.245,14.694,A:maj,"A:(1,5)/1",A,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk3-98-A_comp,14.694,17.143,D:maj,"D:(1,5)/1",D,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk3-98-A_comp,17.143,19.592,E:maj,"E:(1,5)/1",E,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk3-98-A_comp,19.592,22.041,A:maj,"A:(1,5)/5",A,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk3-98-A_comp,22.041,24.49,E:maj,"E:(1,5)/1",E,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk3-98-A_comp,24.49,26.939,F#:min,"F#:(1,5)/1",F#m,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk3-98-A_comp,26.939,29.388,C#:min,"C#:(1,5)/1",C#m,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk3-98-A_comp,29.388,31.837,D:maj,"D:(1,5,2,4)/2",D,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk3-98-A_comp,31.837,34.286,A:maj,"A:(1,5)/1",A,unsure,unsure,no chord fits: a note that names it is missing
+02_Funk3-98-A_comp,34.286,36.735,D:maj,D:sus2(6)/2,Dsus2/E,unsure,unsure,the notes fit another root that is not the lowest note
+02_Funk3-98-A_comp,36.735,39.179,E:maj,"E:(1,5)/1",E,unsure,unsure,no chord fits: a note that names it is missing
+02_Jazz1-130-D_comp,0.0,7.385,D:maj,D:maj/1,D,D,kept,the notes fit
+02_Jazz1-130-D_comp,7.385,11.077,G:maj,G:maj/1,G,G,kept,the notes fit
+02_Jazz1-130-D_comp,11.077,14.769,D:maj,D:maj/1,D,D,kept,the notes fit
+02_Jazz1-130-D_comp,14.769,16.615,A:maj,A:aug(13)/1,Aaug,unsure,unsure,no chord fits: other notes are played as well
+02_Jazz1-130-D_comp,16.615,18.462,G:maj,G:maj/1,G,G,kept,the notes fit
+02_Jazz1-130-D_comp,18.462,22.147,D:maj,D:maj/1,D,D,kept,the notes fit
+02_Jazz1-200-B_comp,0.0,4.8,B:maj,B:maj/1,B,B,kept,the notes fit
+02_Jazz1-200-B_comp,4.8,7.2,E:maj,"E:(1,5)/1",E,unsure,unsure,no chord fits: a note that names it is missing
+02_Jazz1-200-B_comp,7.2,9.6,B:maj,B:maj(11)/4,B/E,B/E,kept,the notes fit
+02_Jazz1-200-B_comp,9.6,10.8,F#:maj,"F#:(1,5)/1",F#,unsure,unsure,no chord fits: a note that names it is missing
+02_Jazz1-200-B_comp,10.8,12.0,E:maj,"E:(1,5)/1",E,unsure,unsure,no chord fits: a note that names it is missing
+02_Jazz1-200-B_comp,12.0,14.4,B:maj,B:maj(#11)/b5,B/F,B/F,kept,the notes fit
+02_Jazz2-110-Bb_comp,0.0,2.182,D#:min,D#:min(b9)/b2,D#m/E,D#m/E,kept,the notes fit
+02_Jazz2-110-Bb_comp,2.182,4.364,G#:7,G#:maj/1,G#7,G#,changed,the notes fit another chord
+02_Jazz2-110-Bb_comp,4.364,6.545,C#:maj,C#:min/1,C#,unsure,unsure,no chord fits: other notes are played as well
+02_Jazz2-110-Bb_comp,6.545,8.727,F#:maj,F#:maj/1,F#,F#,kept,the notes fit
+02_Jazz2-110-Bb_comp,8.727,10.909,C:hdim7,C:maj(#9)/3,Cdim/E,Cm,changed,the notes fit another chord
+02_Jazz2-110-Bb_comp,10.909,13.091,F:7,F:maj/1,F7,Fmaj7/E,changed,the notes fit another chord
+02_Jazz2-110-Bb_comp,13.091,17.454,A#:min,A#:min(#11)/b5,A#m/E,A#m/E,kept,the notes fit
+02_Jazz2-110-Bb_comp,17.454,19.636,D#:min,D#:min/1,D#m,D#m,kept,the notes fit
+02_Jazz2-110-Bb_comp,19.636,21.818,G#:7,G#:maj/1,G#7,G#,changed,the notes fit another chord
+02_Jazz2-110-Bb_comp,21.818,24.0,C#:maj,C#:maj/1,C#,C#,kept,the notes fit
+02_Jazz2-110-Bb_comp,24.0,26.182,F#:maj,F#:maj/1,F#,F#,kept,the notes fit
+02_Jazz2-110-Bb_comp,26.182,28.364,C:hdim7,C:min/1,Cm,Cm,kept,the notes fit
+02_Jazz2-110-Bb_comp,28.364,30.546,F:7,F:maj/1,F7,F,changed,the notes fit another chord
+02_Jazz2-110-Bb_comp,30.546,34.903,A#:min,A#:min/5,A#m/F,A#m/F,kept,the notes fit
+02_Jazz2-187-F#_comp,0.0,1.283,B:min,B:min/1,Bm,unsure,unsure,no chord fits: a note that names it is missing
+02_Jazz2-187-F#_comp,1.283,2.567,E:7,"E:(1,5)/1",E7,unsure,unsure,no chord fits: a note that names it is missing
+02_Jazz2-187-F#_comp,2.567,3.85,A:maj,"A:(1,5)/1",A,unsure,unsure,no chord fits: a note that names it is missing
+02_Jazz2-187-F#_comp,3.85,5.134,D:maj,"D:(1,5)/1",D,unsure,unsure,no chord fits: a note that names it is missing
+02_Jazz2-187-F#_comp,5.134,6.417,G#:hdim7,"G#:(1,5)/1",G#dim,unsure,unsure,no chord fits: a note that names it is missing
+02_Jazz2-187-F#_comp,6.417,7.7,C#:7,"C#:(1,5)/1",C#7,unsure,unsure,no chord fits: a note that names it is missing
+02_Jazz2-187-F#_comp,7.7,10.267,F#:min,F#:sus4(b9)/1,F#m,unsure,unsure,no chord fits: a note that names it is missing
+02_Jazz2-187-F#_comp,10.267,11.551,B:min,"B:min(4,*5)/4",Bm/E,Bm/E,kept,the notes fit
+02_Jazz2-187-F#_comp,11.551,12.834,E:7,E:maj/1,E7,E,changed,the notes fit another chord
+02_Jazz2-187-F#_comp,12.834,14.118,A:maj,"A:(1,5)/1",A,unsure,unsure,no chord fits: a note that names it is missing
+02_Jazz2-187-F#_comp,14.118,15.401,D:maj,"D:(1,5)/1",D,unsure,unsure,no chord fits: a note that names it is missing
+02_Jazz2-187-F#_comp,15.401,16.684,G#:hdim7,"G#:(1,5)/1",G#dim,unsure,unsure,no chord fits: a note that names it is missing
+02_Jazz2-187-F#_comp,16.684,17.968,C#:7,C#:maj/1,C#7,C#,changed,the notes fit another chord
+02_Jazz2-187-F#_comp,17.968,20.532,F#:min,"F#:(1,5)/1",F#m,unsure,unsure,no chord fits: a note that names it is missing
+02_Jazz3-137-Eb_comp,0.0,1.752,D#:maj,"D#:(1,5)/1",D#,unsure,unsure,no chord fits: a note that names it is missing
+02_Jazz3-137-Eb_comp,1.752,3.504,A#:maj,"A#:(1,5)/1",A#,unsure,unsure,no chord fits: a note that names it is missing
+02_Jazz3-137-Eb_comp,3.504,5.255,C:min,"C:(1,5)/1",Cm,unsure,unsure,no chord fits: a note that names it is missing
+02_Jazz3-137-Eb_comp,5.255,7.007,G:min,"G:(1,5)/1",Gm,unsure,unsure,no chord fits: a note that names it is missing
+02_Jazz3-137-Eb_comp,7.007,8.759,G#:maj,"G#:(1,5)/1",G#,unsure,unsure,no chord fits: a note that names it is missing
+02_Jazz3-137-Eb_comp,8.759,10.511,D#:maj,"D#:(1,5)/1",D#,unsure,unsure,no chord fits: a note that names it is missing
+02_Jazz3-137-Eb_comp,10.511,12.263,G#:maj,"G#:(1,5)/1",G#,unsure,unsure,no chord fits: a note that names it is missing
+02_Jazz3-137-Eb_comp,12.263,14.015,A#:maj,A#:sus4(*5)/1,A#sus4,unsure,unsure,no chord fits: a note that names it is missing
+02_Jazz3-137-Eb_comp,14.015,15.766,D#:maj,"D#:(1,5)/1",D#,unsure,unsure,no chord fits: a note that names it is missing
+02_Jazz3-137-Eb_comp,15.766,17.518,A#:maj,"A#:(1,5,6)/1",A#,unsure,unsure,no chord fits: a note that names it is missing
+02_Jazz3-137-Eb_comp,17.518,19.27,C:min,"C:(1,5)/1",Cm,unsure,unsure,no chord fits: a note that names it is missing
+02_Jazz3-137-Eb_comp,19.27,21.022,G:min,"G:(1,5)/1",Gm,unsure,unsure,no chord fits: a note that names it is missing
+02_Jazz3-137-Eb_comp,21.022,22.774,G#:maj,"G#:(1,5)/1",G#,unsure,unsure,no chord fits: a note that names it is missing
+02_Jazz3-137-Eb_comp,22.774,24.526,D#:maj,"D#:(1,5,b9)/b2",D#,unsure,unsure,no chord fits: a note that names it is missing
+02_Jazz3-137-Eb_comp,24.526,26.277,G#:maj,"G#:(1,5)/1",G#,unsure,unsure,no chord fits: a note that names it is missing
+02_Jazz3-137-Eb_comp,26.277,28.023,A#:maj,"A#:(1,5)/1",A#,unsure,unsure,no chord fits: a note that names it is missing
+02_Jazz3-150-C_comp,0.0,1.6,C:maj,C:maj/1,C,C,kept,the notes fit
+02_Jazz3-150-C_comp,1.6,3.2,G:maj,G:maj/1,G,G,kept,the notes fit
+02_Jazz3-150-C_comp,3.2,4.8,A:min,A:min/1,Am,Am,kept,the notes fit
+02_Jazz3-150-C_comp,4.8,6.4,E:min,E:maj/1,Em,E,changed,the notes fit another chord
+02_Jazz3-150-C_comp,6.4,8.0,F:maj,F:maj(#11)/1,F,unsure,unsure,no chord fits: other notes are played as well
+02_Jazz3-150-C_comp,8.0,9.6,C:maj,C:maj(#9)/b3,C/D#,C/D#,kept,the notes fit
+02_Jazz3-150-C_comp,9.6,11.2,F:maj,F:maj/1,F,F,kept,the notes fit
+02_Jazz3-150-C_comp,11.2,12.8,G:maj,G:maj/1,G,G,kept,the notes fit
+02_Jazz3-150-C_comp,12.8,14.4,C:maj,C:maj/1,C,C,kept,the notes fit
+02_Jazz3-150-C_comp,14.4,16.0,G:maj,G:maj/1,G,G,kept,the notes fit
+02_Jazz3-150-C_comp,16.0,17.6,A:min,A:min/1,Am,unsure,unsure,the notes fit another root that is not the lowest note
+02_Jazz3-150-C_comp,17.6,19.2,E:min,E:maj/1,Em,E,changed,the notes fit another chord
+02_Jazz3-150-C_comp,19.2,20.8,F:maj,F:maj(#11)/1,F,unsure,unsure,no chord fits: other notes are played as well
+02_Jazz3-150-C_comp,20.8,22.4,C:maj,C:maj/5,C/G,C/G,kept,the notes fit
+02_Jazz3-150-C_comp,22.4,24.0,F:maj,F:maj/1,F,F,kept,the notes fit
+02_Jazz3-150-C_comp,24.0,25.6,G:maj,G:maj/1,G,G,kept,the notes fit
+02_Rock1-130-A_comp,0.0,7.385,A:maj,A:maj6/1,A,A,kept,the notes fit
+02_Rock1-130-A_comp,7.385,11.077,D:maj,D:maj/5,D/A,D/A,kept,the notes fit
+02_Rock1-130-A_comp,11.077,14.769,A:maj,A:maj/1,A,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock1-130-A_comp,14.769,16.615,E:maj,E:sus4(b7)/1,Esus4,Esus4,kept,the notes fit
+02_Rock1-130-A_comp,16.615,18.462,D:maj,D:sus2/2,Dsus2/E,unsure,unsure,two names fit the same notes
+02_Rock1-130-A_comp,18.462,22.147,A:maj,A:maj/5,A/E,A/E,kept,the notes fit
+02_Rock1-90-C#_comp,0.0,10.667,C#:maj,"C#:(1,5)/1",C#,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock1-90-C#_comp,10.667,16.0,F#:maj,"F#:(1,5)/1",F#,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock1-90-C#_comp,16.0,21.333,C#:maj,"C#:(1,5)/1",C#,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock1-90-C#_comp,21.333,24.0,G#:maj,"G#:(1,5,b7)/1",G#,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock1-90-C#_comp,24.0,26.667,F#:maj,F#:sus2/2,F#sus2/G#,unsure,unsure,two names fit the same notes
+02_Rock1-90-C#_comp,26.667,32.0,C#:maj,C#:maj/1,C#,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock2-142-D_comp,0.0,1.69,G:min,"G:(1,5)/1",Gm,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock2-142-D_comp,1.69,3.38,C:7,"C:(1,5)/1",C7,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock2-142-D_comp,3.38,5.07,F:maj,"F:(1,5)/1",F,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock2-142-D_comp,5.07,6.761,A#:maj,"A#:(1,6)/6",A#,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock2-142-D_comp,6.761,8.451,E:hdim7,"E:(1,5)/1",Edim,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock2-142-D_comp,8.451,10.141,A:7,"A:(1,5,b7)/1",A7,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock2-142-D_comp,10.141,13.521,D:min,D:min/5,Dm/A,Dm/A,kept,the notes fit
+02_Rock2-142-D_comp,13.521,15.211,G:min,"G:(1,5)/1",Gm,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock2-142-D_comp,15.211,16.901,C:7,C:maj/3,C7/E,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock2-142-D_comp,16.901,18.591,F:maj,"F:(1,5)/1",F,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock2-142-D_comp,18.591,20.282,A#:maj,"A#:(1,5,#11)/b5",A#,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock2-142-D_comp,20.282,21.972,E:hdim7,E:7/1,Edim,E7,changed,the notes fit another chord
+02_Rock2-142-D_comp,21.972,23.662,A:7,"A:(1,5)/1",A7,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock2-142-D_comp,23.662,27.042,D:min,D:min/5,Dm/A,Dm/A,kept,the notes fit
+02_Rock2-85-F_comp,0.0,2.824,A#:min,"A#:(1,5)/1",A#m,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock2-85-F_comp,2.824,5.647,D#:7,D#:sus2(b7)/1,D#sus2,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock2-85-F_comp,5.647,8.471,G#:maj,G#:sus2/1,G#sus2,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock2-85-F_comp,8.471,11.294,C#:maj,"C#:(1,5,#11)/b5",C#,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock2-85-F_comp,11.294,14.118,G:hdim7,G:7/1,Gdim,G7,changed,the notes fit another chord
+02_Rock2-85-F_comp,14.118,16.941,C:7,C:sus2/5,Csus2/G,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock2-85-F_comp,16.941,22.588,F:min,F:sus2/5,Fm/C,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock2-85-F_comp,22.588,25.412,A#:min,A#:maj/1,A#m,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock2-85-F_comp,25.412,28.235,D#:7,D#:maj(2)/3,D#7/G,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock2-85-F_comp,28.235,31.059,G#:maj,"G#:(1,5)/1",G#,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock2-85-F_comp,31.059,33.882,C#:maj,"C#:(1,5,#11)/b5",C#,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock2-85-F_comp,33.882,36.706,G:hdim7,G:7/1,Gdim,G7,changed,the notes fit another chord
+02_Rock2-85-F_comp,36.706,39.529,C:7,"C:(1,5)/5",C7,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock2-85-F_comp,39.529,45.173,F:min,F:min/5,Fm/C,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock3-117-Bb_comp,0.0,2.051,A#:maj,A#:maj/1,A#,unsure,unsure,no chord fits: other notes are played as well
+02_Rock3-117-Bb_comp,2.051,4.103,F:maj,"F:(1,5)/1",F,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock3-117-Bb_comp,4.103,6.154,G:min,"G:(1,5)/1",Gm,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock3-117-Bb_comp,6.154,8.205,D:min,"D:(1,5)/1",Dm,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock3-117-Bb_comp,8.205,10.256,D#:maj,D#:maj/1,D#,D#,kept,the notes fit
+02_Rock3-117-Bb_comp,10.256,12.308,A#:maj,A#:maj/1,A#,A#,kept,the notes fit
+02_Rock3-117-Bb_comp,12.308,14.359,D#:maj,"D#:(1,5)/1",D#,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock3-117-Bb_comp,14.359,16.41,F:maj,F:maj/1,F,F,kept,the notes fit
+02_Rock3-117-Bb_comp,16.41,18.462,A#:maj,"A#:(1,5,#11)/b5",A#,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock3-117-Bb_comp,18.462,20.513,F:maj,"F:(1,5)/1",F,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock3-117-Bb_comp,20.513,22.564,G:min,"G:(1,5)/1",Gm,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock3-117-Bb_comp,22.564,24.615,D:min,"D:(1,5)/1",Dm,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock3-117-Bb_comp,24.615,26.667,D#:maj,"D#:(1,5)/1",D#,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock3-117-Bb_comp,26.667,28.718,A#:maj,"A#:(1,5)/1",A#,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock3-117-Bb_comp,28.718,30.769,D#:maj,"D#:(1,5)/1",D#,unsure,unsure,no chord fits: a note that names it is missing
+02_Rock3-117-Bb_comp,30.769,32.816,F:maj,F:maj/1,F,F,kept,the notes fit
+02_Rock3-148-C_comp,0.0,1.622,C:maj,C:maj/1,C,C,kept,the notes fit
+02_Rock3-148-C_comp,1.622,3.243,G:maj,G:maj/1,G,G,kept,the notes fit
+02_Rock3-148-C_comp,3.243,4.865,A:min,A:min/5,Am/E,Am/E,kept,the notes fit
+02_Rock3-148-C_comp,4.865,6.487,E:min,E:maj/1,Em,E,changed,the notes fit another chord
+02_Rock3-148-C_comp,6.487,8.108,F:maj,F:maj7(#11)/1,Fmaj7,unsure,unsure,no chord fits: other notes are played as well
+02_Rock3-148-C_comp,8.108,9.73,C:maj,C:maj(11)/4,C/F,C/F,kept,the notes fit
+02_Rock3-148-C_comp,9.73,11.351,F:maj,F:maj(#11)/1,F,unsure,unsure,no chord fits: other notes are played as well
+02_Rock3-148-C_comp,11.351,12.973,G:maj,G:maj/1,G,G,kept,the notes fit
+02_Rock3-148-C_comp,12.973,14.595,C:maj,C:maj/1,C,C,kept,the notes fit
+02_Rock3-148-C_comp,14.595,16.216,G:maj,G:maj/1,G,unsure,unsure,a note that would change the name sounds only a little
+02_Rock3-148-C_comp,16.216,17.838,A:min,A:min/5,Am/E,Am/E,kept,the notes fit
+02_Rock3-148-C_comp,17.838,19.459,E:min,E:maj/1,Em,E,changed,the notes fit another chord
+02_Rock3-148-C_comp,19.459,21.081,F:maj,F:maj(#11)/1,F,unsure,unsure,no chord fits: other notes are played as well
+02_Rock3-148-C_comp,21.081,22.703,C:maj,C:maj(11)/4,C/F,unsure,unsure,no chord fits: other notes are played as well
+02_Rock3-148-C_comp,22.703,24.324,F:maj,F:maj/1,F,F,kept,the notes fit
+02_Rock3-148-C_comp,24.324,25.941,G:maj,G:maj/1,G,G,kept,the notes fit
+02_SS1-100-C#_comp,0.0,9.6,C#:maj,C#:maj/1,C#,C#,kept,the notes fit
+02_SS1-100-C#_comp,9.6,14.4,F#:maj,F#:maj/1,F#,F#,kept,the notes fit
+02_SS1-100-C#_comp,14.4,19.2,C#:maj,C#:maj/1,C#,unsure,unsure,a note that would change the name sounds only a little
+02_SS1-100-C#_comp,19.2,21.6,G#:maj,G#:maj/1,G#,G#,kept,the notes fit
+02_SS1-100-C#_comp,21.6,24.0,F#:maj,F#:maj/1,F#,F#add9,changed,the notes fit another chord
+02_SS1-100-C#_comp,24.0,28.8,C#:maj,C#:maj/3,C#/F,unsure,unsure,a note that would change the name sounds only a little
+02_SS1-68-E_comp,0.0,14.118,E:maj,E:maj/1,E,E,kept,the notes fit
+02_SS1-68-E_comp,14.118,21.177,A:maj,A:maj/1,A,A,kept,the notes fit
+02_SS1-68-E_comp,21.177,28.235,E:maj,"E:(1,5)/1",E,unsure,unsure,no chord fits: a note that names it is missing
+02_SS1-68-E_comp,28.235,31.765,B:maj,"B:(1,5)/1",B,unsure,unsure,no chord fits: a note that names it is missing
+02_SS1-68-E_comp,31.765,35.294,A:maj,A:maj/1,A,A,kept,the notes fit
+02_SS1-68-E_comp,35.294,42.346,E:maj,"E:(1,5)/1",E,unsure,unsure,no chord fits: a note that names it is missing
+02_SS2-107-Ab_comp,0.0,2.243,C#:min,C#:maj/3,C#m/F,unsure,unsure,no chord fits: a note that names it is missing
+02_SS2-107-Ab_comp,2.243,4.486,F#:7,"F#:(1,5,6)/1",F#7,unsure,unsure,the notes fit another root that is not the lowest note
+02_SS2-107-Ab_comp,4.486,6.729,B:maj,"B:(1,5,#11)/b5",B,unsure,unsure,no chord fits: a note that names it is missing
+02_SS2-107-Ab_comp,6.729,8.972,E:maj,"E:(1,5,b9)/b2",E,unsure,unsure,no chord fits: a note that names it is missing
+02_SS2-107-Ab_comp,8.972,11.215,A#:hdim7,A#:min7(*5)/1,A#m7,A#m,changed,the notes fit another chord
+02_SS2-107-Ab_comp,11.215,13.458,D#:7,"D#:(1,5)/1",D#7,unsure,unsure,no chord fits: a note that names it is missing
+02_SS2-107-Ab_comp,13.458,17.944,G#:min,"G#:7(#9,*5)/1",G#m,unsure,unsure,no chord fits: other notes are played as well
+02_SS2-107-Ab_comp,17.944,20.187,C#:min,"C#:(1,5)/1",C#m,unsure,unsure,no chord fits: a note that names it is missing
+02_SS2-107-Ab_comp,20.187,22.43,F#:7,"F#:(1,5)/1",F#7,unsure,unsure,no chord fits: a note that names it is missing
+02_SS2-107-Ab_comp,22.43,24.673,B:maj,B:maj(#11)/b5,B/F,unsure,unsure,no chord fits: other notes are played as well
+02_SS2-107-Ab_comp,24.673,26.916,E:maj,E:maj/1,E,unsure,unsure,no chord fits: a note that names it is missing
+02_SS2-107-Ab_comp,26.916,29.159,A#:hdim7,"A#:(1,5)/1",A#dim,unsure,unsure,no chord fits: a note that names it is missing
+02_SS2-107-Ab_comp,29.159,31.402,D#:7,"D#:(1,5)/1",D#7,unsure,unsure,no chord fits: a note that names it is missing
+02_SS2-107-Ab_comp,31.402,35.886,G#:min,"G#:(1,5)/1",G#m,unsure,unsure,no chord fits: a note that names it is missing
+02_SS2-88-F_comp,0.0,2.727,A#:min,"A#:(1,5)/1",A#m,unsure,unsure,no chord fits: a note that names it is missing
+02_SS2-88-F_comp,2.727,5.455,D#:7,"D#:(1,5)/1",D#7,unsure,unsure,no chord fits: a note that names it is missing
+02_SS2-88-F_comp,5.455,8.182,G#:maj,"G#:(1,5)/1",G#,unsure,unsure,no chord fits: a note that names it is missing
+02_SS2-88-F_comp,8.182,10.909,C#:maj,C#:maj/1,C#,C#,kept,the notes fit
+02_SS2-88-F_comp,10.909,13.636,G:hdim7,G:min7(*5)/1,Gm7,Gm7,kept,the notes fit
+02_SS2-88-F_comp,13.636,16.364,C:7,C:maj/1,C7,C,changed,the notes fit another chord
+02_SS2-88-F_comp,16.364,21.818,F:min,"F:(1,5)/1",Fm,unsure,unsure,no chord fits: a note that names it is missing
+02_SS2-88-F_comp,21.818,24.546,A#:min,"A#:(1,5)/5",A#m,unsure,unsure,no chord fits: a note that names it is missing
+02_SS2-88-F_comp,24.546,27.273,D#:7,D#:maj(b9)/b2,D#7/E,unsure,unsure,no chord fits: a note that names it is missing
+02_SS2-88-F_comp,27.273,30.0,G#:maj,"G#:(1,5)/1",G#,unsure,unsure,no chord fits: a note that names it is missing
+02_SS2-88-F_comp,30.0,32.727,C#:maj,C#:maj(#9)/b3,C#/E,C#/E,kept,the notes fit
+02_SS2-88-F_comp,32.727,35.455,G:hdim7,G:min7(*5)/1,Gm7,Gm7,kept,the notes fit
+02_SS2-88-F_comp,35.455,38.182,C:7,C:maj/3,C7/E,unsure,unsure,no chord fits: a note that names it is missing
+02_SS2-88-F_comp,38.182,43.629,F:min,F:min/1,Fm,Fm,kept,the notes fit
+02_SS3-84-Bb_comp,0.0,2.857,A#:maj,A#:maj/1,A#,A#,kept,the notes fit
+02_SS3-84-Bb_comp,2.857,5.714,F:maj,F:maj7/7,Fmaj7/E,F,changed,the notes fit another chord
+02_SS3-84-Bb_comp,5.714,8.571,G:min,"G:(1,5)/1",Gm,unsure,unsure,no chord fits: a note that names it is missing
+02_SS3-84-Bb_comp,8.571,11.429,D:min,D:maj/1,Dm,D,changed,the notes fit another chord
+02_SS3-84-Bb_comp,11.429,14.286,D#:maj,D#:maj/1,D#,D#,kept,the notes fit
+02_SS3-84-Bb_comp,14.286,17.143,A#:maj,A#:maj(#11)/b5,A#/E,unsure,unsure,no chord fits: other notes are played as well
+02_SS3-84-Bb_comp,17.143,20.0,D#:maj,D#:maj/1,D#,D#,kept,the notes fit
+02_SS3-84-Bb_comp,20.0,22.857,F:maj,F:maj/1,F,F,kept,the notes fit
+02_SS3-84-Bb_comp,22.857,25.714,A#:maj,A#:maj/1,A#,A#,kept,the notes fit
+02_SS3-84-Bb_comp,25.714,28.571,F:maj,"F:(2,7,b7,4)/7",F,unsure,unsure,no chord fits: a note that names it is missing
+02_SS3-84-Bb_comp,28.571,31.429,G:min,G:sus4/1,Gm,Gsus4,changed,the notes fit another chord
+02_SS3-84-Bb_comp,31.429,34.286,D:min,D:maj(2)/2,Dm/E,D,changed,the notes fit another chord
+02_SS3-84-Bb_comp,34.286,37.143,D#:maj,D#:maj(b9)/b2,D#/E,D#/E,kept,the notes fit
+02_SS3-84-Bb_comp,37.143,40.0,A#:maj,A#:maj(#11)/b5,A#/E,unsure,unsure,no chord fits: other notes are played as well
+02_SS3-84-Bb_comp,40.0,42.857,D#:maj,D#:maj/1,D#,D#,kept,the notes fit
+02_SS3-84-Bb_comp,42.857,45.708,F:maj,F:maj/1,F,F,kept,the notes fit
+02_SS3-98-C_comp,0.0,2.449,C:maj,C:maj/1,C,C,kept,the notes fit
+02_SS3-98-C_comp,2.449,4.898,G:maj,G:maj/1,G,G,kept,the notes fit
+02_SS3-98-C_comp,4.898,7.347,A:min,A:min/1,Am,unsure,unsure,the notes fit another root that is not the lowest note
+02_SS3-98-C_comp,7.347,9.796,E:min,E:maj/1,Em,E,changed,the notes fit another chord
+02_SS3-98-C_comp,9.796,12.245,F:maj,F:maj7/1,Fmaj7,Fmaj7,kept,the notes fit
+02_SS3-98-C_comp,12.245,14.694,C:maj,C:maj(11)/4,C/F,unsure,unsure,no chord fits: other notes are played as well
+02_SS3-98-C_comp,14.694,17.143,F:maj,F:maj/1,F,F,kept,the notes fit
+02_SS3-98-C_comp,17.143,19.592,G:maj,G:maj/1,G,G,kept,the notes fit
+02_SS3-98-C_comp,19.592,22.041,C:maj,C:maj/1,C,unsure,unsure,a note that would change the name sounds only a little
+02_SS3-98-C_comp,22.041,24.49,G:maj,G:maj/1,G,G,kept,the notes fit
+02_SS3-98-C_comp,24.49,26.939,A:min,A:min/1,Am,Am,kept,the notes fit
+02_SS3-98-C_comp,26.939,29.388,E:min,E:7/1,Em,unsure,unsure,no chord fits: other notes are played as well
+02_SS3-98-C_comp,29.388,31.837,F:maj,F:maj(#11)/1,F,F,kept,the notes fit
+02_SS3-98-C_comp,31.837,34.286,C:maj,C:maj/1,C,C,kept,the notes fit
+02_SS3-98-C_comp,34.286,36.735,F:maj,F:maj(#11)/1,F,F,kept,the notes fit
+02_SS3-98-C_comp,36.735,39.179,G:maj,G:maj/1,G,G,kept,the notes fit
+03_BN1-129-Eb_comp,0.0,7.442,D#:maj,D#:maj7/1,D#maj7,D#maj7,kept,the notes fit
+03_BN1-129-Eb_comp,7.442,11.163,G#:maj,G#:maj7/1,G#maj7,G#maj7,kept,the notes fit
+03_BN1-129-Eb_comp,11.163,14.884,D#:maj,D#:maj7/1,D#maj7,D#maj7,kept,the notes fit
+03_BN1-129-Eb_comp,14.884,16.744,A#:maj,A#:7/1,A#7,A#7,kept,the notes fit
+03_BN1-129-Eb_comp,16.744,18.605,G#:maj,G#:maj7/1,G#maj7,G#maj7,kept,the notes fit
+03_BN1-129-Eb_comp,18.605,22.324,D#:maj,D#:maj7/1,D#maj7,D#maj7,kept,the notes fit
+03_BN1-147-Gb_comp,0.0,6.531,F#:maj,F#:maj7/1,F#maj7,F#maj7,kept,the notes fit
+03_BN1-147-Gb_comp,6.531,9.796,B:maj,B:maj7/1,Bmaj7,Bmaj7,kept,the notes fit
+03_BN1-147-Gb_comp,9.796,13.061,F#:maj,F#:maj7/1,F#maj7,F#maj7,kept,the notes fit
+03_BN1-147-Gb_comp,13.061,14.694,C#:maj,C#:9(*5)/1,C#7,C#7,kept,the notes fit
+03_BN1-147-Gb_comp,14.694,16.326,B:maj,B:maj7(11)/4,Bmaj7/E,Bmaj7/E,kept,the notes fit
+03_BN1-147-Gb_comp,16.326,19.586,F#:maj,F#:maj7/1,F#maj7,F#maj7,kept,the notes fit
+03_BN2-131-B_comp,0.0,1.832,E:min,E:min7/1,Em7,Em7,kept,the notes fit
+03_BN2-131-B_comp,1.832,3.664,A:7,A:7/1,A7,A7,kept,the notes fit
+03_BN2-131-B_comp,3.664,5.496,D:maj,D:maj7(11)/4,Dmaj7/G,Dmaj7/G,kept,the notes fit
+03_BN2-131-B_comp,5.496,7.328,G:maj,G:maj7/1,Gmaj7,Gmaj7,kept,the notes fit
+03_BN2-131-B_comp,7.328,9.16,C#:hdim7,C#:hdim7(11)/4,C#dim/F#,C#dim/F#,kept,the notes fit
+03_BN2-131-B_comp,9.16,10.992,F#:7,F#:7(#9)/1,F#7,F#7,kept,the notes fit
+03_BN2-131-B_comp,10.992,14.656,B:min,B:min7/1,Bm7,Bm7,kept,the notes fit
+03_BN2-131-B_comp,14.656,16.488,E:min,E:min7(4)/4,Em7/A,Em7/A,kept,the notes fit
+03_BN2-131-B_comp,16.488,18.321,A:7,A:7/1,A7,A7,kept,the notes fit
+03_BN2-131-B_comp,18.321,20.153,D:maj,D:maj7(11)/4,Dmaj7/G,unsure,unsure,a note that would change the name sounds only a little
+03_BN2-131-B_comp,20.153,21.985,G:maj,G:maj7/1,Gmaj7,Gmaj7,kept,the notes fit
+03_BN2-131-B_comp,21.985,23.817,C#:hdim7,C#:hdim7(11)/4,C#dim/F#,C#dim/F#,kept,the notes fit
+03_BN2-131-B_comp,23.817,25.649,F#:7,F#:7(#9)/1,F#7,unsure,unsure,no chord fits: other notes are played as well
+03_BN2-131-B_comp,25.649,29.306,B:min,B:min7/1,Bm7,Bm7,kept,the notes fit
+03_BN2-166-Ab_comp,0.0,1.446,C#:min,C#:min7(4)/1,C#m7,C#m7,kept,the notes fit
+03_BN2-166-Ab_comp,1.446,2.892,F#:7,F#:9(*5)/1,F#7,unsure,unsure,no chord fits: other notes are played as well
+03_BN2-166-Ab_comp,2.892,4.337,B:maj,B:maj7(11)/1,Bmaj7,unsure,unsure,a note that would change the name sounds only a little
+03_BN2-166-Ab_comp,4.337,5.783,E:maj,E:maj7/1,Emaj7,unsure,unsure,no chord fits: other notes are played as well
+03_BN2-166-Ab_comp,5.783,7.229,A#:hdim7,"A#:min7(b6,4,*5)/1",A#m7,unsure,unsure,no chord fits: other notes are played as well
+03_BN2-166-Ab_comp,7.229,8.675,D#:7,"D#:7(b9,#9,*5)/b2",D#7/E,unsure,unsure,no chord fits: other notes are played as well
+03_BN2-166-Ab_comp,8.675,11.566,G#:min,G#:min7/1,G#m7,G#m7,kept,the notes fit
+03_BN2-166-Ab_comp,11.566,13.012,C#:min,C#:min7(4)/1,C#m7,C#m7,kept,the notes fit
+03_BN2-166-Ab_comp,13.012,14.458,F#:7,F#:9(*5)/1,F#7,unsure,unsure,no chord fits: other notes are played as well
+03_BN2-166-Ab_comp,14.458,15.904,B:maj,B:maj7(11)/1,Bmaj7,Bmaj7,kept,the notes fit
+03_BN2-166-Ab_comp,15.904,17.349,E:maj,E:maj7/1,Emaj7,Emaj7,kept,the notes fit
+03_BN2-166-Ab_comp,17.349,18.795,A#:hdim7,"A#:min7(4,*5)/1",A#m7,unsure,unsure,no chord fits: other notes are played as well
+03_BN2-166-Ab_comp,18.795,20.241,D#:7,"D#:7(b9,#9,*5)/b2",D#7/E,unsure,unsure,no chord fits: other notes are played as well
+03_BN2-166-Ab_comp,20.241,23.13,G#:min,G#:min7/1,G#m7,G#m7,kept,the notes fit
+03_BN3-119-G_comp,0.0,2.017,G:maj,G:maj7/1,Gmaj7,Gmaj7,kept,the notes fit
+03_BN3-119-G_comp,2.017,4.034,D:maj,D:9(*5)/1,D7,D7,kept,the notes fit
+03_BN3-119-G_comp,4.034,6.05,E:min,E:min7/5,Em7/B,unsure,unsure,two names fit the same notes
+03_BN3-119-G_comp,6.05,8.067,B:min,B:min7/1,Bm7,Bm7,kept,the notes fit
+03_BN3-119-G_comp,8.067,10.084,C:maj,C:maj7/1,Cmaj7,Cmaj7,kept,the notes fit
+03_BN3-119-G_comp,10.084,12.101,G:maj,G:maj7/1,Gmaj7,Gmaj7,kept,the notes fit
+03_BN3-119-G_comp,12.101,14.118,C:maj,C:maj7/1,Cmaj7,unsure,unsure,two names fit the same notes
+03_BN3-119-G_comp,14.118,16.134,D:maj,D:9(*5)/1,D7,D7,kept,the notes fit
+03_BN3-119-G_comp,16.134,18.151,G:maj,G:maj7/1,Gmaj7,Gmaj7,kept,the notes fit
+03_BN3-119-G_comp,18.151,20.168,D:maj,D:9(*5)/1,D7,D7,kept,the notes fit
+03_BN3-119-G_comp,20.168,22.185,E:min,E:min7/1,Em7,Em7,kept,the notes fit
+03_BN3-119-G_comp,22.185,24.202,B:min,B:min7/b7,Bm7/A,unsure,unsure,two names fit the same notes
+03_BN3-119-G_comp,24.202,26.218,C:maj,C:maj7/3,Cmaj7/E,Cmaj7/E,kept,the notes fit
+03_BN3-119-G_comp,26.218,28.235,G:maj,G:maj7/1,Gmaj7,Gmaj7,kept,the notes fit
+03_BN3-119-G_comp,28.235,30.252,C:maj,C:maj7/1,Cmaj7,Cmaj7,kept,the notes fit
+03_BN3-119-G_comp,30.252,32.263,D:maj,D:9(*5)/1,D7,D7,kept,the notes fit
+03_BN3-154-E_comp,0.0,1.558,E:maj,E:maj7/5,Emaj7/B,Emaj7/B,kept,the notes fit
+03_BN3-154-E_comp,1.558,3.117,B:maj,B:7/1,B7,B7,kept,the notes fit
+03_BN3-154-E_comp,3.117,4.675,C#:min,C#:min7/5,C#m7/G#,unsure,unsure,two names fit the same notes
+03_BN3-154-E_comp,4.675,6.234,G#:min,G#:min7/1,G#m7,G#m7,kept,the notes fit
+03_BN3-154-E_comp,6.234,7.792,A:maj,A:maj7/1,Amaj7,Amaj7,kept,the notes fit
+03_BN3-154-E_comp,7.792,9.351,E:maj,E:maj7/1,Emaj7,Emaj7,kept,the notes fit
+03_BN3-154-E_comp,9.351,10.909,A:maj,A:maj7/1,Amaj7,Amaj7,kept,the notes fit
+03_BN3-154-E_comp,10.909,12.467,B:maj,B:7/1,B7,B7,kept,the notes fit
+03_BN3-154-E_comp,12.467,14.026,E:maj,E:maj7/5,Emaj7/B,Emaj7/B,kept,the notes fit
+03_BN3-154-E_comp,14.026,15.584,B:maj,B:7/1,B7,B7,kept,the notes fit
+03_BN3-154-E_comp,15.584,17.143,C#:min,C#:min7/5,C#m7/G#,unsure,unsure,two names fit the same notes
+03_BN3-154-E_comp,17.143,18.701,G#:min,G#:min7/b3,G#m7/B,G#m7/B,kept,the notes fit
+03_BN3-154-E_comp,18.701,20.26,A:maj,A:maj7(b13)/1,Amaj7,Amaj7,kept,the notes fit
+03_BN3-154-E_comp,20.26,21.818,E:maj,E:maj7/1,Emaj7,Emaj7,kept,the notes fit
+03_BN3-154-E_comp,21.818,23.377,A:maj,A:maj7/1,Amaj7,Amaj7,kept,the notes fit
+03_BN3-154-E_comp,23.377,24.932,B:maj,B:7/1,B7,B7,kept,the notes fit
+03_Funk1-114-Ab_comp,0.0,8.421,G#:maj,"G#:7(11,*5)/1",G#7,unsure,unsure,no chord fits: other notes are played as well
+03_Funk1-114-Ab_comp,8.421,12.632,C#:maj,C#:9/1,C#7,C#7,kept,the notes fit
+03_Funk1-114-Ab_comp,12.632,16.842,G#:maj,G#:7(11)/5,G#7/D#,unsure,unsure,no chord fits: other notes are played as well
+03_Funk1-114-Ab_comp,16.842,18.947,D#:maj,D#:9/1,D#7,D#7,kept,the notes fit
+03_Funk1-114-Ab_comp,18.947,21.053,C#:maj,C#:9/1,C#7,unsure,unsure,no chord fits: other notes are played as well
+03_Funk1-114-Ab_comp,21.053,25.258,G#:maj,"G#:7(11,*5)/1",G#7,unsure,unsure,no chord fits: other notes are played as well
+03_Funk1-97-C_comp,0.0,9.897,C:maj,"C:(5,2,b7,4)/4",C,unsure,unsure,no chord fits: a note that names it is missing
+03_Funk1-97-C_comp,9.897,14.845,F:maj,"F:9(13,*5)/1",F7,F7,kept,the notes fit
+03_Funk1-97-C_comp,14.845,19.794,C:maj,"C:(2,13,b7,4)/4",C,unsure,unsure,no chord fits: a note that names it is missing
+03_Funk1-97-C_comp,19.794,22.268,G:maj,G:7(*5)/b7,G7/F,G7/F,kept,the notes fit
+03_Funk1-97-C_comp,22.268,24.742,F:maj,F:7(*5)/b7,F7/D#,F7/D#,kept,the notes fit
+03_Funk1-97-C_comp,24.742,29.688,C:maj,"C:(5,2,b7,4)/4",C,unsure,unsure,no chord fits: a note that names it is missing
+03_Funk2-108-Eb_comp,0.0,2.222,G#:min,G#:min7(*1)/b7,G#m7/F#,unsure,unsure,the root is not played
+03_Funk2-108-Eb_comp,2.222,4.444,C#:7,C#:9(*1)/3,C#7/F,unsure,unsure,the root is not played
+03_Funk2-108-Eb_comp,4.444,6.667,F#:maj,F#:maj/1,F#,F#,kept,the notes fit
+03_Funk2-108-Eb_comp,6.667,8.889,B:maj,B:maj/5,B/F#,B/F#,kept,the notes fit
+03_Funk2-108-Eb_comp,8.889,11.111,F:hdim7,F:hdim7/1,Fdim,Fdim,kept,the notes fit
+03_Funk2-108-Eb_comp,11.111,13.333,A#:7,A#:7/b7,A#7/G#,A#7/G#,kept,the notes fit
+03_Funk2-108-Eb_comp,13.333,17.778,D#:min,D#:min7/1,D#m7,D#m7,kept,the notes fit
+03_Funk2-108-Eb_comp,17.778,20.0,G#:min,"G#:min7(7,*1)/b7",G#m7/F#,unsure,unsure,the root is not played
+03_Funk2-108-Eb_comp,20.0,22.222,C#:7,C#:9(*1)/3,C#7/F,unsure,unsure,the root is not played
+03_Funk2-108-Eb_comp,22.222,24.444,F#:maj,F#:maj/1,F#,F#add9,changed,the notes fit another chord
+03_Funk2-108-Eb_comp,24.444,26.667,B:maj,B:maj/5,B/F#,B/F#,kept,the notes fit
+03_Funk2-108-Eb_comp,26.667,28.889,F:hdim7,F:hdim7/1,Fdim,Fdim,kept,the notes fit
+03_Funk2-108-Eb_comp,28.889,31.111,A#:7,A#:7/b7,A#7/G#,A#7/G#,kept,the notes fit
+03_Funk2-108-Eb_comp,31.111,35.548,D#:min,D#:min7/1,D#m7,D#m7,kept,the notes fit
+03_Funk2-119-G_comp,0.0,2.017,C:min,C:min7/b7,Cm7/A#,unsure,unsure,two names fit the same notes
+03_Funk2-119-G_comp,2.017,4.034,F:7,F:9(*1)/3,F7/A,unsure,unsure,the root is not played
+03_Funk2-119-G_comp,4.034,6.05,A#:maj,A#:maj/1,A#,A#add9,changed,the notes fit another chord
+03_Funk2-119-G_comp,6.05,8.067,D#:maj,D#:maj/1,D#,unsure,unsure,no chord fits: other notes are played as well
+03_Funk2-119-G_comp,8.067,10.084,A:hdim7,A:hdim7/1,Adim,Adim,kept,the notes fit
+03_Funk2-119-G_comp,10.084,12.101,D:7,D:9(*1)/3,D7/F#,unsure,unsure,the root is not played
+03_Funk2-119-G_comp,12.101,16.134,G:min,"G:min(9,*1)/b3",Gm/A#,unsure,unsure,no chord fits: other notes are played as well
+03_Funk2-119-G_comp,16.134,18.151,C:min,C:min7/b7,Cm7/A#,unsure,unsure,two names fit the same notes
+03_Funk2-119-G_comp,18.151,20.168,F:7,F:9/1,F7,unsure,unsure,the root is not played
+03_Funk2-119-G_comp,20.168,22.185,A#:maj,A#:maj/1,A#,unsure,unsure,a note that would change the name sounds only a little
+03_Funk2-119-G_comp,22.185,24.202,D#:maj,D#:maj/5,D#/A#,unsure,unsure,no chord fits: other notes are played as well
+03_Funk2-119-G_comp,24.202,26.218,A:hdim7,A:hdim7/1,Adim,Adim,kept,the notes fit
+03_Funk2-119-G_comp,26.218,28.235,D:7,D:9(*1)/3,D7/F#,unsure,unsure,the root is not played
+03_Funk2-119-G_comp,28.235,32.263,G:min,G:min7/b7,Gm7/F,unsure,unsure,two names fit the same notes
+03_Funk3-112-C#_comp,0.0,2.143,C#:maj,C#:maj/5,C#/G#,C#/G#,kept,the notes fit
+03_Funk3-112-C#_comp,2.143,4.286,G#:maj,G#:7/b7,G#7/F#,unsure,unsure,the root is not played
+03_Funk3-112-C#_comp,4.286,6.429,A#:min,A#:min7/b7,A#m7/G#,unsure,unsure,the root is not played
+03_Funk3-112-C#_comp,6.429,8.571,F:min,F:min7(*1)/5,Fm7/C,unsure,unsure,the root is not played
+03_Funk3-112-C#_comp,8.571,10.714,F#:maj,"F#:7(#9,*1,*5)/b3",F#7/A,unsure,unsure,no chord fits: a note that names it is missing
+03_Funk3-112-C#_comp,10.714,12.857,C#:maj,C#:maj6/1,C#,C#,kept,the notes fit
+03_Funk3-112-C#_comp,12.857,15.0,F#:maj,"F#:7(*1,*5)/b7",F#7/E,unsure,unsure,the root is not played
+03_Funk3-112-C#_comp,15.0,17.143,G#:maj,"G#:7(*1,*5)/b7",G#7/F#,unsure,unsure,the root is not played
+03_Funk3-112-C#_comp,17.143,19.286,C#:maj,C#:maj6/1,C#,C#,kept,the notes fit
+03_Funk3-112-C#_comp,19.286,21.429,G#:maj,"G#:7(*1,*5)/b7",G#7/F#,unsure,unsure,the root is not played
+03_Funk3-112-C#_comp,21.429,23.571,A#:min,A#:min/1,A#m,A#m,kept,the notes fit
+03_Funk3-112-C#_comp,23.571,25.714,F:min,F:min7(*1)/5,Fm7/C,unsure,unsure,the root is not played
+03_Funk3-112-C#_comp,25.714,27.857,F#:maj,"F#:7(*1,*5)/b7",F#7/E,unsure,unsure,the root is not played
+03_Funk3-112-C#_comp,27.857,30.0,C#:maj,C#:maj/1,C#,C#,kept,the notes fit
+03_Funk3-112-C#_comp,30.0,32.143,F#:maj,"F#:7(*1,*5)/b7",F#7/E,unsure,unsure,the root is not played
+03_Funk3-112-C#_comp,32.143,34.284,G#:maj,"G#:7(*1,*5)/b7",G#7/F#,unsure,unsure,the root is not played
+03_Funk3-98-A_comp,0.0,2.449,A:maj,A:maj/1,A,A,kept,the notes fit
+03_Funk3-98-A_comp,2.449,4.898,E:maj,E:9/1,E7,E7,kept,the notes fit
+03_Funk3-98-A_comp,4.898,7.347,F#:min,F#:min7/1,F#m7,F#m7,kept,the notes fit
+03_Funk3-98-A_comp,7.347,9.796,C#:min,C#:min/1,C#m,unsure,unsure,two names fit the same notes
+03_Funk3-98-A_comp,9.796,12.245,D:maj,D:maj/5,D/A,D/A,kept,the notes fit
+03_Funk3-98-A_comp,12.245,14.694,A:maj,A:maj/1,A,Aadd9,changed,the notes fit another chord
+03_Funk3-98-A_comp,14.694,17.143,D:maj,D:maj(2)/2,D/E,D/E,kept,the notes fit
+03_Funk3-98-A_comp,17.143,19.592,E:maj,E:9/1,E7,E7,kept,the notes fit
+03_Funk3-98-A_comp,19.592,22.041,A:maj,A:maj/1,A,unsure,unsure,a note that would change the name sounds only a little
+03_Funk3-98-A_comp,22.041,24.49,E:maj,E:11(*1)/4,E/A,unsure,unsure,the root is not played
+03_Funk3-98-A_comp,24.49,26.939,F#:min,F#:min7(*1)/5,F#m7/C#,unsure,unsure,the root is not played
+03_Funk3-98-A_comp,26.939,29.388,C#:min,C#:min7/b7,C#m7/B,unsure,unsure,no chord fits: a note that names it is missing
+03_Funk3-98-A_comp,29.388,31.837,D:maj,D:maj/5,D/A,D/A,kept,the notes fit
+03_Funk3-98-A_comp,31.837,34.286,A:maj,A:maj/1,A,A,kept,the notes fit
+03_Funk3-98-A_comp,34.286,36.735,D:maj,D:maj(2)/2,D/E,D/E,kept,the notes fit
+03_Funk3-98-A_comp,36.735,39.179,E:maj,E:9/1,E7,E7,kept,the notes fit
+03_Jazz1-130-D_comp,0.0,7.385,D:maj,"D:(5,2,b7,4)/4",D,unsure,unsure,no chord fits: a note that names it is missing
+03_Jazz1-130-D_comp,7.385,11.077,G:maj,G:maj6(*5)/1,G,unsure,unsure,no chord fits: other notes are played as well
+03_Jazz1-130-D_comp,11.077,14.769,D:maj,D:9(*1)/b7,D7/C,D7/C,kept,the notes fit
+03_Jazz1-130-D_comp,14.769,16.615,A:maj,"A:7(13,*1,*5)/b7",A7/G,unsure,unsure,no chord fits: other notes are played as well
+03_Jazz1-130-D_comp,16.615,18.462,G:maj,"G:9(13,*1,*5)/b7",G7/F,unsure,unsure,no chord fits: other notes are played as well
+03_Jazz1-130-D_comp,18.462,22.147,D:maj,D:9/1,D7,D7,kept,the notes fit
+03_Jazz1-200-B_comp,0.0,4.8,B:maj,"B:7(13,*5)/b7",B7/A,unsure,unsure,no chord fits: a note that names it is missing
+03_Jazz1-200-B_comp,4.8,7.2,E:maj,E:9(*1)/3,E7/G#,unsure,unsure,no chord fits: a note that names it is missing
+03_Jazz1-200-B_comp,7.2,9.6,B:maj,"B:7(13,*1,*5)/b7",B7/A,unsure,unsure,no chord fits: a note that names it is missing
+03_Jazz1-200-B_comp,9.6,10.8,F#:maj,F#:9(*1)/3,F#7/A#,unsure,unsure,the root is not played
+03_Jazz1-200-B_comp,10.8,12.0,E:maj,E:9(*1)/3,E7/G#,unsure,unsure,no chord fits: a note that names it is missing
+03_Jazz1-200-B_comp,12.0,14.4,B:maj,"B:7(13,*5)/b7",B7/A,unsure,unsure,no chord fits: other notes are played as well
+03_Jazz2-110-Bb_comp,0.0,2.182,D#:min,D#:min7/1,D#m7,D#m7,kept,the notes fit
+03_Jazz2-110-Bb_comp,2.182,4.364,G#:7,G#:11(*5)/4,G#7/C#,G#7/C#,kept,the notes fit
+03_Jazz2-110-Bb_comp,4.364,6.545,C#:maj,C#:maj7(11)/1,C#maj7,unsure,unsure,a note that would change the name sounds only a little
+03_Jazz2-110-Bb_comp,6.545,8.727,F#:maj,F#:maj7/1,F#maj7,F#maj7,kept,the notes fit
+03_Jazz2-110-Bb_comp,8.727,10.909,C:hdim7,C:hdim7(11)/1,Cdim,unsure,unsure,a note that would change the name sounds only a little
+03_Jazz2-110-Bb_comp,10.909,13.091,F:7,"F:7(#9,*5)/1",F7,unsure,unsure,no chord fits: other notes are played as well
+03_Jazz2-110-Bb_comp,13.091,17.454,A#:min,A#:min7/1,A#m7,A#m7,kept,the notes fit
+03_Jazz2-110-Bb_comp,17.454,19.636,D#:min,D#:min7/1,D#m7,D#m7,kept,the notes fit
+03_Jazz2-110-Bb_comp,19.636,21.818,G#:7,G#:11(*5)/4,G#7/C#,unsure,unsure,no chord fits: other notes are played as well
+03_Jazz2-110-Bb_comp,21.818,24.0,C#:maj,C#:maj7/1,C#maj7,C#maj7,kept,the notes fit
+03_Jazz2-110-Bb_comp,24.0,26.182,F#:maj,F#:maj7/1,F#maj7,F#maj7,kept,the notes fit
+03_Jazz2-110-Bb_comp,26.182,28.364,C:hdim7,C:hdim7(11)/1,Cdim,Cdim,kept,the notes fit
+03_Jazz2-110-Bb_comp,28.364,30.546,F:7,"F:7(#9,11,*5)/4",F7/A#,unsure,unsure,no chord fits: other notes are played as well
+03_Jazz2-110-Bb_comp,30.546,34.903,A#:min,A#:min7/1,A#m7,A#m7,kept,the notes fit
+03_Jazz2-187-F#_comp,0.0,1.283,B:min,B:min7/1,Bm7,Bm7,kept,the notes fit
+03_Jazz2-187-F#_comp,1.283,2.567,E:7,"E:maj(2,*5)/1",E7,Eadd9,changed,the notes fit another chord
+03_Jazz2-187-F#_comp,2.567,3.85,A:maj,A:maj7/1,Amaj7,Amaj7,kept,the notes fit
+03_Jazz2-187-F#_comp,3.85,5.134,D:maj,D:maj9/2,Dmaj7/E,Dmaj7/E,kept,the notes fit
+03_Jazz2-187-F#_comp,5.134,6.417,G#:hdim7,G#:hdim7/1,G#dim,G#dim,kept,the notes fit
+03_Jazz2-187-F#_comp,6.417,7.7,C#:7,"C#:7(#9,*5)/b3",C#7/E,unsure,unsure,no chord fits: other notes are played as well
+03_Jazz2-187-F#_comp,7.7,10.267,F#:min,F#:min7/1,F#m7,F#m7,kept,the notes fit
+03_Jazz2-187-F#_comp,10.267,11.551,B:min,B:min7/1,Bm7,Bm7,kept,the notes fit
+03_Jazz2-187-F#_comp,11.551,12.834,E:7,E:9(*5)/1,E7,E7,kept,the notes fit
+03_Jazz2-187-F#_comp,12.834,14.118,A:maj,A:maj7/1,Amaj7,Amaj7,kept,the notes fit
+03_Jazz2-187-F#_comp,14.118,15.401,D:maj,D:maj7/1,Dmaj7,Dmaj7,kept,the notes fit
+03_Jazz2-187-F#_comp,15.401,16.684,G#:hdim7,G#:hdim7/1,G#dim,G#dim,kept,the notes fit
+03_Jazz2-187-F#_comp,16.684,17.968,C#:7,"C#:7(#9,*5)/1",C#7,unsure,unsure,no chord fits: other notes are played as well
+03_Jazz2-187-F#_comp,17.968,20.532,F#:min,F#:min7/1,F#m7,F#m7,kept,the notes fit
+03_Jazz3-137-Eb_comp,0.0,1.752,D#:maj,D#:maj7(*1)/5,D#maj7/A#,unsure,unsure,the root is not played
+03_Jazz3-137-Eb_comp,1.752,3.504,A#:maj,A#:7(*1)/b7,A#7/G#,unsure,unsure,the root is not played
+03_Jazz3-137-Eb_comp,3.504,5.255,C:min,"C:min7(4,*1)/4",Cm7/F,unsure,unsure,the notes fit another root that is not the lowest note
+03_Jazz3-137-Eb_comp,5.255,7.007,G:min,G:min7/b7,Gm7/F,unsure,unsure,two names fit the same notes
+03_Jazz3-137-Eb_comp,7.007,8.759,G#:maj,"G#:maj7(b5,*5)/1",G#maj7,unsure,unsure,no chord fits: other notes are played as well
+03_Jazz3-137-Eb_comp,8.759,10.511,D#:maj,"D#:maj7(b2,*1)/5",D#maj7/A#,unsure,unsure,the root is not played
+03_Jazz3-137-Eb_comp,10.511,12.263,G#:maj,"G#:maj7(b5,*5)/1",G#maj7,unsure,unsure,no chord fits: other notes are played as well
+03_Jazz3-137-Eb_comp,12.263,14.015,A#:maj,A#:7(*1)/5,A#7/F,unsure,unsure,the root is not played
+03_Jazz3-137-Eb_comp,14.015,15.766,D#:maj,D#:maj7(*1)/5,D#maj7/A#,unsure,unsure,the root is not played
+03_Jazz3-137-Eb_comp,15.766,17.518,A#:maj,A#:7(*1)/b7,A#7/G#,unsure,unsure,the root is not played
+03_Jazz3-137-Eb_comp,17.518,19.27,C:min,"C:min7(4,*1,*5)/4",Cm7/F,unsure,unsure,a note that would change the name sounds only a little
+03_Jazz3-137-Eb_comp,19.27,21.022,G:min,G:min7(*1)/b7,Gm7/F,unsure,unsure,the root is not played
+03_Jazz3-137-Eb_comp,21.022,22.774,G#:maj,"G#:maj7(b5,*5)/1",G#maj7,unsure,unsure,no chord fits: other notes are played as well
+03_Jazz3-137-Eb_comp,22.774,24.526,D#:maj,D#:maj7(*1)/5,D#maj7/A#,unsure,unsure,the root is not played
+03_Jazz3-137-Eb_comp,24.526,26.277,G#:maj,"G#:maj7(b5,*5)/1",G#maj7,unsure,unsure,no chord fits: other notes are played as well
+03_Jazz3-137-Eb_comp,26.277,28.023,A#:maj,A#:7(*1)/b7,A#7/G#,unsure,unsure,the root is not played
+03_Jazz3-150-C_comp,0.0,1.6,C:maj,C:maj7(*1)/5,Cmaj7/G,unsure,unsure,the root is not played
+03_Jazz3-150-C_comp,1.6,3.2,G:maj,G:7(*1)/b7,G7/F,unsure,unsure,the root is not played
+03_Jazz3-150-C_comp,3.2,4.8,A:min,A:min7(*1)/b7,Am7/G,unsure,unsure,the root is not played
+03_Jazz3-150-C_comp,4.8,6.4,E:min,E:min7(*1)/5,Em7/B,unsure,unsure,no chord fits: other notes are played as well
+03_Jazz3-150-C_comp,6.4,8.0,F:maj,"F:(1,5,7)/1",F,unsure,unsure,no chord fits: a note that names it is missing
+03_Jazz3-150-C_comp,8.0,9.6,C:maj,"C:maj7(11,*1)/4",Cmaj7/F,unsure,unsure,almost nothing is played
+03_Jazz3-150-C_comp,9.6,11.2,F:maj,F:sus2(7)/1,Fsus2,unsure,unsure,no chord fits: a note that names it is missing
+03_Jazz3-150-C_comp,11.2,12.8,G:maj,G:7(*1)/b7,G7/F,unsure,unsure,the root is not played
+03_Jazz3-150-C_comp,12.8,14.4,C:maj,C:maj7(*1)/5,Cmaj7/G,unsure,unsure,the root is not played
+03_Jazz3-150-C_comp,14.4,16.0,G:maj,G:7(*1)/b7,G7/F,unsure,unsure,the root is not played
+03_Jazz3-150-C_comp,16.0,17.6,A:min,"A:min7(*1,*5)/b7",Am7/G,unsure,unsure,the root is not played
+03_Jazz3-150-C_comp,17.6,19.2,E:min,E:sus4(6)/5,Em/B,unsure,unsure,no chord fits: other notes are played as well
+03_Jazz3-150-C_comp,19.2,20.8,F:maj,F:maj9/1,Fmaj7,Fmaj7,kept,the notes fit
+03_Jazz3-150-C_comp,20.8,22.4,C:maj,C:maj7(*1)/5,Cmaj7/G,unsure,unsure,the root is not played
+03_Jazz3-150-C_comp,22.4,24.0,F:maj,F:maj7(*1)/7,Fmaj7/E,unsure,unsure,the root is not played
+03_Jazz3-150-C_comp,24.0,25.6,G:maj,G:7(*1)/b7,G7/F,unsure,unsure,no chord fits: a note that names it is missing
+03_Rock1-130-A_comp,0.0,7.385,A:maj,A:maj/1,A,A,kept,the notes fit
+03_Rock1-130-A_comp,7.385,11.077,D:maj,D:maj6/5,D/A,unsure,unsure,two names fit the same notes
+03_Rock1-130-A_comp,11.077,14.769,A:maj,A:maj/5,A/E,unsure,unsure,no chord fits: a note that names it is missing
+03_Rock1-130-A_comp,14.769,16.615,E:maj,E:maj/1,E,E,kept,the notes fit
+03_Rock1-130-A_comp,16.615,18.462,D:maj,D:maj(2)/2,D/E,unsure,unsure,no chord fits: other notes are played as well
+03_Rock1-130-A_comp,18.462,22.147,A:maj,A:maj/5,A/E,unsure,unsure,no chord fits: a note that names it is missing
+03_Rock1-90-C#_comp,0.0,10.667,C#:maj,"C#:(1,5)/1",C#,unsure,unsure,no chord fits: a note that names it is missing
+03_Rock1-90-C#_comp,10.667,16.0,F#:maj,F#:7/1,F#7,F#7,kept,the notes fit
+03_Rock1-90-C#_comp,16.0,21.333,C#:maj,C#:sus2/5,C#sus2/G#,unsure,unsure,no chord fits: a note that names it is missing
+03_Rock1-90-C#_comp,21.333,24.0,G#:maj,G#:7/1,G#7,G#7,kept,the notes fit
+03_Rock1-90-C#_comp,24.0,26.667,F#:maj,F#:7/1,F#7,F#7,kept,the notes fit
+03_Rock1-90-C#_comp,26.667,32.0,C#:maj,"C#:(1,5)/1",C#,unsure,unsure,no chord fits: a note that names it is missing
+03_Rock2-142-D_comp,0.0,1.69,G:min,G:min/1,Gm,Gm,kept,the notes fit
+03_Rock2-142-D_comp,1.69,3.38,C:7,C:maj/3,C7/E,C/E,changed,the notes fit another chord
+03_Rock2-142-D_comp,3.38,5.07,F:maj,F:maj/1,F,Fmaj7/E,changed,the notes fit another chord
+03_Rock2-142-D_comp,5.07,6.761,A#:maj,A#:maj/1,A#,A#,kept,the notes fit
+03_Rock2-142-D_comp,6.761,8.451,E:hdim7,E:hdim7/1,Edim,Edim,kept,the notes fit
+03_Rock2-142-D_comp,8.451,10.141,A:7,A:7/1,A7,A7,kept,the notes fit
+03_Rock2-142-D_comp,10.141,13.521,D:min,D:min/1,Dm,Dm,kept,the notes fit
+03_Rock2-142-D_comp,13.521,15.211,G:min,G:min/1,Gm,unsure,unsure,no chord fits: other notes are played as well
+03_Rock2-142-D_comp,15.211,16.901,C:7,C:7/5,C7/G,C7/G,kept,the notes fit
+03_Rock2-142-D_comp,16.901,18.591,F:maj,F:maj/1,F,F,kept,the notes fit
+03_Rock2-142-D_comp,18.591,20.282,A#:maj,"A#:(1,5)/1",A#,unsure,unsure,no chord fits: a note that names it is missing
+03_Rock2-142-D_comp,20.282,21.972,E:hdim7,E:hdim7/1,Edim,Edim,kept,the notes fit
+03_Rock2-142-D_comp,21.972,23.662,A:7,A:7/1,A7,A7,kept,the notes fit
+03_Rock2-142-D_comp,23.662,27.042,D:min,D:min/5,Dm/A,Dm/A,kept,the notes fit
+03_Rock2-85-F_comp,0.0,2.824,A#:min,A#:min/5,A#m/F,A#m/F,kept,the notes fit
+03_Rock2-85-F_comp,2.824,5.647,D#:7,D#:9/1,D#7,D#7,kept,the notes fit
+03_Rock2-85-F_comp,5.647,8.471,G#:maj,G#:maj/1,G#,G#add9,changed,the notes fit another chord
+03_Rock2-85-F_comp,8.471,11.294,C#:maj,C#:maj6/1,C#,C#,kept,the notes fit
+03_Rock2-85-F_comp,11.294,14.118,G:hdim7,G:hdim7/1,Gdim,Gdim,kept,the notes fit
+03_Rock2-85-F_comp,14.118,16.941,C:7,C:11/4,C7/F,unsure,unsure,the root is not played
+03_Rock2-85-F_comp,16.941,22.588,F:min,"F:(1,5)/1",Fm,unsure,unsure,no chord fits: a note that names it is missing
+03_Rock2-85-F_comp,22.588,25.412,A#:min,A#:min/1,A#m,A#m,kept,the notes fit
+03_Rock2-85-F_comp,25.412,28.235,D#:7,D#:9/1,D#7,D#7,kept,the notes fit
+03_Rock2-85-F_comp,28.235,31.059,G#:maj,"G#:maj(2,*1)/3",G#/C,G#add9/C,changed,the notes fit another chord
+03_Rock2-85-F_comp,31.059,33.882,C#:maj,C#:maj6/1,C#,C#,kept,the notes fit
+03_Rock2-85-F_comp,33.882,36.706,G:hdim7,G:hdim7/1,Gdim,Gdim,kept,the notes fit
+03_Rock2-85-F_comp,36.706,39.529,C:7,C:9/3,C7/E,unsure,unsure,the root is not played
+03_Rock2-85-F_comp,39.529,45.173,F:min,"F:(1,5)/1",Fm,unsure,unsure,no chord fits: a note that names it is missing
+03_Rock3-117-Bb_comp,0.0,2.051,A#:maj,A#:maj/5,A#/F,A#/F,kept,the notes fit
+03_Rock3-117-Bb_comp,2.051,4.103,F:maj,F:maj/1,F,F,kept,the notes fit
+03_Rock3-117-Bb_comp,4.103,6.154,G:min,G:min/1,Gm,Gm,kept,the notes fit
+03_Rock3-117-Bb_comp,6.154,8.205,D:min,D:min/1,Dm,Dm,kept,the notes fit
+03_Rock3-117-Bb_comp,8.205,10.256,D#:maj,D#:maj/1,D#,D#,kept,the notes fit
+03_Rock3-117-Bb_comp,10.256,12.308,A#:maj,A#:maj6/1,A#,A#,kept,the notes fit
+03_Rock3-117-Bb_comp,12.308,14.359,D#:maj,D#:maj(#9)/1,D#,D#,kept,the notes fit
+03_Rock3-117-Bb_comp,14.359,16.41,F:maj,F:maj/1,F,F,kept,the notes fit
+03_Rock3-117-Bb_comp,16.41,18.462,A#:maj,A#:maj/5,A#/F,A#/F,kept,the notes fit
+03_Rock3-117-Bb_comp,18.462,20.513,F:maj,F:maj/1,F,F,kept,the notes fit
+03_Rock3-117-Bb_comp,20.513,22.564,G:min,G:min/1,Gm,Gm,kept,the notes fit
+03_Rock3-117-Bb_comp,22.564,24.615,D:min,D:min/1,Dm,Dm,kept,the notes fit
+03_Rock3-117-Bb_comp,24.615,26.667,D#:maj,D#:maj/1,D#,D#,kept,the notes fit
+03_Rock3-117-Bb_comp,26.667,28.718,A#:maj,A#:maj6/1,A#,A#,kept,the notes fit
+03_Rock3-117-Bb_comp,28.718,30.769,D#:maj,D#:maj/1,D#,D#,kept,the notes fit
+03_Rock3-117-Bb_comp,30.769,32.816,F:maj,F:maj/1,F,F,kept,the notes fit
+03_Rock3-148-C_comp,0.0,1.622,C:maj,C:maj/1,C,Cmaj7,changed,the notes fit another chord
+03_Rock3-148-C_comp,1.622,3.243,G:maj,G:maj/1,G,G,kept,the notes fit
+03_Rock3-148-C_comp,3.243,4.865,A:min,A:min/1,Am,Am,kept,the notes fit
+03_Rock3-148-C_comp,4.865,6.487,E:min,E:min/1,Em,Em,kept,the notes fit
+03_Rock3-148-C_comp,6.487,8.108,F:maj,F:maj/5,F/C,F/C,kept,the notes fit
+03_Rock3-148-C_comp,8.108,9.73,C:maj,C:maj/1,C,C,kept,the notes fit
+03_Rock3-148-C_comp,9.73,11.351,F:maj,F:maj/5,F/C,unsure,unsure,no chord fits: other notes are played as well
+03_Rock3-148-C_comp,11.351,12.973,G:maj,G:maj/1,G,G,kept,the notes fit
+03_Rock3-148-C_comp,12.973,14.595,C:maj,C:maj/1,C,Cmaj7,changed,the notes fit another chord
+03_Rock3-148-C_comp,14.595,16.216,G:maj,G:maj/1,G,unsure,unsure,a note that would change the name sounds only a little
+03_Rock3-148-C_comp,16.216,17.838,A:min,A:min/5,Am/E,Am/E,kept,the notes fit
+03_Rock3-148-C_comp,17.838,19.459,E:min,E:min/1,Em,Em,kept,the notes fit
+03_Rock3-148-C_comp,19.459,21.081,F:maj,F:maj/5,F/C,F/C,kept,the notes fit
+03_Rock3-148-C_comp,21.081,22.703,C:maj,C:maj/1,C,C,kept,the notes fit
+03_Rock3-148-C_comp,22.703,24.324,F:maj,F:maj7/7,Fmaj7/E,F/C,changed,the notes fit another chord
+03_Rock3-148-C_comp,24.324,25.941,G:maj,G:maj/1,G,G,kept,the notes fit
+03_SS1-100-C#_comp,0.0,9.6,C#:maj,C#:maj/1,C#,C#,kept,the notes fit
+03_SS1-100-C#_comp,9.6,14.4,F#:maj,F#:maj/1,F#,F#,kept,the notes fit
+03_SS1-100-C#_comp,14.4,19.2,C#:maj,C#:maj6/1,C#,C#,kept,the notes fit
+03_SS1-100-C#_comp,19.2,21.6,G#:maj,G#:maj/1,G#,G#,kept,the notes fit
+03_SS1-100-C#_comp,21.6,24.0,F#:maj,F#:maj/1,F#,F#7/E,changed,the notes fit another chord
+03_SS1-100-C#_comp,24.0,28.8,C#:maj,C#:maj6(#9)/b3,C#/E,C#/E,kept,the notes fit
+03_SS1-68-E_comp,0.0,14.118,E:maj,E:7/1,E7,unsure,unsure,no chord fits: a note that names it is missing
+03_SS1-68-E_comp,14.118,21.177,A:maj,A:7/1,A7,unsure,unsure,no chord fits: other notes are played as well
+03_SS1-68-E_comp,21.177,28.235,E:maj,E:7/1,E7,unsure,unsure,no chord fits: a note that names it is missing
+03_SS1-68-E_comp,28.235,31.765,B:maj,B:7/1,B7,unsure,unsure,no chord fits: a note that names it is missing
+03_SS1-68-E_comp,31.765,35.294,A:maj,A:7/1,A7,unsure,unsure,no chord fits: other notes are played as well
+03_SS1-68-E_comp,35.294,42.346,E:maj,E:7/1,E7,E7,kept,the notes fit
+03_SS2-107-Ab_comp,0.0,2.243,C#:min,C#:min/1,C#m,C#m,kept,the notes fit
+03_SS2-107-Ab_comp,2.243,4.486,F#:7,F#:7/1,F#7,F#7,kept,the notes fit
+03_SS2-107-Ab_comp,4.486,6.729,B:maj,B:maj6(#11)/b5,B/F,unsure,unsure,two names fit the same notes
+03_SS2-107-Ab_comp,6.729,8.972,E:maj,E:maj/1,E,E,kept,the notes fit
+03_SS2-107-Ab_comp,8.972,11.215,A#:hdim7,"A#:hdim7(11,*1)/4",A#dim/D#,unsure,unsure,the root is not played
+03_SS2-107-Ab_comp,11.215,13.458,D#:7,D#:7/1,D#7,D#7,kept,the notes fit
+03_SS2-107-Ab_comp,13.458,17.944,G#:min,G#:min/1,G#m,G#m,kept,the notes fit
+03_SS2-107-Ab_comp,17.944,20.187,C#:min,C#:min/1,C#m,C#m,kept,the notes fit
+03_SS2-107-Ab_comp,20.187,22.43,F#:7,F#:7/1,F#7,unsure,unsure,no chord fits: other notes are played as well
+03_SS2-107-Ab_comp,22.43,24.673,B:maj,B:maj/1,B,B,kept,the notes fit
+03_SS2-107-Ab_comp,24.673,26.916,E:maj,E:maj/1,E,E,kept,the notes fit
+03_SS2-107-Ab_comp,26.916,29.159,A#:hdim7,A#:hdim7(*1)/b7,A#dim/G#,unsure,unsure,the root is not played
+03_SS2-107-Ab_comp,29.159,31.402,D#:7,D#:7/1,D#7,D#7,kept,the notes fit
+03_SS2-107-Ab_comp,31.402,35.886,G#:min,G#:min/1,G#m,G#m,kept,the notes fit
+03_SS2-88-F_comp,0.0,2.727,A#:min,A#:min/1,A#m,A#m,kept,the notes fit
+03_SS2-88-F_comp,2.727,5.455,D#:7,D#:7/5,D#7/A#,D#7/A#,kept,the notes fit
+03_SS2-88-F_comp,5.455,8.182,G#:maj,G#:maj/1,G#,G#,kept,the notes fit
+03_SS2-88-F_comp,8.182,10.909,C#:maj,C#:maj6/1,C#,C#,kept,the notes fit
+03_SS2-88-F_comp,10.909,13.636,G:hdim7,G:hdim7(11)/4,Gdim/C,Gdim/C,kept,the notes fit
+03_SS2-88-F_comp,13.636,16.364,C:7,C:7/3,C7/E,C7/E,kept,the notes fit
+03_SS2-88-F_comp,16.364,21.818,F:min,F:min/1,Fm,unsure,unsure,no chord fits: a note that names it is missing
+03_SS2-88-F_comp,21.818,24.546,A#:min,A#:min/1,A#m,A#m,kept,the notes fit
+03_SS2-88-F_comp,24.546,27.273,D#:7,D#:7/1,D#7,D#7,kept,the notes fit
+03_SS2-88-F_comp,27.273,30.0,G#:maj,G#:maj/1,G#,G#,kept,the notes fit
+03_SS2-88-F_comp,30.0,32.727,C#:maj,C#:maj/1,C#,C#,kept,the notes fit
+03_SS2-88-F_comp,32.727,35.455,G:hdim7,"G:hdim7(13,11)/6",Gdim/E,Gdim/E,kept,the notes fit
+03_SS2-88-F_comp,35.455,38.182,C:7,C:7/3,C7/E,C7/E,kept,the notes fit
+03_SS2-88-F_comp,38.182,43.629,F:min,F:min/1,Fm,unsure,unsure,no chord fits: a note that names it is missing
+03_SS3-84-Bb_comp,0.0,2.857,A#:maj,"A#:(1,5,6)/1",A#,unsure,unsure,no chord fits: a note that names it is missing
+03_SS3-84-Bb_comp,2.857,5.714,F:maj,F:maj/1,F,F,kept,the notes fit
+03_SS3-84-Bb_comp,5.714,8.571,G:min,G:min/1,Gm,Gm,kept,the notes fit
+03_SS3-84-Bb_comp,8.571,11.429,D:min,D:min/5,Dm/A,unsure,unsure,no chord fits: a note that names it is missing
+03_SS3-84-Bb_comp,11.429,14.286,D#:maj,D#:maj/1,D#,D#,kept,the notes fit
+03_SS3-84-Bb_comp,14.286,17.143,A#:maj,A#:maj/1,A#,A#,kept,the notes fit
+03_SS3-84-Bb_comp,17.143,20.0,D#:maj,D#:maj/1,D#,D#,kept,the notes fit
+03_SS3-84-Bb_comp,20.0,22.857,F:maj,F:maj/1,F,F,kept,the notes fit
+03_SS3-84-Bb_comp,22.857,25.714,A#:maj,A#:maj/1,A#,A#,kept,the notes fit
+03_SS3-84-Bb_comp,25.714,28.571,F:maj,F:maj/1,F,F,kept,the notes fit
+03_SS3-84-Bb_comp,28.571,31.429,G:min,G:min/1,Gm,Gm,kept,the notes fit
+03_SS3-84-Bb_comp,31.429,34.286,D:min,D:sus2/1,Dm,Dsus2,changed,the notes fit another chord
+03_SS3-84-Bb_comp,34.286,37.143,D#:maj,D#:maj/1,D#,D#,kept,the notes fit
+03_SS3-84-Bb_comp,37.143,40.0,A#:maj,A#:maj/1,A#,A#,kept,the notes fit
+03_SS3-84-Bb_comp,40.0,42.857,D#:maj,D#:maj/1,D#,D#,kept,the notes fit
+03_SS3-84-Bb_comp,42.857,45.708,F:maj,F:maj/1,F,F,kept,the notes fit
+03_SS3-98-C_comp,0.0,2.449,C:maj,C:maj/1,C,C,kept,the notes fit
+03_SS3-98-C_comp,2.449,4.898,G:maj,G:maj/1,G,G,kept,the notes fit
+03_SS3-98-C_comp,4.898,7.347,A:min,A:min/1,Am,Am,kept,the notes fit
+03_SS3-98-C_comp,7.347,9.796,E:min,E:min/1,Em,Em,kept,the notes fit
+03_SS3-98-C_comp,9.796,12.245,F:maj,F:maj/5,F/C,F/C,kept,the notes fit
+03_SS3-98-C_comp,12.245,14.694,C:maj,C:maj/1,C,C,kept,the notes fit
+03_SS3-98-C_comp,14.694,17.143,F:maj,F:maj/5,F/C,F/C,kept,the notes fit
+03_SS3-98-C_comp,17.143,19.592,G:maj,G:maj/1,G,G,kept,the notes fit
+03_SS3-98-C_comp,19.592,22.041,C:maj,C:maj/1,C,C,kept,the notes fit
+03_SS3-98-C_comp,22.041,24.49,G:maj,G:maj/1,G,G,kept,the notes fit
+03_SS3-98-C_comp,24.49,26.939,A:min,A:min/1,Am,Am,kept,the notes fit
+03_SS3-98-C_comp,26.939,29.388,E:min,E:min/1,Em,Em,kept,the notes fit
+03_SS3-98-C_comp,29.388,31.837,F:maj,F:maj/5,F/C,F/C,kept,the notes fit
+03_SS3-98-C_comp,31.837,34.286,C:maj,C:maj/1,C,C,kept,the notes fit
+03_SS3-98-C_comp,34.286,36.735,F:maj,F:maj/5,F/C,F/C,kept,the notes fit
+03_SS3-98-C_comp,36.735,39.179,G:maj,G:maj/1,G,G,kept,the notes fit
+04_BN1-129-Eb_comp,0.0,7.442,D#:maj,D#:maj7/1,D#maj7,D#maj7,kept,the notes fit
+04_BN1-129-Eb_comp,7.442,11.163,G#:maj,G#:maj/1,G#,G#,kept,the notes fit
+04_BN1-129-Eb_comp,11.163,14.884,D#:maj,D#:maj7/1,D#maj7,D#maj7,kept,the notes fit
+04_BN1-129-Eb_comp,14.884,16.744,A#:maj,A#:maj/1,A#,unsure,unsure,a note that would change the name sounds only a little
+04_BN1-129-Eb_comp,16.744,18.605,G#:maj,G#:maj/1,G#,G#,kept,the notes fit
+04_BN1-129-Eb_comp,18.605,22.324,D#:maj,D#:maj7/1,D#maj7,D#maj7,kept,the notes fit
+04_BN1-147-Gb_comp,0.0,6.531,F#:maj,F#:maj7/1,F#maj7,F#maj7,kept,the notes fit
+04_BN1-147-Gb_comp,6.531,9.796,B:maj,B:maj7(11)/4,Bmaj7/E,Bmaj7/E,kept,the notes fit
+04_BN1-147-Gb_comp,9.796,13.061,F#:maj,F#:maj7/1,F#maj7,F#maj7,kept,the notes fit
+04_BN1-147-Gb_comp,13.061,14.694,C#:maj,C#:maj7/1,C#maj7,unsure,unsure,a note that would change the name sounds only a little
+04_BN1-147-Gb_comp,14.694,16.326,B:maj,B:maj7(11)/4,Bmaj7/E,Bmaj7/E,kept,the notes fit
+04_BN1-147-Gb_comp,16.326,19.586,F#:maj,F#:maj7/1,F#maj7,F#maj7,kept,the notes fit
+04_BN2-131-B_comp,0.0,1.832,E:min,"E:min7(4,*5)/1",Em7,unsure,unsure,no chord fits: other notes are played as well
+04_BN2-131-B_comp,1.832,3.664,A:7,A:7(*5)/1,A7,A7,kept,the notes fit
+04_BN2-131-B_comp,3.664,5.496,D:maj,D:maj7(11)/4,Dmaj7/G,unsure,unsure,a note that would change the name sounds only a little
+04_BN2-131-B_comp,5.496,7.328,G:maj,G:maj7/1,Gmaj7,Gmaj7,kept,the notes fit
+04_BN2-131-B_comp,7.328,9.16,C#:hdim7,C#:dim7(11)/4,C#dim/F#,unsure,unsure,a note that would change the name sounds only a little
+04_BN2-131-B_comp,9.16,10.992,F#:7,F#:7/1,F#7,F#7,kept,the notes fit
+04_BN2-131-B_comp,10.992,14.656,B:min,B:min7/1,Bm7,Bm7,kept,the notes fit
+04_BN2-131-B_comp,14.656,16.488,E:min,E:min7(4)/4,Em7/A,Em7/A,kept,the notes fit
+04_BN2-131-B_comp,16.488,18.321,A:7,A:7/1,A7,unsure,unsure,no chord fits: other notes are played as well
+04_BN2-131-B_comp,18.321,20.153,D:maj,"D:(1,5,2,7,4)/4",D,unsure,unsure,no chord fits: a note that names it is missing
+04_BN2-131-B_comp,20.153,21.985,G:maj,G:maj7/1,Gmaj7,Gmaj7,kept,the notes fit
+04_BN2-131-B_comp,21.985,23.817,C#:hdim7,C#:hdim7(11)/4,C#dim/F#,C#dim/F#,kept,the notes fit
+04_BN2-131-B_comp,23.817,25.649,F#:7,F#:aug(b7)/1,F#aug,unsure,unsure,no chord fits: other notes are played as well
+04_BN2-131-B_comp,25.649,29.306,B:min,"B:sus2(b7,*5)/1",Bm,Bm7,changed,the notes fit another chord
+04_BN2-166-Ab_comp,0.0,1.446,C#:min,"C#:min7(4,*5)/4",C#m7/F#,unsure,unsure,no chord fits: other notes are played as well
+04_BN2-166-Ab_comp,1.446,2.892,F#:7,F#:7/1,F#7,F#7,kept,the notes fit
+04_BN2-166-Ab_comp,2.892,4.337,B:maj,B:maj7(11)/4,Bmaj7/E,Bmaj7/E,kept,the notes fit
+04_BN2-166-Ab_comp,4.337,5.783,E:maj,"E:(1,5)/1",E,unsure,unsure,no chord fits: a note that names it is missing
+04_BN2-166-Ab_comp,5.783,7.229,A#:hdim7,A#:hdim7(11)/1,A#dim,unsure,unsure,a note that would change the name sounds only a little
+04_BN2-166-Ab_comp,7.229,8.675,D#:7,D#:min7(*5)/1,D#7,unsure,unsure,no chord fits: a note that names it is missing
+04_BN2-166-Ab_comp,8.675,11.566,G#:min,G#:min9/1,G#m7,G#m7,kept,the notes fit
+04_BN2-166-Ab_comp,11.566,13.012,C#:min,C#:min7(4)/4,C#m7/F#,unsure,unsure,the notes fit another root that is not the lowest note
+04_BN2-166-Ab_comp,13.012,14.458,F#:7,"F#:aug(b7,11)/1",F#aug,unsure,unsure,no chord fits: other notes are played as well
+04_BN2-166-Ab_comp,14.458,15.904,B:maj,B:sus2(7)/5,Bsus2/F#,unsure,unsure,no chord fits: other notes are played as well
+04_BN2-166-Ab_comp,15.904,17.349,E:maj,E:maj/1,E,unsure,unsure,a note that would change the name sounds only a little
+04_BN2-166-Ab_comp,17.349,18.795,A#:hdim7,A#:hdim7(11)/1,A#dim,A#dim,kept,the notes fit
+04_BN2-166-Ab_comp,18.795,20.241,D#:7,D#:min7(*5)/1,D#7,D#m7,changed,the notes fit another chord
+04_BN2-166-Ab_comp,20.241,23.13,G#:min,G#:min7/1,G#m7,G#m7,kept,the notes fit
+04_BN3-119-G_comp,0.0,2.017,G:maj,G:maj7/1,Gmaj7,Gmaj7,kept,the notes fit
+04_BN3-119-G_comp,2.017,4.034,D:maj,D:maj7/1,Dmaj7,Dmaj7,kept,the notes fit
+04_BN3-119-G_comp,4.034,6.05,E:min,E:min7/5,Em7/B,unsure,unsure,two names fit the same notes
+04_BN3-119-G_comp,6.05,8.067,B:min,B:min7/1,Bm7,Bm7,kept,the notes fit
+04_BN3-119-G_comp,8.067,10.084,C:maj,"C:maj(2,*5)/1",C,unsure,unsure,a note that would change the name sounds only a little
+04_BN3-119-G_comp,10.084,12.101,G:maj,G:maj/1,G,G,kept,the notes fit
+04_BN3-119-G_comp,12.101,14.118,C:maj,C:maj/1,C,C,kept,the notes fit
+04_BN3-119-G_comp,14.118,16.134,D:maj,D:maj(2)/2,D/E,D/E,kept,the notes fit
+04_BN3-119-G_comp,16.134,18.151,G:maj,G:maj7/1,Gmaj7,Gmaj7,kept,the notes fit
+04_BN3-119-G_comp,18.151,20.168,D:maj,D:maj7(11)/4,Dmaj7/G,Dmaj7/G,kept,the notes fit
+04_BN3-119-G_comp,20.168,22.185,E:min,E:min7/5,Em7/B,unsure,unsure,a note that would change the name sounds only a little
+04_BN3-119-G_comp,22.185,24.202,B:min,B:min7/b7,Bm7/A,unsure,unsure,two names fit the same notes
+04_BN3-119-G_comp,24.202,26.218,C:maj,C:maj7/5,Cmaj7/G,Cmaj7/G,kept,the notes fit
+04_BN3-119-G_comp,26.218,28.235,G:maj,G:maj7/1,Gmaj7,Gmaj7,kept,the notes fit
+04_BN3-119-G_comp,28.235,30.252,C:maj,C:maj7/1,Cmaj7,Cmaj7,kept,the notes fit
+04_BN3-119-G_comp,30.252,32.263,D:maj,D:maj/1,D,D,kept,the notes fit
+04_BN3-154-E_comp,0.0,1.558,E:maj,E:maj7/1,Emaj7,Emaj7,kept,the notes fit
+04_BN3-154-E_comp,1.558,3.117,B:maj,B:maj(*5)/1,B,B,kept,the notes fit
+04_BN3-154-E_comp,3.117,4.675,C#:min,C#:min7(*5)/b7,C#m7/B,C#m7/B,kept,the notes fit
+04_BN3-154-E_comp,4.675,6.234,G#:min,G#:min7/1,G#m7,G#m7,kept,the notes fit
+04_BN3-154-E_comp,6.234,7.792,A:maj,A:maj/1,A,unsure,unsure,a note that would change the name sounds only a little
+04_BN3-154-E_comp,7.792,9.351,E:maj,E:maj7/1,Emaj7,Emaj7,kept,the notes fit
+04_BN3-154-E_comp,9.351,10.909,A:maj,A:maj/1,A,unsure,unsure,a note that would change the name sounds only a little
+04_BN3-154-E_comp,10.909,12.467,B:maj,B:maj7(*5)/1,Bmaj7,unsure,unsure,no chord fits: other notes are played as well
+04_BN3-154-E_comp,12.467,14.026,E:maj,E:maj7/7,Emaj7/D#,Emaj7/D#,kept,the notes fit
+04_BN3-154-E_comp,14.026,15.584,B:maj,B:maj(*5)/1,B,B,kept,the notes fit
+04_BN3-154-E_comp,15.584,17.143,C#:min,C#:min7/b7,C#m7/B,unsure,unsure,a note that would change the name sounds only a little
+04_BN3-154-E_comp,17.143,18.701,G#:min,G#:min7/1,G#m7,G#m7,kept,the notes fit
+04_BN3-154-E_comp,18.701,20.26,A:maj,"A:maj(b5,b9,*5)/b2",A/A#,unsure,unsure,no chord fits: other notes are played as well
+04_BN3-154-E_comp,20.26,21.818,E:maj,E:maj7/1,Emaj7,Emaj7,kept,the notes fit
+04_BN3-154-E_comp,21.818,23.377,A:maj,A:maj7/1,Amaj7,unsure,unsure,a note that would change the name sounds only a little
+04_BN3-154-E_comp,23.377,24.932,B:maj,B:maj(*5)/1,B,B,kept,the notes fit
+04_Funk1-114-Ab_comp,0.0,8.421,G#:maj,G#:7/1,G#7,G#7,kept,the notes fit
+04_Funk1-114-Ab_comp,8.421,12.632,C#:maj,"C#:sus2(b7,*5)/1",C#sus2,unsure,unsure,the notes fit another root that is not the lowest note
+04_Funk1-114-Ab_comp,12.632,16.842,G#:maj,G#:7/1,G#7,G#7,kept,the notes fit
+04_Funk1-114-Ab_comp,16.842,18.947,D#:maj,"D#:sus2(b7,*5)/1",D#sus2,unsure,unsure,no chord fits: a note that names it is missing
+04_Funk1-114-Ab_comp,18.947,21.053,C#:maj,"C#:sus2(13,b7,*5)/1",C#sus2,unsure,unsure,no chord fits: a note that names it is missing
+04_Funk1-114-Ab_comp,21.053,25.258,G#:maj,G#:7/1,G#7,G#7,kept,the notes fit
+04_Funk1-97-C_comp,0.0,9.897,C:maj,"C:min7(*1,*5)/b3",C/D#,unsure,unsure,no chord fits: a note that names it is missing
+04_Funk1-97-C_comp,9.897,14.845,F:maj,"F:sus4(b7,*5)/1",Fsus4,unsure,unsure,no chord fits: a note that names it is missing
+04_Funk1-97-C_comp,14.845,19.794,C:maj,"C:(1,5,b7)/1",C,unsure,unsure,no chord fits: a note that names it is missing
+04_Funk1-97-C_comp,19.794,22.268,G:maj,"G:(1,b7)/1",G,unsure,unsure,no chord fits: a note that names it is missing
+04_Funk1-97-C_comp,22.268,24.742,F:maj,"F:(1,b7)/1",F,unsure,unsure,no chord fits: a note that names it is missing
+04_Funk1-97-C_comp,24.742,29.688,C:maj,C:min7(*5)/1,C,unsure,unsure,no chord fits: a note that names it is missing
+04_Funk2-108-Eb_comp,0.0,2.222,G#:min,"G#:min6(9,*1)/6",G#m/F,unsure,unsure,no chord fits: a note that names it is missing
+04_Funk2-108-Eb_comp,2.222,4.444,C#:7,"C#:sus2(b7,*1)/b7",C#sus2/B,unsure,unsure,the root is not played
+04_Funk2-108-Eb_comp,4.444,6.667,F#:maj,F#:maj7(*1)/3,F#maj7/A#,unsure,unsure,the root is not played
+04_Funk2-108-Eb_comp,6.667,8.889,B:maj,B:maj7/1,Bmaj7,unsure,unsure,no chord fits: other notes are played as well
+04_Funk2-108-Eb_comp,8.889,11.111,F:hdim7,F:hdim7/1,Fdim,Fdim,kept,the notes fit
+04_Funk2-108-Eb_comp,11.111,13.333,A#:7,A#:7/1,A#7,A#7,kept,the notes fit
+04_Funk2-108-Eb_comp,13.333,17.778,D#:min,D#:min7(*1)/b7,D#m7/C#,unsure,unsure,no chord fits: a note that names it is missing
+04_Funk2-108-Eb_comp,17.778,20.0,G#:min,"G#:min9(b9,*1)/b2",G#m7/A,unsure,unsure,two names fit the same notes
+04_Funk2-108-Eb_comp,20.0,22.222,C#:7,C#:9/1,C#7,unsure,unsure,no chord fits: other notes are played as well
+04_Funk2-108-Eb_comp,22.222,24.444,F#:maj,F#:maj7/1,F#maj7,F#maj7,kept,the notes fit
+04_Funk2-108-Eb_comp,24.444,26.667,B:maj,B:maj7(*1)/5,Bmaj7/F#,unsure,unsure,the root is not played
+04_Funk2-108-Eb_comp,26.667,28.889,F:hdim7,F:hdim7/1,Fdim,Fdim,kept,the notes fit
+04_Funk2-108-Eb_comp,28.889,31.111,A#:7,A#:7(11)/1,A#7,unsure,unsure,no chord fits: other notes are played as well
+04_Funk2-108-Eb_comp,31.111,35.548,D#:min,D#:min7/1,D#m7,unsure,unsure,no chord fits: a note that names it is missing
+04_Funk2-119-G_comp,0.0,2.017,C:min,C:min7/1,Cm7,Cm7,kept,the notes fit
+04_Funk2-119-G_comp,2.017,4.034,F:7,"F:7(7,#9,*5)/1",F7,unsure,unsure,no chord fits: other notes are played as well
+04_Funk2-119-G_comp,4.034,6.05,A#:maj,A#:maj7/1,A#maj7,A#maj7,kept,the notes fit
+04_Funk2-119-G_comp,6.05,8.067,D#:maj,D#:maj7/1,D#maj7,D#maj7,kept,the notes fit
+04_Funk2-119-G_comp,8.067,10.084,A:hdim7,A:hdim7/1,Adim,unsure,unsure,the root is not played
+04_Funk2-119-G_comp,10.084,12.101,D:7,"D:9(#9,*5)/1",D7,unsure,unsure,no chord fits: other notes are played as well
+04_Funk2-119-G_comp,12.101,16.134,G:min,G:min9(*1)/b7,Gm7/F,unsure,unsure,two names fit the same notes
+04_Funk2-119-G_comp,16.134,18.151,C:min,C:min/b3,Cm/D#,unsure,unsure,no chord fits: other notes are played as well
+04_Funk2-119-G_comp,18.151,20.168,F:7,F:9/1,F7,F7,kept,the notes fit
+04_Funk2-119-G_comp,20.168,22.185,A#:maj,"A#:maj6(11,*5)/4",A#/D#,unsure,unsure,a note that would change the name sounds only a little
+04_Funk2-119-G_comp,22.185,24.202,D#:maj,D#:maj7/1,D#maj7,D#maj7,kept,the notes fit
+04_Funk2-119-G_comp,24.202,26.218,A:hdim7,A:hdim7/1,Adim,Adim,kept,the notes fit
+04_Funk2-119-G_comp,26.218,28.235,D:7,D:min9(*5)/1,D7,Dm7,changed,the notes fit another chord
+04_Funk2-119-G_comp,28.235,32.263,G:min,G:min9(*1)/b7,Gm7/F,unsure,unsure,the root is not played
+04_Funk3-112-C#_comp,0.0,2.143,C#:maj,C#:maj7(#9)/b3,C#maj7/E,unsure,unsure,no chord fits: a note that names it is missing
+04_Funk3-112-C#_comp,2.143,4.286,G#:maj,G#:maj7/1,G#maj7,G#maj7,kept,the notes fit
+04_Funk3-112-C#_comp,4.286,6.429,A#:min,A#:min7/1,A#m7,A#m7,kept,the notes fit
+04_Funk3-112-C#_comp,6.429,8.571,F:min,F:min7(13)/6,Fm7/D,Fm7/D,kept,the notes fit
+04_Funk3-112-C#_comp,8.571,10.714,F#:maj,F#:maj7/1,F#maj7,F#maj7,kept,the notes fit
+04_Funk3-112-C#_comp,10.714,12.857,C#:maj,C#:maj7/5,C#maj7/G#,C#maj7/G#,kept,the notes fit
+04_Funk3-112-C#_comp,12.857,15.0,F#:maj,F#:maj7/1,F#maj7,F#maj7,kept,the notes fit
+04_Funk3-112-C#_comp,15.0,17.143,G#:maj,G#:7/1,G#7,G#7,kept,the notes fit
+04_Funk3-112-C#_comp,17.143,19.286,C#:maj,C#:maj7(#11)/1,C#maj7,unsure,unsure,no chord fits: other notes are played as well
+04_Funk3-112-C#_comp,19.286,21.429,G#:maj,G#:maj7/1,G#maj7,G#maj7,kept,the notes fit
+04_Funk3-112-C#_comp,21.429,23.571,A#:min,A#:min7/1,A#m7,A#m7,kept,the notes fit
+04_Funk3-112-C#_comp,23.571,25.714,F:min,F:min7/1,Fm7,Fm7,kept,the notes fit
+04_Funk3-112-C#_comp,25.714,27.857,F#:maj,F#:maj7(*1)/5,F#maj7/C#,unsure,unsure,no chord fits: a note that names it is missing
+04_Funk3-112-C#_comp,27.857,30.0,C#:maj,C#:maj7/1,C#maj7,unsure,unsure,no chord fits: other notes are played as well
+04_Funk3-112-C#_comp,30.0,32.143,F#:maj,F#:maj7/1,F#maj7,F#maj7,kept,the notes fit
+04_Funk3-112-C#_comp,32.143,34.284,G#:maj,G#:7/1,G#7,G#7,kept,the notes fit
+04_Funk3-98-A_comp,0.0,2.449,A:maj,A:7/1,A7,A7,kept,the notes fit
+04_Funk3-98-A_comp,2.449,4.898,E:maj,E:9(*5)/1,E7,unsure,unsure,a note that would change the name sounds only a little
+04_Funk3-98-A_comp,4.898,7.347,F#:min,F#:min7(*1)/b7,F#m7/E,unsure,unsure,the root is not played
+04_Funk3-98-A_comp,7.347,9.796,C#:min,C#:min7(*1)/b7,C#m7/B,unsure,unsure,the root is not played
+04_Funk3-98-A_comp,9.796,12.245,D:maj,D:maj/5,D/A,D/A,kept,the notes fit
+04_Funk3-98-A_comp,12.245,14.694,A:maj,A:7/1,A7,A7,kept,the notes fit
+04_Funk3-98-A_comp,14.694,17.143,D:maj,D:9(*5)/1,D7,D7,kept,the notes fit
+04_Funk3-98-A_comp,17.143,19.592,E:maj,"E:7(#9,*5)/1",E7,unsure,unsure,no chord fits: other notes are played as well
+04_Funk3-98-A_comp,19.592,22.041,A:maj,A:maj7/1,Amaj7,Amaj7,kept,the notes fit
+04_Funk3-98-A_comp,22.041,24.49,E:maj,"E:sus2(b7,*5)/1",Esus2,unsure,unsure,the notes fit another root that is not the lowest note
+04_Funk3-98-A_comp,24.49,26.939,F#:min,F#:min7/1,F#m7,F#m7,kept,the notes fit
+04_Funk3-98-A_comp,26.939,29.388,C#:min,C#:min7/1,C#m7,C#m7,kept,the notes fit
+04_Funk3-98-A_comp,29.388,31.837,D:maj,D:maj7(*1)/5,Dmaj7/A,unsure,unsure,the root is not played
+04_Funk3-98-A_comp,31.837,34.286,A:maj,A:9(*1)/2,A7/B,unsure,unsure,no chord fits: a note that names it is missing
+04_Funk3-98-A_comp,34.286,36.735,D:maj,D:maj7/1,Dmaj7,Dmaj7,kept,the notes fit
+04_Funk3-98-A_comp,36.735,39.179,E:maj,E:7/1,E7,E7,kept,the notes fit
+04_Jazz1-130-D_comp,0.0,7.385,D:maj,D:9(*5)/1,D7,D7,kept,the notes fit
+04_Jazz1-130-D_comp,7.385,11.077,G:maj,"G:7(13,*5)/1",G7,unsure,unsure,no chord fits: other notes are played as well
+04_Jazz1-130-D_comp,11.077,14.769,D:maj,D:9(*5)/1,D7,D7,kept,the notes fit
+04_Jazz1-130-D_comp,14.769,16.615,A:maj,A:7/1,A7,A7,kept,the notes fit
+04_Jazz1-130-D_comp,16.615,18.462,G:maj,G:7(#9)/1,G7,unsure,unsure,no chord fits: other notes are played as well
+04_Jazz1-130-D_comp,18.462,22.147,D:maj,"D:(1,5,2,b7,4)/5",D,unsure,unsure,no chord fits: other notes are played as well
+04_Jazz1-200-B_comp,0.0,4.8,B:maj,B:7/1,B7,B7,kept,the notes fit
+04_Jazz1-200-B_comp,4.8,7.2,E:maj,"E:sus2(b7,*5)/1",Esus2,unsure,unsure,a note that would change the name sounds only a little
+04_Jazz1-200-B_comp,7.2,9.6,B:maj,B:7/1,B7,unsure,unsure,no chord fits: other notes are played as well
+04_Jazz1-200-B_comp,9.6,10.8,F#:maj,"F#:(5,2,b7,4)/5",F#,unsure,unsure,no chord fits: a note that names it is missing
+04_Jazz1-200-B_comp,10.8,12.0,E:maj,"E:(1,5,2,6,4)/6",E,unsure,unsure,no chord fits: other notes are played as well
+04_Jazz1-200-B_comp,12.0,14.4,B:maj,B:7/1,B7,B7,kept,the notes fit
+04_Jazz2-110-Bb_comp,0.0,2.182,D#:min,"D#:min7(4,*5)/4",D#m7/G#,D#m7/G#,kept,the notes fit
+04_Jazz2-110-Bb_comp,2.182,4.364,G#:7,G#:7(11)/1,G#7,G#7,kept,the notes fit
+04_Jazz2-110-Bb_comp,4.364,6.545,C#:maj,C#:maj7(11)/4,C#maj7/F#,C#maj7/F#,kept,the notes fit
+04_Jazz2-110-Bb_comp,6.545,8.727,F#:maj,F#:maj7/1,F#maj7,F#maj7,kept,the notes fit
+04_Jazz2-110-Bb_comp,8.727,10.909,C:hdim7,C:hdim7(11)/1,Cdim,Cdim,kept,the notes fit
+04_Jazz2-110-Bb_comp,10.909,13.091,F:7,"F:min7(4,*5)/4",F7/A#,Fm7,changed,the notes fit another chord
+04_Jazz2-110-Bb_comp,13.091,17.454,A#:min,A#:min11/1,A#m,A#m7,changed,the notes fit another chord
+04_Jazz2-110-Bb_comp,17.454,19.636,D#:min,D#:min7(4)/4,D#m7/G#,D#m7/G#,kept,the notes fit
+04_Jazz2-110-Bb_comp,19.636,21.818,G#:7,G#:aug(b7)/1,G#aug,unsure,unsure,no chord fits: other notes are played as well
+04_Jazz2-110-Bb_comp,21.818,24.0,C#:maj,"C#:(1,5,2,7,4)/4",C#,unsure,unsure,no chord fits: a note that names it is missing
+04_Jazz2-110-Bb_comp,24.0,26.182,F#:maj,F#:maj7/1,F#maj7,F#maj7,kept,the notes fit
+04_Jazz2-110-Bb_comp,26.182,28.364,C:hdim7,C:hdim7(11)/1,Cdim,Cdim,kept,the notes fit
+04_Jazz2-110-Bb_comp,28.364,30.546,F:7,"F:min7(13,4,*5)/4",F7/A#,Fm7,changed,the notes fit another chord
+04_Jazz2-110-Bb_comp,30.546,34.903,A#:min,A#:min7/1,A#m7,A#m7,kept,the notes fit
+04_Jazz2-187-F#_comp,0.0,1.283,B:min,B:min7/1,Bm7,Bm7,kept,the notes fit
+04_Jazz2-187-F#_comp,1.283,2.567,E:7,"E:7(#9,*5)/3",E7/G#,Em7,changed,the notes fit another chord
+04_Jazz2-187-F#_comp,2.567,3.85,A:maj,A:maj7(11)/1,Amaj7,Amaj7,kept,the notes fit
+04_Jazz2-187-F#_comp,3.85,5.134,D:maj,D:maj7/5,Dmaj7/A,Dmaj7/A,kept,the notes fit
+04_Jazz2-187-F#_comp,5.134,6.417,G#:hdim7,G#:hdim7(11)/b5,G#dim/D,unsure,unsure,no chord fits: other notes are played as well
+04_Jazz2-187-F#_comp,6.417,7.7,C#:7,C#:7(11)/1,C#7,C#7,kept,the notes fit
+04_Jazz2-187-F#_comp,7.7,10.267,F#:min,F#:min9(*5)/2,F#m7/G#,F#m7/G#,kept,the notes fit
+04_Jazz2-187-F#_comp,10.267,11.551,B:min,B:min7(4)/1,Bm7,Bm7,kept,the notes fit
+04_Jazz2-187-F#_comp,11.551,12.834,E:7,"E:7(b9,11,*5)/4",E7/A,unsure,unsure,no chord fits: other notes are played as well
+04_Jazz2-187-F#_comp,12.834,14.118,A:maj,A:maj7(11)/1,Amaj7,Amaj7,kept,the notes fit
+04_Jazz2-187-F#_comp,14.118,15.401,D:maj,D:maj7/1,Dmaj7,unsure,unsure,no chord fits: other notes are played as well
+04_Jazz2-187-F#_comp,15.401,16.684,G#:hdim7,G#:hdim7/b5,G#dim/D,unsure,unsure,two names fit the same notes
+04_Jazz2-187-F#_comp,16.684,17.968,C#:7,"C#:aug(b7,11)/1",C#aug,unsure,unsure,no chord fits: other notes are played as well
+04_Jazz2-187-F#_comp,17.968,20.532,F#:min,"F#:min9(b9,*5)/b2",F#m7/G,F#m7/G,kept,the notes fit
+04_Jazz3-137-Eb_comp,0.0,1.752,D#:maj,D#:sus2(7)/5,D#sus2/A#,unsure,unsure,no chord fits: other notes are played as well
+04_Jazz3-137-Eb_comp,1.752,3.504,A#:maj,A#:maj7/1,A#maj7,A#maj7,kept,the notes fit
+04_Jazz3-137-Eb_comp,3.504,5.255,C:min,C:min7/1,Cm7,unsure,unsure,two names fit the same notes
+04_Jazz3-137-Eb_comp,5.255,7.007,G:min,G:min7/1,Gm7,unsure,unsure,no chord fits: other notes are played as well
+04_Jazz3-137-Eb_comp,7.007,8.759,G#:maj,G#:maj7/1,G#maj7,G#maj7,kept,the notes fit
+04_Jazz3-137-Eb_comp,8.759,10.511,D#:maj,D#:maj7/1,D#maj7,D#maj7,kept,the notes fit
+04_Jazz3-137-Eb_comp,10.511,12.263,G#:maj,G#:maj7/1,G#maj7,unsure,unsure,no chord fits: other notes are played as well
+04_Jazz3-137-Eb_comp,12.263,14.015,A#:maj,"A#:sus2(b5,b7,*1,*5)/2",A#sus2/C,unsure,unsure,no chord fits: a note that names it is missing
+04_Jazz3-137-Eb_comp,14.015,15.766,D#:maj,D#:maj7/5,D#maj7/A#,D#maj7/A#,kept,the notes fit
+04_Jazz3-137-Eb_comp,15.766,17.518,A#:maj,A#:7(*5)/1,A#7,unsure,unsure,no chord fits: other notes are played as well
+04_Jazz3-137-Eb_comp,17.518,19.27,C:min,C:min7/1,Cm7,unsure,unsure,two names fit the same notes
+04_Jazz3-137-Eb_comp,19.27,21.022,G:min,G:min7/1,Gm7,unsure,unsure,a note that would change the name sounds only a little
+04_Jazz3-137-Eb_comp,21.022,22.774,G#:maj,G#:maj7/1,G#maj7,G#maj7,kept,the notes fit
+04_Jazz3-137-Eb_comp,22.774,24.526,D#:maj,D#:maj7(11)/4,D#maj7/G#,unsure,unsure,no chord fits: other notes are played as well
+04_Jazz3-137-Eb_comp,24.526,26.277,G#:maj,G#:maj7/1,G#maj7,G#maj7,kept,the notes fit
+04_Jazz3-137-Eb_comp,26.277,28.023,A#:maj,A#:7(11)/1,A#7,A#7,kept,the notes fit
+04_Jazz3-150-C_comp,0.0,1.6,C:maj,C:maj7/5,Cmaj7/G,Cmaj7/G,kept,the notes fit
+04_Jazz3-150-C_comp,1.6,3.2,G:maj,G:7(*5)/1,G7,G7,kept,the notes fit
+04_Jazz3-150-C_comp,3.2,4.8,A:min,A:min7(*5)/1,Am7,Am,changed,the notes fit another chord
+04_Jazz3-150-C_comp,4.8,6.4,E:min,E:min7(*5)/1,Em7,Em7,kept,the notes fit
+04_Jazz3-150-C_comp,6.4,8.0,F:maj,F:maj7/1,Fmaj7,Fmaj7,kept,the notes fit
+04_Jazz3-150-C_comp,8.0,9.6,C:maj,C:maj7(11)/1,Cmaj7,Cmaj7,kept,the notes fit
+04_Jazz3-150-C_comp,9.6,11.2,F:maj,F:maj9/2,Fmaj7/G,Fmaj7/G,kept,the notes fit
+04_Jazz3-150-C_comp,11.2,12.8,G:maj,"G:(1,2,4)/2",G,unsure,unsure,no chord fits: other notes are played as well
+04_Jazz3-150-C_comp,12.8,14.4,C:maj,C:maj7/5,Cmaj7/G,Cmaj7/G,kept,the notes fit
+04_Jazz3-150-C_comp,14.4,16.0,G:maj,G:7/1,G7,unsure,unsure,no chord fits: other notes are played as well
+04_Jazz3-150-C_comp,16.0,17.6,A:min,A:min7/1,Am7,Am7,kept,the notes fit
+04_Jazz3-150-C_comp,17.6,19.2,E:min,E:min7(*5)/1,Em7,unsure,unsure,no chord fits: other notes are played as well
+04_Jazz3-150-C_comp,19.2,20.8,F:maj,F:maj7/5,Fmaj7/C,Fmaj7/C,kept,the notes fit
+04_Jazz3-150-C_comp,20.8,22.4,C:maj,C:maj7(11)/1,Cmaj7,unsure,unsure,no chord fits: other notes are played as well
+04_Jazz3-150-C_comp,22.4,24.0,F:maj,F:maj9/2,Fmaj7/G,Fmaj7/G,kept,the notes fit
+04_Jazz3-150-C_comp,24.0,25.6,G:maj,G:maj7(*1)/3,Gmaj7/B,unsure,unsure,no chord fits: other notes are played as well
+04_Rock1-130-A_comp,0.0,7.385,A:maj,"A:(1,5)/1",A,unsure,unsure,the notes fit another root that is not the lowest note
+04_Rock1-130-A_comp,7.385,11.077,D:maj,"D:(1,5)/1",D,unsure,unsure,the notes fit another root that is not the lowest note
+04_Rock1-130-A_comp,11.077,14.769,A:maj,"A:(1,5)/1",A,unsure,unsure,the notes fit another root that is not the lowest note
+04_Rock1-130-A_comp,14.769,16.615,E:maj,"E:(1,5)/1",E,unsure,unsure,no chord fits: a note that names it is missing
+04_Rock1-130-A_comp,16.615,18.462,D:maj,D:sus2/2,Dsus2/E,unsure,unsure,the notes fit another root that is not the lowest note
+04_Rock1-130-A_comp,18.462,22.147,A:maj,"A:(1,5)/1",A,unsure,unsure,the notes fit another root that is not the lowest note
+04_Rock1-90-C#_comp,0.0,10.667,C#:maj,"C#:(1,5)/1",C#,unsure,unsure,no chord fits: a note that names it is missing
+04_Rock1-90-C#_comp,10.667,16.0,F#:maj,F#:maj/1,F#,F#,kept,the notes fit
+04_Rock1-90-C#_comp,16.0,21.333,C#:maj,"C#:(1,5)/1",C#,unsure,unsure,no chord fits: a note that names it is missing
+04_Rock1-90-C#_comp,21.333,24.0,G#:maj,G#:maj/1,G#,G#,kept,the notes fit
+04_Rock1-90-C#_comp,24.0,26.667,F#:maj,F#:maj/1,F#,F#,kept,the notes fit
+04_Rock1-90-C#_comp,26.667,32.0,C#:maj,C#:maj(#9)/b3,C#/E,unsure,unsure,no chord fits: other notes are played as well
+04_Rock2-142-D_comp,0.0,1.69,G:min,G:min/1,Gm,Gm,kept,the notes fit
+04_Rock2-142-D_comp,1.69,3.38,C:7,C:7/5,C7/G,unsure,unsure,a note that would change the name sounds only a little
+04_Rock2-142-D_comp,3.38,5.07,F:maj,F:maj/1,F,F,kept,the notes fit
+04_Rock2-142-D_comp,5.07,6.761,A#:maj,A#:maj/5,A#/F,A#/F,kept,the notes fit
+04_Rock2-142-D_comp,6.761,8.451,E:hdim7,E:hdim7(11)/4,Edim/A,Edim/A,kept,the notes fit
+04_Rock2-142-D_comp,8.451,10.141,A:7,A:7/1,A7,A7,kept,the notes fit
+04_Rock2-142-D_comp,10.141,13.521,D:min,D:min/5,Dm/A,Dm/A,kept,the notes fit
+04_Rock2-142-D_comp,13.521,15.211,G:min,"G:(1,5)/1",Gm,unsure,unsure,no chord fits: a note that names it is missing
+04_Rock2-142-D_comp,15.211,16.901,C:7,C:maj/5,C7/G,C/E,changed,the notes fit another chord
+04_Rock2-142-D_comp,16.901,18.591,F:maj,F:maj/1,F,F,kept,the notes fit
+04_Rock2-142-D_comp,18.591,20.282,A#:maj,A#:maj/5,A#/F,A#/F,kept,the notes fit
+04_Rock2-142-D_comp,20.282,21.972,E:hdim7,E:hdim7(11)/4,Edim/A,unsure,unsure,two names fit the same notes
+04_Rock2-142-D_comp,21.972,23.662,A:7,A:7/1,A7,A7,kept,the notes fit
+04_Rock2-142-D_comp,23.662,27.042,D:min,D:min/5,Dm/A,Dm/A,kept,the notes fit
+04_Rock2-85-F_comp,0.0,2.824,A#:min,A#:min(*5)/1,A#m,A#m,kept,the notes fit
+04_Rock2-85-F_comp,2.824,5.647,D#:7,"D#:(1,5,b7)/1",D#7,unsure,unsure,no chord fits: a note that names it is missing
+04_Rock2-85-F_comp,5.647,8.471,G#:maj,G#:maj(*5)/1,G#,G#,kept,the notes fit
+04_Rock2-85-F_comp,8.471,11.294,C#:maj,"C#:(1,5)/1",C#,unsure,unsure,no chord fits: a note that names it is missing
+04_Rock2-85-F_comp,11.294,14.118,G:hdim7,G:min7(*5)/1,Gm7,Gm7,kept,the notes fit
+04_Rock2-85-F_comp,14.118,16.941,C:7,C:7(*5)/1,C7,C7,kept,the notes fit
+04_Rock2-85-F_comp,16.941,22.588,F:min,F:min/1,Fm,Fm,kept,the notes fit
+04_Rock2-85-F_comp,22.588,25.412,A#:min,A#:min/1,A#m,A#m,kept,the notes fit
+04_Rock2-85-F_comp,25.412,28.235,D#:7,D#:7/1,D#7,D#7,kept,the notes fit
+04_Rock2-85-F_comp,28.235,31.059,G#:maj,G#:maj(*5)/1,G#,G#,kept,the notes fit
+04_Rock2-85-F_comp,31.059,33.882,C#:maj,C#:maj/1,C#,C#,kept,the notes fit
+04_Rock2-85-F_comp,33.882,36.706,G:hdim7,G:hdim7/1,Gdim,Gdim,kept,the notes fit
+04_Rock2-85-F_comp,36.706,39.529,C:7,C:7(*5)/1,C7,C7,kept,the notes fit
+04_Rock2-85-F_comp,39.529,45.173,F:min,F:min/1,Fm,Fm,kept,the notes fit
+04_Rock3-117-Bb_comp,0.0,2.051,A#:maj,A#:maj/1,A#,A#,kept,the notes fit
+04_Rock3-117-Bb_comp,2.051,4.103,F:maj,F:maj/1,F,F,kept,the notes fit
+04_Rock3-117-Bb_comp,4.103,6.154,G:min,"G:(1,5)/1",Gm,unsure,unsure,no chord fits: a note that names it is missing
+04_Rock3-117-Bb_comp,6.154,8.205,D:min,D:min/1,Dm,Dm,kept,the notes fit
+04_Rock3-117-Bb_comp,8.205,10.256,D#:maj,D#:maj/1,D#,D#,kept,the notes fit
+04_Rock3-117-Bb_comp,10.256,12.308,A#:maj,A#:maj/1,A#,A#,kept,the notes fit
+04_Rock3-117-Bb_comp,12.308,14.359,D#:maj,D#:maj/1,D#,D#,kept,the notes fit
+04_Rock3-117-Bb_comp,14.359,16.41,F:maj,F:maj(11)/4,F/A#,unsure,unsure,a note that would change the name sounds only a little
+04_Rock3-117-Bb_comp,16.41,18.462,A#:maj,A#:maj/1,A#,A#,kept,the notes fit
+04_Rock3-117-Bb_comp,18.462,20.513,F:maj,F:maj/1,F,F,kept,the notes fit
+04_Rock3-117-Bb_comp,20.513,22.564,G:min,"G:(1,5)/1",Gm,unsure,unsure,no chord fits: a note that names it is missing
+04_Rock3-117-Bb_comp,22.564,24.615,D:min,D:min/5,Dm/A,Dm/A,kept,the notes fit
+04_Rock3-117-Bb_comp,24.615,26.667,D#:maj,D#:maj/1,D#,D#,kept,the notes fit
+04_Rock3-117-Bb_comp,26.667,28.718,A#:maj,A#:maj(#11)/1,A#,A#,kept,the notes fit
+04_Rock3-117-Bb_comp,28.718,30.769,D#:maj,D#:maj/1,D#,D#,kept,the notes fit
+04_Rock3-117-Bb_comp,30.769,32.816,F:maj,F:maj/1,F,F,kept,the notes fit
+04_Rock3-148-C_comp,0.0,1.622,C:maj,C:maj/5,C/G,C/G,kept,the notes fit
+04_Rock3-148-C_comp,1.622,3.243,G:maj,G:maj/1,G,G,kept,the notes fit
+04_Rock3-148-C_comp,3.243,4.865,A:min,A:min/5,Am/E,Am/E,kept,the notes fit
+04_Rock3-148-C_comp,4.865,6.487,E:min,E:min/1,Em,Em,kept,the notes fit
+04_Rock3-148-C_comp,6.487,8.108,F:maj,F:maj/1,F,Fmaj7/E,changed,the notes fit another chord
+04_Rock3-148-C_comp,8.108,9.73,C:maj,C:maj/3,C/E,C/E,kept,the notes fit
+04_Rock3-148-C_comp,9.73,11.351,F:maj,F:maj/1,F,F,kept,the notes fit
+04_Rock3-148-C_comp,11.351,12.973,G:maj,G:maj/1,G,unsure,unsure,no chord fits: other notes are played as well
+04_Rock3-148-C_comp,12.973,14.595,C:maj,"C:maj(b5,*5)/3",C/E,unsure,unsure,no chord fits: other notes are played as well
+04_Rock3-148-C_comp,14.595,16.216,G:maj,G:maj/1,G,G,kept,the notes fit
+04_Rock3-148-C_comp,16.216,17.838,A:min,"A:(1,5,b7)/1",Am,unsure,unsure,no chord fits: a note that names it is missing
+04_Rock3-148-C_comp,17.838,19.459,E:min,E:min/1,Em,unsure,unsure,no chord fits: a note that names it is missing
+04_Rock3-148-C_comp,19.459,21.081,F:maj,F:maj7/1,Fmaj7,F,changed,the notes fit another chord
+04_Rock3-148-C_comp,21.081,22.703,C:maj,C:maj(#11)/b5,C/F#,C/F#,kept,the notes fit
+04_Rock3-148-C_comp,22.703,24.324,F:maj,F:maj/1,F,F,kept,the notes fit
+04_Rock3-148-C_comp,24.324,25.941,G:maj,G:maj/1,G,G,kept,the notes fit
+04_SS1-100-C#_comp,0.0,9.6,C#:maj,C#:maj/1,C#,C#,kept,the notes fit
+04_SS1-100-C#_comp,9.6,14.4,F#:maj,F#:maj/1,F#,F#,kept,the notes fit
+04_SS1-100-C#_comp,14.4,19.2,C#:maj,C#:maj/1,C#,C#,kept,the notes fit
+04_SS1-100-C#_comp,19.2,21.6,G#:maj,G#:maj/1,G#,G#,kept,the notes fit
+04_SS1-100-C#_comp,21.6,24.0,F#:maj,F#:maj/1,F#,F#,kept,the notes fit
+04_SS1-100-C#_comp,24.0,28.8,C#:maj,C#:maj/1,C#,C#,kept,the notes fit
+04_SS1-68-E_comp,0.0,14.118,E:maj,E:maj/1,E,E,kept,the notes fit
+04_SS1-68-E_comp,14.118,21.177,A:maj,A:sus2/5,Asus2/E,unsure,unsure,no chord fits: other notes are played as well
+04_SS1-68-E_comp,21.177,28.235,E:maj,E:maj/1,E,E,kept,the notes fit
+04_SS1-68-E_comp,28.235,31.765,B:maj,B:sus4/4,Bsus4/E,unsure,unsure,two names fit the same notes
+04_SS1-68-E_comp,31.765,35.294,A:maj,A:sus2/5,Asus2/E,unsure,unsure,two names fit the same notes
+04_SS1-68-E_comp,35.294,42.346,E:maj,E:maj/1,E,E,kept,the notes fit
+04_SS2-107-Ab_comp,0.0,2.243,C#:min,C#:min7(*5)/1,C#m7,unsure,unsure,the root is not played
+04_SS2-107-Ab_comp,2.243,4.486,F#:7,F#:7/1,F#7,F#7,kept,the notes fit
+04_SS2-107-Ab_comp,4.486,6.729,B:maj,B:maj7/1,Bmaj7,Bmaj7,kept,the notes fit
+04_SS2-107-Ab_comp,6.729,8.972,E:maj,"E:(1,5,#11)/1",E,unsure,unsure,no chord fits: a note that names it is missing
+04_SS2-107-Ab_comp,8.972,11.215,A#:hdim7,A#:hdim7/1,A#dim,A#dim,kept,the notes fit
+04_SS2-107-Ab_comp,11.215,13.458,D#:7,D#:7/1,D#7,D#7,kept,the notes fit
+04_SS2-107-Ab_comp,13.458,17.944,G#:min,G#:min/1,G#m,G#m,kept,the notes fit
+04_SS2-107-Ab_comp,17.944,20.187,C#:min,C#:min7/1,C#m7,C#m7,kept,the notes fit
+04_SS2-107-Ab_comp,20.187,22.43,F#:7,F#:7/1,F#7,F#7,kept,the notes fit
+04_SS2-107-Ab_comp,22.43,24.673,B:maj,B:maj7/1,Bmaj7,Bmaj7,kept,the notes fit
+04_SS2-107-Ab_comp,24.673,26.916,E:maj,E:maj/1,E,E,kept,the notes fit
+04_SS2-107-Ab_comp,26.916,29.159,A#:hdim7,A#:hdim7/1,A#dim,A#dim,kept,the notes fit
+04_SS2-107-Ab_comp,29.159,31.402,D#:7,D#:maj/5,D#7/A#,D#/A#,changed,the notes fit another chord
+04_SS2-107-Ab_comp,31.402,35.886,G#:min,G#:min/1,G#m,G#m,kept,the notes fit
+04_SS2-88-F_comp,0.0,2.727,A#:min,A#:min/1,A#m,A#m,kept,the notes fit
+04_SS2-88-F_comp,2.727,5.455,D#:7,D#:7/1,D#7,D#7,kept,the notes fit
+04_SS2-88-F_comp,5.455,8.182,G#:maj,G#:maj7/1,G#maj7,G#maj7,kept,the notes fit
+04_SS2-88-F_comp,8.182,10.909,C#:maj,C#:maj7/1,C#maj7,C#maj7,kept,the notes fit
+04_SS2-88-F_comp,10.909,13.636,G:hdim7,G:hdim7/1,Gdim,Gdim,kept,the notes fit
+04_SS2-88-F_comp,13.636,16.364,C:7,C:7/5,C7/G,C7/G,kept,the notes fit
+04_SS2-88-F_comp,16.364,21.818,F:min,F:min/1,Fm,Fm,kept,the notes fit
+04_SS2-88-F_comp,21.818,24.546,A#:min,A#:min/1,A#m,A#m,kept,the notes fit
+04_SS2-88-F_comp,24.546,27.273,D#:7,D#:7/1,D#7,D#7,kept,the notes fit
+04_SS2-88-F_comp,27.273,30.0,G#:maj,G#:maj7/1,G#maj7,G#maj7,kept,the notes fit
+04_SS2-88-F_comp,30.0,32.727,C#:maj,C#:maj7/1,C#maj7,C#maj7,kept,the notes fit
+04_SS2-88-F_comp,32.727,35.455,G:hdim7,G:hdim7/1,Gdim,Gdim,kept,the notes fit
+04_SS2-88-F_comp,35.455,38.182,C:7,C:7(*5)/1,C7,C7,kept,the notes fit
+04_SS2-88-F_comp,38.182,43.629,F:min,F:min/1,Fm,Fm,kept,the notes fit
+04_SS3-84-Bb_comp,0.0,2.857,A#:maj,A#:maj/1,A#,A#,kept,the notes fit
+04_SS3-84-Bb_comp,2.857,5.714,F:maj,F:maj/1,F,F,kept,the notes fit
+04_SS3-84-Bb_comp,5.714,8.571,G:min,G:min/1,Gm,Gm,kept,the notes fit
+04_SS3-84-Bb_comp,8.571,11.429,D:min,D:min/1,Dm,Dm,kept,the notes fit
+04_SS3-84-Bb_comp,11.429,14.286,D#:maj,D#:maj/1,D#,D#,kept,the notes fit
+04_SS3-84-Bb_comp,14.286,17.143,A#:maj,A#:maj/1,A#,A#,kept,the notes fit
+04_SS3-84-Bb_comp,17.143,20.0,D#:maj,D#:maj/1,D#,D#,kept,the notes fit
+04_SS3-84-Bb_comp,20.0,22.857,F:maj,F:maj/1,F,F,kept,the notes fit
+04_SS3-84-Bb_comp,22.857,25.714,A#:maj,A#:maj/1,A#,A#,kept,the notes fit
+04_SS3-84-Bb_comp,25.714,28.571,F:maj,F:maj(#11)/1,F,unsure,unsure,no chord fits: other notes are played as well
+04_SS3-84-Bb_comp,28.571,31.429,G:min,G:min/1,Gm,Gm,kept,the notes fit
+04_SS3-84-Bb_comp,31.429,34.286,D:min,D:min/1,Dm,Dm,kept,the notes fit
+04_SS3-84-Bb_comp,34.286,37.143,D#:maj,D#:maj/1,D#,D#,kept,the notes fit
+04_SS3-84-Bb_comp,37.143,40.0,A#:maj,A#:maj/1,A#,A#,kept,the notes fit
+04_SS3-84-Bb_comp,40.0,42.857,D#:maj,D#:maj(b9)/b2,D#/E,D#/E,kept,the notes fit
+04_SS3-84-Bb_comp,42.857,45.708,F:maj,F:maj/1,F,F,kept,the notes fit
+04_SS3-98-C_comp,0.0,2.449,C:maj,C:maj/3,C/E,C/E,kept,the notes fit
+04_SS3-98-C_comp,2.449,4.898,G:maj,G:maj/1,G,unsure,unsure,no chord fits: other notes are played as well
+04_SS3-98-C_comp,4.898,7.347,A:min,A:min/5,Am/E,Am/E,kept,the notes fit
+04_SS3-98-C_comp,7.347,9.796,E:min,E:min/1,Em,Em,kept,the notes fit
+04_SS3-98-C_comp,9.796,12.245,F:maj,F:maj/1,F,F,kept,the notes fit
+04_SS3-98-C_comp,12.245,14.694,C:maj,C:maj/3,C/E,C/E,kept,the notes fit
+04_SS3-98-C_comp,14.694,17.143,F:maj,F:7/1,F7,F,changed,the notes fit another chord
+04_SS3-98-C_comp,17.143,19.592,G:maj,G:maj/1,G,unsure,unsure,no chord fits: other notes are played as well
+04_SS3-98-C_comp,19.592,22.041,C:maj,C:maj/3,C/E,C/E,kept,the notes fit
+04_SS3-98-C_comp,22.041,24.49,G:maj,G:maj/1,G,unsure,unsure,no chord fits: other notes are played as well
+04_SS3-98-C_comp,24.49,26.939,A:min,A:min/5,Am/E,Am/E,kept,the notes fit
+04_SS3-98-C_comp,26.939,29.388,E:min,E:min/1,Em,Em,kept,the notes fit
+04_SS3-98-C_comp,29.388,31.837,F:maj,F:maj/1,F,F,kept,the notes fit
+04_SS3-98-C_comp,31.837,34.286,C:maj,C:maj/3,C/E,C/E,kept,the notes fit
+04_SS3-98-C_comp,34.286,36.735,F:maj,F:maj/1,F,F,kept,the notes fit
+04_SS3-98-C_comp,36.735,39.179,G:maj,G:maj/1,G,G,kept,the notes fit
+05_BN1-129-Eb_comp,0.0,7.442,D#:maj,D#:maj6(2)/5,D#/A#,unsure,unsure,no chord fits: other notes are played as well
+05_BN1-129-Eb_comp,7.442,11.163,G#:maj,G#:7/1,G#7,G#7,kept,the notes fit
+05_BN1-129-Eb_comp,11.163,14.884,D#:maj,"D#:sus2(6,b9,*1)/5",D#sus2/A#,unsure,unsure,no chord fits: other notes are played as well
+05_BN1-129-Eb_comp,14.884,16.744,A#:maj,"A#:sus4(13,b7,*1)/5",A#sus4/F,Fm7,changed,the notes fit another chord
+05_BN1-129-Eb_comp,16.744,18.605,G#:maj,"G#:sus2(b5,b7,*5)/2",G#sus2/A#,unsure,unsure,no chord fits: a note that names it is missing
+05_BN1-129-Eb_comp,18.605,22.324,D#:maj,D#:maj9/5,D#maj7/A#,D#maj7/A#,kept,the notes fit
+05_BN1-147-Gb_comp,0.0,6.531,F#:maj,"F#:(2,7,4)/2",F#,unsure,unsure,no chord fits: other notes are played as well
+05_BN1-147-Gb_comp,6.531,9.796,B:maj,B:sus4(*5)/1,Bsus4,unsure,unsure,no chord fits: a note that names it is missing
+05_BN1-147-Gb_comp,9.796,13.061,F#:maj,F#:maj7(*5)/1,F#maj7,unsure,unsure,no chord fits: other notes are played as well
+05_BN1-147-Gb_comp,13.061,14.694,C#:maj,C#:9(*5)/1,C#7,C#7,kept,the notes fit
+05_BN1-147-Gb_comp,14.694,16.326,B:maj,B:9(*5)/1,B7,B7,kept,the notes fit
+05_BN1-147-Gb_comp,16.326,19.586,F#:maj,F#:maj6(*5)/1,F#,unsure,unsure,the notes fit another root that is not the lowest note
+05_BN2-131-B_comp,0.0,1.832,E:min,E:min9(*5)/1,Em7,Em7,kept,the notes fit
+05_BN2-131-B_comp,1.832,3.664,A:7,"A:7(13,*5)/1",A7,unsure,unsure,no chord fits: other notes are played as well
+05_BN2-131-B_comp,3.664,5.496,D:maj,"D:maj6(2,*5)/1",D,unsure,unsure,no chord fits: other notes are played as well
+05_BN2-131-B_comp,5.496,7.328,G:maj,"G:maj7(6,11,*5)/1",Gmaj7,unsure,unsure,no chord fits: other notes are played as well
+05_BN2-131-B_comp,7.328,9.16,C#:hdim7,C#:hdim7/1,C#dim,C#dim,kept,the notes fit
+05_BN2-131-B_comp,9.16,10.992,F#:7,F#:aug(b7)/1,F#aug,unsure,unsure,no chord fits: other notes are played as well
+05_BN2-131-B_comp,10.992,14.656,B:min,B:maj6(#9)/1,Bm,unsure,unsure,no chord fits: other notes are played as well
+05_BN2-131-B_comp,14.656,16.488,E:min,E:min9(*5)/1,Em7,Em7,kept,the notes fit
+05_BN2-131-B_comp,16.488,18.321,A:7,"A:7(13,*5)/1",A7,unsure,unsure,no chord fits: other notes are played as well
+05_BN2-131-B_comp,18.321,20.153,D:maj,"D:maj6(2,*5)/1",D,unsure,unsure,no chord fits: other notes are played as well
+05_BN2-131-B_comp,20.153,21.985,G:maj,"G:7(13,11,*5)/1",G7,unsure,unsure,no chord fits: other notes are played as well
+05_BN2-131-B_comp,21.985,23.817,C#:hdim7,C#:hdim7/1,C#dim,C#dim,kept,the notes fit
+05_BN2-131-B_comp,23.817,25.649,F#:7,"F#:7(13,*5)/1",F#7,unsure,unsure,no chord fits: other notes are played as well
+05_BN2-131-B_comp,25.649,29.306,B:min,"B:min(9,b6,*5)/1",Bm,unsure,unsure,no chord fits: other notes are played as well
+05_BN2-166-Ab_comp,0.0,1.446,C#:min,C#:min9/5,C#m7/G#,unsure,unsure,two names fit the same notes
+05_BN2-166-Ab_comp,1.446,2.892,F#:7,"F#:7(13,*5)/1",F#7,unsure,unsure,no chord fits: other notes are played as well
+05_BN2-166-Ab_comp,2.892,4.337,B:maj,B:maj7/1,Bmaj7,Bmaj7,kept,the notes fit
+05_BN2-166-Ab_comp,4.337,5.783,E:maj,E:maj7(*1)/5,Emaj7/B,unsure,unsure,the root is not played
+05_BN2-166-Ab_comp,5.783,7.229,A#:hdim7,A#:hdim7/1,A#dim,A#dim,kept,the notes fit
+05_BN2-166-Ab_comp,7.229,8.675,D#:7,"D#:7(b9,*5)/1",D#7,unsure,unsure,no chord fits: other notes are played as well
+05_BN2-166-Ab_comp,8.675,11.566,G#:min,G#:aug(b7)/1,G#m,unsure,unsure,no chord fits: other notes are played as well
+05_BN2-166-Ab_comp,11.566,13.012,C#:min,C#:min9(*5)/1,C#m7,C#m7,kept,the notes fit
+05_BN2-166-Ab_comp,13.012,14.458,F#:7,"F#:7(13,*5)/1",F#7,unsure,unsure,no chord fits: other notes are played as well
+05_BN2-166-Ab_comp,14.458,15.904,B:maj,B:maj7/1,Bmaj7,Bmaj7,kept,the notes fit
+05_BN2-166-Ab_comp,15.904,17.349,E:maj,E:maj7/1,Emaj7,Emaj7,kept,the notes fit
+05_BN2-166-Ab_comp,17.349,18.795,A#:hdim7,A#:hdim7/1,A#dim,A#dim,kept,the notes fit
+05_BN2-166-Ab_comp,18.795,20.241,D#:7,"D#:7(b9,*5)/1",D#7,unsure,unsure,no chord fits: other notes are played as well
+05_BN2-166-Ab_comp,20.241,23.13,G#:min,G#:min6/1,G#m,G#m,kept,the notes fit
+05_BN3-119-G_comp,0.0,2.017,G:maj,G:maj6/1,G,G,kept,the notes fit
+05_BN3-119-G_comp,2.017,4.034,D:maj,"D:(1,2,6,4)/4",D,unsure,unsure,two names fit the same notes
+05_BN3-119-G_comp,4.034,6.05,E:min,E:min9(*1)/5,Em7/B,unsure,unsure,the root is not played
+05_BN3-119-G_comp,6.05,8.067,B:min,B:min(b13)/1,Bm,unsure,unsure,the notes fit another root that is not the lowest note
+05_BN3-119-G_comp,8.067,10.084,C:maj,C:maj9(*5)/1,Cmaj7,Cmaj7,kept,the notes fit
+05_BN3-119-G_comp,10.084,12.101,G:maj,"G:maj7(6,*5)/1",Gmaj7,unsure,unsure,no chord fits: other notes are played as well
+05_BN3-119-G_comp,12.101,14.118,C:maj,C:maj9(*5)/1,Cmaj7,Cmaj7,kept,the notes fit
+05_BN3-119-G_comp,14.118,16.134,D:maj,"D:7(b9,*5)/1",D7,unsure,unsure,no chord fits: other notes are played as well
+05_BN3-119-G_comp,16.134,18.151,G:maj,G:maj6/1,G,G,kept,the notes fit
+05_BN3-119-G_comp,18.151,20.168,D:maj,"D:maj6(2,*5)/1",D,unsure,unsure,no chord fits: other notes are played as well
+05_BN3-119-G_comp,20.168,22.185,E:min,E:min9(*5)/1,Em7,Em7,kept,the notes fit
+05_BN3-119-G_comp,22.185,24.202,B:min,B:min7/1,Bm7,Bm7,kept,the notes fit
+05_BN3-119-G_comp,24.202,26.218,C:maj,C:maj7/1,Cmaj7,Cmaj7,kept,the notes fit
+05_BN3-119-G_comp,26.218,28.235,G:maj,"G:maj7(6,*5)/1",Gmaj7,unsure,unsure,no chord fits: other notes are played as well
+05_BN3-119-G_comp,28.235,30.252,C:maj,C:maj7/1,Cmaj7,Cmaj7,kept,the notes fit
+05_BN3-119-G_comp,30.252,32.263,D:maj,"D:7(b9,*5)/1",D7,unsure,unsure,no chord fits: other notes are played as well
+05_BN3-154-E_comp,0.0,1.558,E:maj,E:maj6(2)/5,E/B,unsure,unsure,no chord fits: other notes are played as well
+05_BN3-154-E_comp,1.558,3.117,B:maj,"B:(1,5,2,6,4)/1",B,unsure,unsure,no chord fits: a note that names it is missing
+05_BN3-154-E_comp,3.117,4.675,C#:min,C#:min9/5,C#m7/G#,unsure,unsure,two names fit the same notes
+05_BN3-154-E_comp,4.675,6.234,G#:min,"G#:min(b13,4)/1",G#m,unsure,unsure,no chord fits: other notes are played as well
+05_BN3-154-E_comp,6.234,7.792,A:maj,A:7/1,A7,A7,kept,the notes fit
+05_BN3-154-E_comp,7.792,9.351,E:maj,E:maj6(2)/5,E/B,unsure,unsure,no chord fits: other notes are played as well
+05_BN3-154-E_comp,9.351,10.909,A:maj,"A:7(13,*5)/1",A7,unsure,unsure,no chord fits: other notes are played as well
+05_BN3-154-E_comp,10.909,12.467,B:maj,"B:7(13,*5)/1",B7,unsure,unsure,no chord fits: other notes are played as well
+05_BN3-154-E_comp,12.467,14.026,E:maj,E:maj6(2)/5,E/B,unsure,unsure,no chord fits: other notes are played as well
+05_BN3-154-E_comp,14.026,15.584,B:maj,"B:(1,5,2,6,4)/1",B,unsure,unsure,no chord fits: a note that names it is missing
+05_BN3-154-E_comp,15.584,17.143,C#:min,C#:min9/5,C#m7/G#,unsure,unsure,two names fit the same notes
+05_BN3-154-E_comp,17.143,18.701,G#:min,"G#:min(b13,4)/1",G#m,unsure,unsure,two names fit the same notes
+05_BN3-154-E_comp,18.701,20.26,A:maj,A:7/1,A7,A7,kept,the notes fit
+05_BN3-154-E_comp,20.26,21.818,E:maj,"E:maj6(2,*5)/1",E,unsure,unsure,no chord fits: other notes are played as well
+05_BN3-154-E_comp,21.818,23.377,A:maj,"A:7(13,*5)/1",A7,unsure,unsure,no chord fits: other notes are played as well
+05_BN3-154-E_comp,23.377,24.932,B:maj,"B:7(13,*5)/1",B7,unsure,unsure,no chord fits: other notes are played as well
+05_Funk1-114-Ab_comp,0.0,8.421,G#:maj,G#:maj/1,G#,G#7/F#,changed,the notes fit another chord
+05_Funk1-114-Ab_comp,8.421,12.632,C#:maj,C#:maj(#9)/b3,C#/E,unsure,unsure,no chord fits: other notes are played as well
+05_Funk1-114-Ab_comp,12.632,16.842,G#:maj,G#:maj/1,G#,G#,kept,the notes fit
+05_Funk1-114-Ab_comp,16.842,18.947,D#:maj,D#:7/5,D#7/A#,D#7/A#,kept,the notes fit
+05_Funk1-114-Ab_comp,18.947,21.053,C#:maj,C#:7/5,C#7/G#,C#7/G#,kept,the notes fit
+05_Funk1-114-Ab_comp,21.053,25.258,G#:maj,G#:maj(11)/4,G#/C#,G#/C#,kept,the notes fit
+05_Funk1-97-C_comp,0.0,9.897,C:maj,C:maj6/5,C/G,unsure,unsure,two names fit the same notes
+05_Funk1-97-C_comp,9.897,14.845,F:maj,F:min6/1,F,unsure,unsure,no chord fits: other notes are played as well
+05_Funk1-97-C_comp,14.845,19.794,C:maj,C:maj6/5,C/G,unsure,unsure,two names fit the same notes
+05_Funk1-97-C_comp,19.794,22.268,G:maj,G:7(7)/1,G7,unsure,unsure,no chord fits: other notes are played as well
+05_Funk1-97-C_comp,22.268,24.742,F:maj,F:9(*5)/1,F7,F7,kept,the notes fit
+05_Funk1-97-C_comp,24.742,29.688,C:maj,C:maj6/5,C/G,unsure,unsure,two names fit the same notes
+05_Funk2-108-Eb_comp,0.0,2.222,G#:min,G#:min6/1,G#m,G#m,kept,the notes fit
+05_Funk2-108-Eb_comp,2.222,4.444,C#:7,"C#:(2,13,b7,4)/4",C#7,unsure,unsure,two names fit the same notes
+05_Funk2-108-Eb_comp,4.444,6.667,F#:maj,F#:maj7/5,F#maj7/C#,F#maj7/C#,kept,the notes fit
+05_Funk2-108-Eb_comp,6.667,8.889,B:maj,B:maj/1,B,B,kept,the notes fit
+05_Funk2-108-Eb_comp,8.889,11.111,F:hdim7,F:hdim7/1,Fdim,Fdim,kept,the notes fit
+05_Funk2-108-Eb_comp,11.111,13.333,A#:7,A#:7/1,A#7,A#7,kept,the notes fit
+05_Funk2-108-Eb_comp,13.333,17.778,D#:min,D#:min7/1,D#m7,unsure,unsure,no chord fits: other notes are played as well
+05_Funk2-108-Eb_comp,17.778,20.0,G#:min,G#:min6/1,G#m,G#m,kept,the notes fit
+05_Funk2-108-Eb_comp,20.0,22.222,C#:7,C#:9(*5)/1,C#7,C#7,kept,the notes fit
+05_Funk2-108-Eb_comp,22.222,24.444,F#:maj,"F#:maj6(2,*5)/1",F#,unsure,unsure,no chord fits: other notes are played as well
+05_Funk2-108-Eb_comp,24.444,26.667,B:maj,B:7(13)/b7,B7/A,unsure,unsure,two names fit the same notes
+05_Funk2-108-Eb_comp,26.667,28.889,F:hdim7,F:hdim7/1,Fdim,Fdim,kept,the notes fit
+05_Funk2-108-Eb_comp,28.889,31.111,A#:7,A#:7/1,A#7,A#7,kept,the notes fit
+05_Funk2-108-Eb_comp,31.111,35.548,D#:min,D#:min7/1,D#m7,unsure,unsure,a note that would change the name sounds only a little
+05_Funk2-119-G_comp,0.0,2.017,C:min,C:min9(*1)/b7,Cm7/A#,unsure,unsure,two names fit the same notes
+05_Funk2-119-G_comp,2.017,4.034,F:7,F:maj6/5,F7/C,F7/C,kept,the notes fit
+05_Funk2-119-G_comp,4.034,6.05,A#:maj,A#:maj(2)/1,A#,A#add9,changed,the notes fit another chord
+05_Funk2-119-G_comp,6.05,8.067,D#:maj,D#:maj9(*1)/7,D#maj7/D,D#maj7/D,kept,the notes fit
+05_Funk2-119-G_comp,8.067,10.084,A:hdim7,A:dim7/1,Adim,Adim,kept,the notes fit
+05_Funk2-119-G_comp,10.084,12.101,D:7,"D:7(b2,*1)/3",D7/F#,unsure,unsure,two names fit the same notes
+05_Funk2-119-G_comp,12.101,16.134,G:min,G:min/1,Gm,unsure,unsure,a note that would change the name sounds only a little
+05_Funk2-119-G_comp,16.134,18.151,C:min,C:min7/b7,Cm7/A#,unsure,unsure,two names fit the same notes
+05_Funk2-119-G_comp,18.151,20.168,F:7,F:7(*5)/1,F7,F7,kept,the notes fit
+05_Funk2-119-G_comp,20.168,22.185,A#:maj,"A#:(1,5,6)/6",A#,unsure,unsure,a note that would change the name sounds only a little
+05_Funk2-119-G_comp,22.185,24.202,D#:maj,D#:sus2(*1)/5,D#sus2/A#,unsure,unsure,two names fit the same notes
+05_Funk2-119-G_comp,24.202,26.218,A:hdim7,"A:(1,6,b5)/6",Adim,unsure,unsure,two names fit the same notes
+05_Funk2-119-G_comp,26.218,28.235,D:7,"D:7(b2,*1,*5)/b2",D7/D#,unsure,unsure,two names fit the same notes
+05_Funk2-119-G_comp,28.235,32.263,G:min,G:min7(*1)/b7,Gm7/F,unsure,unsure,the root is not played
+05_Funk3-112-C#_comp,0.0,2.143,C#:maj,C#:maj6/5,C#/G#,unsure,unsure,almost nothing is played
+05_Funk3-112-C#_comp,2.143,4.286,G#:maj,G#:maj(2)/1,G#,G#add9,changed,the notes fit another chord
+05_Funk3-112-C#_comp,4.286,6.429,A#:min,A#:min/1,A#m,A#m,kept,the notes fit
+05_Funk3-112-C#_comp,6.429,8.571,F:min,F:min7/1,Fm7,Fm7,kept,the notes fit
+05_Funk3-112-C#_comp,8.571,10.714,F#:maj,F#:maj7(*1)/5,F#maj7/C#,unsure,unsure,the root is not played
+05_Funk3-112-C#_comp,10.714,12.857,C#:maj,C#:maj7/1,C#maj7,C#maj7,kept,the notes fit
+05_Funk3-112-C#_comp,12.857,15.0,F#:maj,F#:maj7(*1)/7,F#maj7/F,unsure,unsure,the root is not played
+05_Funk3-112-C#_comp,15.0,17.143,G#:maj,G#:7/1,G#7,G#7,kept,the notes fit
+05_Funk3-112-C#_comp,17.143,19.286,C#:maj,C#:maj7/1,C#maj7,C#maj7,kept,the notes fit
+05_Funk3-112-C#_comp,19.286,21.429,G#:maj,G#:7(7)/1,G#7,unsure,unsure,no chord fits: other notes are played as well
+05_Funk3-112-C#_comp,21.429,23.571,A#:min,A#:min6/6,A#m/G,unsure,unsure,no chord fits: other notes are played as well
+05_Funk3-112-C#_comp,23.571,25.714,F:min,F:min7/1,Fm7,unsure,unsure,no chord fits: other notes are played as well
+05_Funk3-112-C#_comp,25.714,27.857,F#:maj,F#:maj7/1,F#maj7,F#maj7,kept,the notes fit
+05_Funk3-112-C#_comp,27.857,30.0,C#:maj,"C#:sus2(6,7,b5,*5)/1",C#sus2,unsure,unsure,the notes fit another root that is not the lowest note
+05_Funk3-112-C#_comp,30.0,32.143,F#:maj,F#:maj7/1,F#maj7,F#maj7,kept,the notes fit
+05_Funk3-112-C#_comp,32.143,34.284,G#:maj,G#:7/1,G#7,G#7,kept,the notes fit
+05_Funk3-98-A_comp,0.0,2.449,A:maj,A:maj(2)/1,A,Aadd9,changed,the notes fit another chord
+05_Funk3-98-A_comp,2.449,4.898,E:maj,E:maj6/5,E/B,unsure,unsure,two names fit the same notes
+05_Funk3-98-A_comp,4.898,7.347,F#:min,F#:min7/1,F#m7,F#m7,kept,the notes fit
+05_Funk3-98-A_comp,7.347,9.796,C#:min,C#:min9(*1)/b7,C#m7/B,unsure,unsure,two names fit the same notes
+05_Funk3-98-A_comp,9.796,12.245,D:maj,D:maj/3,D/F#,D/F#,kept,the notes fit
+05_Funk3-98-A_comp,12.245,14.694,A:maj,A:maj(2)/1,A,Aadd9,changed,the notes fit another chord
+05_Funk3-98-A_comp,14.694,17.143,D:maj,D:maj6(*5)/1,D,unsure,unsure,the notes fit another root that is not the lowest note
+05_Funk3-98-A_comp,17.143,19.592,E:maj,E:7(*5)/1,E7,E7,kept,the notes fit
+05_Funk3-98-A_comp,19.592,22.041,A:maj,A:maj(2)/1,A,Aadd9,changed,the notes fit another chord
+05_Funk3-98-A_comp,22.041,24.49,E:maj,E:maj6/5,E/B,unsure,unsure,two names fit the same notes
+05_Funk3-98-A_comp,24.49,26.939,F#:min,F#:min7/1,F#m7,F#m7,kept,the notes fit
+05_Funk3-98-A_comp,26.939,29.388,C#:min,C#:min7/1,C#m7,C#m7,kept,the notes fit
+05_Funk3-98-A_comp,29.388,31.837,D:maj,D:maj/1,D,Dadd9,changed,the notes fit another chord
+05_Funk3-98-A_comp,31.837,34.286,A:maj,A:maj/5,A/E,A/E,kept,the notes fit
+05_Funk3-98-A_comp,34.286,36.735,D:maj,D:maj/1,D,Dadd9,changed,the notes fit another chord
+05_Funk3-98-A_comp,36.735,39.179,E:maj,E:maj6/5,E/B,unsure,unsure,two names fit the same notes
+05_Jazz1-130-D_comp,0.0,7.385,D:maj,"D:maj6(2,11,*5)/4",D/G,unsure,unsure,no chord fits: other notes are played as well
+05_Jazz1-130-D_comp,7.385,11.077,G:maj,"G:7(13,*5)/1",G7,unsure,unsure,no chord fits: other notes are played as well
+05_Jazz1-130-D_comp,11.077,14.769,D:maj,"D:(5,6,7,b2)/6",D,unsure,unsure,no chord fits: a note that names it is missing
+05_Jazz1-130-D_comp,14.769,16.615,A:maj,"A:sus4(13,b7,*1)/5",Asus4/E,Em7,changed,the notes fit another chord
+05_Jazz1-130-D_comp,16.615,18.462,G:maj,"G:sus2(7,b5,b9,*1,*5)/2",Gsus2/A,unsure,unsure,no chord fits: a note that names it is missing
+05_Jazz1-130-D_comp,18.462,22.147,D:maj,"D:maj6(2,*5)/1",D,unsure,unsure,no chord fits: other notes are played as well
+05_Jazz1-200-B_comp,0.0,4.8,B:maj,"B:7(13,11,*5)/1",B7,unsure,unsure,no chord fits: other notes are played as well
+05_Jazz1-200-B_comp,4.8,7.2,E:maj,E:9(*5)/1,E7,E7,kept,the notes fit
+05_Jazz1-200-B_comp,7.2,9.6,B:maj,"B:sus4(b2,b7,*1)/b7",Bsus4/A,unsure,unsure,no chord fits: a note that names it is missing
+05_Jazz1-200-B_comp,9.6,10.8,F#:maj,"F#:sus4(13,b7,*1)/5",F#sus4/C#,C#m7,changed,the notes fit another chord
+05_Jazz1-200-B_comp,10.8,12.0,E:maj,"E:sus2(7,b5,*5)/2",Esus2/F#,unsure,unsure,no chord fits: a note that names it is missing
+05_Jazz1-200-B_comp,12.0,14.4,B:maj,"B:sus4(13,7,b2,b13,*1,*5)/b2",Bsus4/C,unsure,unsure,no chord fits: a note that names it is missing
+05_Jazz2-110-Bb_comp,0.0,2.182,D#:min,D#:min9(*5)/1,D#m7,D#m7,kept,the notes fit
+05_Jazz2-110-Bb_comp,2.182,4.364,G#:7,"G#:7(13,7,*5)/1",G#7,unsure,unsure,no chord fits: other notes are played as well
+05_Jazz2-110-Bb_comp,4.364,6.545,C#:maj,C#:maj9(*5)/1,C#maj7,C#maj7,kept,the notes fit
+05_Jazz2-110-Bb_comp,6.545,8.727,F#:maj,"F#:7(13,*5)/1",F#7,unsure,unsure,no chord fits: other notes are played as well
+05_Jazz2-110-Bb_comp,8.727,10.909,C:hdim7,C:hdim7/b5,Cdim/F#,unsure,unsure,two names fit the same notes
+05_Jazz2-110-Bb_comp,10.909,13.091,F:7,"F:7(b9,*5)/1",F7,unsure,unsure,no chord fits: other notes are played as well
+05_Jazz2-110-Bb_comp,13.091,17.454,A#:min,A#:7/1,A#m,unsure,unsure,no chord fits: other notes are played as well
+05_Jazz2-110-Bb_comp,17.454,19.636,D#:min,D#:min9(*5)/1,D#m7,D#m7,kept,the notes fit
+05_Jazz2-110-Bb_comp,19.636,21.818,G#:7,"G#:7(13,*5)/1",G#7,unsure,unsure,no chord fits: other notes are played as well
+05_Jazz2-110-Bb_comp,21.818,24.0,C#:maj,C#:maj9(*5)/1,C#maj7,C#maj7,kept,the notes fit
+05_Jazz2-110-Bb_comp,24.0,26.182,F#:maj,F#:maj7(11)/1,F#maj7,F#maj7,kept,the notes fit
+05_Jazz2-110-Bb_comp,26.182,28.364,C:hdim7,C:hdim7/1,Cdim,Cdim,kept,the notes fit
+05_Jazz2-110-Bb_comp,28.364,30.546,F:7,"F:7(7,b9,*5)/7",F7/E,unsure,unsure,no chord fits: other notes are played as well
+05_Jazz2-110-Bb_comp,30.546,34.903,A#:min,A#:min7/1,A#m7,unsure,unsure,the notes fit another root that is not the lowest note
+05_Jazz2-187-F#_comp,0.0,1.283,B:min,B:min7/1,Bm7,Bm7,kept,the notes fit
+05_Jazz2-187-F#_comp,1.283,2.567,E:7,E:9(*5)/1,E7,E7,kept,the notes fit
+05_Jazz2-187-F#_comp,2.567,3.85,A:maj,A:7/1,A7,A7,kept,the notes fit
+05_Jazz2-187-F#_comp,3.85,5.134,D:maj,D:maj9(*5)/1,Dmaj7,Dmaj7,kept,the notes fit
+05_Jazz2-187-F#_comp,5.134,6.417,G#:hdim7,G#:hdim7/1,G#dim,G#dim,kept,the notes fit
+05_Jazz2-187-F#_comp,6.417,7.7,C#:7,"C#:7(b9,#9,*5)/b3",C#7/E,unsure,unsure,no chord fits: other notes are played as well
+05_Jazz2-187-F#_comp,7.7,10.267,F#:min,"F#:min7(b6,*5)/1",F#m7,unsure,unsure,no chord fits: other notes are played as well
+05_Jazz2-187-F#_comp,10.267,11.551,B:min,B:min7/1,Bm7,Bm7,kept,the notes fit
+05_Jazz2-187-F#_comp,11.551,12.834,E:7,E:9(*5)/1,E7,E7,kept,the notes fit
+05_Jazz2-187-F#_comp,12.834,14.118,A:maj,A:7(11)/1,A7,A7,kept,the notes fit
+05_Jazz2-187-F#_comp,14.118,15.401,D:maj,D:maj7(#11)/b5,Dmaj7/G#,unsure,unsure,a note that would change the name sounds only a little
+05_Jazz2-187-F#_comp,15.401,16.684,G#:hdim7,G#:hdim7/1,G#dim,unsure,unsure,two names fit the same notes
+05_Jazz2-187-F#_comp,16.684,17.968,C#:7,"C#:sus4(b2,b7,*1,*5)/4",C#sus4/F#,unsure,unsure,the notes fit another root that is not the lowest note
+05_Jazz2-187-F#_comp,17.968,20.532,F#:min,F#:min6/1,F#m,F#m,kept,the notes fit
+05_Jazz3-137-Eb_comp,0.0,1.752,D#:maj,D#:maj7/1,D#maj7,D#maj7,kept,the notes fit
+05_Jazz3-137-Eb_comp,1.752,3.504,A#:maj,A#:maj7/1,A#maj7,A#maj7,kept,the notes fit
+05_Jazz3-137-Eb_comp,3.504,5.255,C:min,C:min7/1,Cm7,Cm7,kept,the notes fit
+05_Jazz3-137-Eb_comp,5.255,7.007,G:min,G:min7/1,Gm7,Gm7,kept,the notes fit
+05_Jazz3-137-Eb_comp,7.007,8.759,G#:maj,G#:maj7/1,G#maj7,G#maj7,kept,the notes fit
+05_Jazz3-137-Eb_comp,8.759,10.511,D#:maj,D#:maj7/1,D#maj7,D#maj7,kept,the notes fit
+05_Jazz3-137-Eb_comp,10.511,12.263,G#:maj,G#:maj7/1,G#maj7,G#maj7,kept,the notes fit
+05_Jazz3-137-Eb_comp,12.263,14.015,A#:maj,A#:7/1,A#7,A#7,kept,the notes fit
+05_Jazz3-137-Eb_comp,14.015,15.766,D#:maj,D#:maj7/1,D#maj7,unsure,unsure,a note that would change the name sounds only a little
+05_Jazz3-137-Eb_comp,15.766,17.518,A#:maj,A#:maj7/1,A#maj7,A#maj7,kept,the notes fit
+05_Jazz3-137-Eb_comp,17.518,19.27,C:min,C:min9/1,Cm7,Cm7,kept,the notes fit
+05_Jazz3-137-Eb_comp,19.27,21.022,G:min,G:min7/1,Gm7,Gm7,kept,the notes fit
+05_Jazz3-137-Eb_comp,21.022,22.774,G#:maj,G#:maj7/1,G#maj7,G#maj7,kept,the notes fit
+05_Jazz3-137-Eb_comp,22.774,24.526,D#:maj,D#:maj7/1,D#maj7,D#maj7,kept,the notes fit
+05_Jazz3-137-Eb_comp,24.526,26.277,G#:maj,G#:maj7/1,G#maj7,G#maj7,kept,the notes fit
+05_Jazz3-137-Eb_comp,26.277,28.023,A#:maj,A#:7/1,A#7,A#7,kept,the notes fit
+05_Jazz3-150-C_comp,0.0,1.6,C:maj,C:maj7/1,Cmaj7,Cmaj7,kept,the notes fit
+05_Jazz3-150-C_comp,1.6,3.2,G:maj,G:9(*5)/1,G7,G7,kept,the notes fit
+05_Jazz3-150-C_comp,3.2,4.8,A:min,A:min(b13)/1,Am,unsure,unsure,the notes fit another root that is not the lowest note
+05_Jazz3-150-C_comp,4.8,6.4,E:min,E:min7(*5)/1,Em7,Em7,kept,the notes fit
+05_Jazz3-150-C_comp,6.4,8.0,F:maj,F:maj7/1,Fmaj7,Fmaj7,kept,the notes fit
+05_Jazz3-150-C_comp,8.0,9.6,C:maj,C:maj7/1,Cmaj7,Cmaj7,kept,the notes fit
+05_Jazz3-150-C_comp,9.6,11.2,F:maj,F:maj7/1,Fmaj7,Fmaj7,kept,the notes fit
+05_Jazz3-150-C_comp,11.2,12.8,G:maj,"G:7(b9,*5)/1",G7,unsure,unsure,no chord fits: other notes are played as well
+05_Jazz3-150-C_comp,12.8,14.4,C:maj,C:maj7/1,Cmaj7,Cmaj7,kept,the notes fit
+05_Jazz3-150-C_comp,14.4,16.0,G:maj,G:9(*5)/1,G7,G7,kept,the notes fit
+05_Jazz3-150-C_comp,16.0,17.6,A:min,A:min9(*5)/1,Am7,Am7,kept,the notes fit
+05_Jazz3-150-C_comp,17.6,19.2,E:min,E:min7/1,Em7,Em7,kept,the notes fit
+05_Jazz3-150-C_comp,19.2,20.8,F:maj,F:maj/1,F,F,kept,the notes fit
+05_Jazz3-150-C_comp,20.8,22.4,C:maj,C:maj7/1,Cmaj7,Cmaj7,kept,the notes fit
+05_Jazz3-150-C_comp,22.4,24.0,F:maj,F:maj6/5,F/C,unsure,unsure,two names fit the same notes
+05_Jazz3-150-C_comp,24.0,25.6,G:maj,"G:7(b9,*5)/1",G7,unsure,unsure,no chord fits: other notes are played as well
+05_Rock1-130-A_comp,0.0,7.385,A:maj,A:maj/1,A,A,kept,the notes fit
+05_Rock1-130-A_comp,7.385,11.077,D:maj,D:maj(#11)/1,D,D,kept,the notes fit
+05_Rock1-130-A_comp,11.077,14.769,A:maj,A:maj/1,A,A,kept,the notes fit
+05_Rock1-130-A_comp,14.769,16.615,E:maj,E:maj/1,E,E,kept,the notes fit
+05_Rock1-130-A_comp,16.615,18.462,D:maj,D:maj(2)/2,D/E,D/E,kept,the notes fit
+05_Rock1-130-A_comp,18.462,22.147,A:maj,A:sus4(7)/1,Asus4,unsure,unsure,no chord fits: other notes are played as well
+05_Rock1-90-C#_comp,0.0,10.667,C#:maj,C#:maj/1,C#,C#,kept,the notes fit
+05_Rock1-90-C#_comp,10.667,16.0,F#:maj,F#:maj/1,F#,F#,kept,the notes fit
+05_Rock1-90-C#_comp,16.0,21.333,C#:maj,C#:maj/1,C#,C#,kept,the notes fit
+05_Rock1-90-C#_comp,21.333,24.0,G#:maj,G#:maj/1,G#,G#,kept,the notes fit
+05_Rock1-90-C#_comp,24.0,26.667,F#:maj,F#:maj/1,F#,F#,kept,the notes fit
+05_Rock1-90-C#_comp,26.667,32.0,C#:maj,C#:maj/1,C#,C#,kept,the notes fit
+05_Rock2-142-D_comp,0.0,1.69,G:min,G:min/1,Gm,unsure,unsure,a note that would change the name sounds only a little
+05_Rock2-142-D_comp,1.69,3.38,C:7,C:maj/3,C7/E,unsure,unsure,a note that would change the name sounds only a little
+05_Rock2-142-D_comp,3.38,5.07,F:maj,F:maj/1,F,F,kept,the notes fit
+05_Rock2-142-D_comp,5.07,6.761,A#:maj,A#:maj/1,A#,A#,kept,the notes fit
+05_Rock2-142-D_comp,6.761,8.451,E:hdim7,E:min/1,Em,Em,kept,the notes fit
+05_Rock2-142-D_comp,8.451,10.141,A:7,A:maj/1,A7,A,changed,the notes fit another chord
+05_Rock2-142-D_comp,10.141,13.521,D:min,D:min7/1,Dm7,unsure,unsure,no chord fits: other notes are played as well
+05_Rock2-142-D_comp,13.521,15.211,G:min,G:min/1,Gm,unsure,unsure,a note that would change the name sounds only a little
+05_Rock2-142-D_comp,15.211,16.901,C:7,C:maj/3,C7/E,C/E,changed,the notes fit another chord
+05_Rock2-142-D_comp,16.901,18.591,F:maj,F:maj/1,F,F,kept,the notes fit
+05_Rock2-142-D_comp,18.591,20.282,A#:maj,A#:maj/1,A#,A#,kept,the notes fit
+05_Rock2-142-D_comp,20.282,21.972,E:hdim7,E:min/1,Em,Em,kept,the notes fit
+05_Rock2-142-D_comp,21.972,23.662,A:7,A:maj/1,A7,A,changed,the notes fit another chord
+05_Rock2-142-D_comp,23.662,27.042,D:min,D:min/1,Dm,Dm,kept,the notes fit
+05_Rock2-85-F_comp,0.0,2.824,A#:min,A#:min7/1,A#m7,A#m7,kept,the notes fit
+05_Rock2-85-F_comp,2.824,5.647,D#:7,"D#:7(b9,*5)/1",D#7,unsure,unsure,no chord fits: other notes are played as well
+05_Rock2-85-F_comp,5.647,8.471,G#:maj,G#:maj/1,G#,G#,kept,the notes fit
+05_Rock2-85-F_comp,8.471,11.294,C#:maj,C#:maj/1,C#,C#,kept,the notes fit
+05_Rock2-85-F_comp,11.294,14.118,G:hdim7,G:hdim7/1,Gdim,Gdim,kept,the notes fit
+05_Rock2-85-F_comp,14.118,16.941,C:7,C:aug(b7)/1,Caug,unsure,unsure,no chord fits: other notes are played as well
+05_Rock2-85-F_comp,16.941,22.588,F:min,F:7(*5)/1,Fm,unsure,unsure,no chord fits: other notes are played as well
+05_Rock2-85-F_comp,22.588,25.412,A#:min,A#:min7(7)/7,A#m7/A,A#m7/A,kept,the notes fit
+05_Rock2-85-F_comp,25.412,28.235,D#:7,D#:7(*5)/1,D#7,D#7,kept,the notes fit
+05_Rock2-85-F_comp,28.235,31.059,G#:maj,G#:maj/1,G#,G#maj7,changed,the notes fit another chord
+05_Rock2-85-F_comp,31.059,33.882,C#:maj,C#:maj/1,C#,C#,kept,the notes fit
+05_Rock2-85-F_comp,33.882,36.706,G:hdim7,G:hdim7/1,Gdim,Gdim,kept,the notes fit
+05_Rock2-85-F_comp,36.706,39.529,C:7,C:7(*5)/1,C7,C7,kept,the notes fit
+05_Rock2-85-F_comp,39.529,45.173,F:min,"F:(1,5)/1",Fm,unsure,unsure,no chord fits: a note that names it is missing
+05_Rock3-117-Bb_comp,0.0,2.051,A#:maj,A#:maj/1,A#,A#,kept,the notes fit
+05_Rock3-117-Bb_comp,2.051,4.103,F:maj,F:maj/1,F,F,kept,the notes fit
+05_Rock3-117-Bb_comp,4.103,6.154,G:min,G:min/1,Gm,unsure,unsure,a note that would change the name sounds only a little
+05_Rock3-117-Bb_comp,6.154,8.205,D:min,D:min/1,Dm,Dm,kept,the notes fit
+05_Rock3-117-Bb_comp,8.205,10.256,D#:maj,D#:maj/1,D#,unsure,unsure,a note that would change the name sounds only a little
+05_Rock3-117-Bb_comp,10.256,12.308,A#:maj,A#:maj/1,A#,A#,kept,the notes fit
+05_Rock3-117-Bb_comp,12.308,14.359,D#:maj,D#:maj/1,D#,unsure,unsure,no chord fits: a note that names it is missing
+05_Rock3-117-Bb_comp,14.359,16.41,F:maj,F:maj/1,F,F,kept,the notes fit
+05_Rock3-117-Bb_comp,16.41,18.462,A#:maj,A#:maj/1,A#,A#,kept,the notes fit
+05_Rock3-117-Bb_comp,18.462,20.513,F:maj,F:maj/1,F,F,kept,the notes fit
+05_Rock3-117-Bb_comp,20.513,22.564,G:min,G:min/1,Gm,unsure,unsure,a note that would change the name sounds only a little
+05_Rock3-117-Bb_comp,22.564,24.615,D:min,D:min/1,Dm,Dm,kept,the notes fit
+05_Rock3-117-Bb_comp,24.615,26.667,D#:maj,D#:maj/1,D#,unsure,unsure,a note that would change the name sounds only a little
+05_Rock3-117-Bb_comp,26.667,28.718,A#:maj,A#:maj/1,A#,unsure,unsure,a note that would change the name sounds only a little
+05_Rock3-117-Bb_comp,28.718,30.769,D#:maj,D#:maj/1,D#,unsure,unsure,no chord fits: a note that names it is missing
+05_Rock3-117-Bb_comp,30.769,32.816,F:maj,F:maj/1,F,unsure,unsure,no chord fits: a note that names it is missing
+05_Rock3-148-C_comp,0.0,1.622,C:maj,C:maj/5,C/G,C/G,kept,the notes fit
+05_Rock3-148-C_comp,1.622,3.243,G:maj,G:maj/1,G,G,kept,the notes fit
+05_Rock3-148-C_comp,3.243,4.865,A:min,A:min/5,Am/E,Am/E,kept,the notes fit
+05_Rock3-148-C_comp,4.865,6.487,E:min,E:min/1,Em,Em,kept,the notes fit
+05_Rock3-148-C_comp,6.487,8.108,F:maj,F:maj/5,F/C,F/C,kept,the notes fit
+05_Rock3-148-C_comp,8.108,9.73,C:maj,C:maj/1,C,C,kept,the notes fit
+05_Rock3-148-C_comp,9.73,11.351,F:maj,F:maj/5,F/C,F/C,kept,the notes fit
+05_Rock3-148-C_comp,11.351,12.973,G:maj,G:7(*1)/5,G7/D,unsure,unsure,the root is not played
+05_Rock3-148-C_comp,12.973,14.595,C:maj,C:maj/5,C/G,C/G,kept,the notes fit
+05_Rock3-148-C_comp,14.595,16.216,G:maj,G:maj/1,G,G,kept,the notes fit
+05_Rock3-148-C_comp,16.216,17.838,A:min,A:min(*5)/1,Am,Am,kept,the notes fit
+05_Rock3-148-C_comp,17.838,19.459,E:min,E:min(*1)/b3,Em/G,unsure,unsure,the root is not played
+05_Rock3-148-C_comp,19.459,21.081,F:maj,F:maj/5,F/C,F/C,kept,the notes fit
+05_Rock3-148-C_comp,21.081,22.703,C:maj,C:maj7(*1)/7,Cmaj7/B,unsure,unsure,the root is not played
+05_Rock3-148-C_comp,22.703,24.324,F:maj,F:maj/5,F/C,F/C,kept,the notes fit
+05_Rock3-148-C_comp,24.324,25.941,G:maj,G:maj/5,G/D,G/D,kept,the notes fit
+05_SS1-100-C#_comp,0.0,9.6,C#:maj,C#:maj/1,C#,C#,kept,the notes fit
+05_SS1-100-C#_comp,9.6,14.4,F#:maj,F#:maj/1,F#,F#,kept,the notes fit
+05_SS1-100-C#_comp,14.4,19.2,C#:maj,C#:maj/1,C#,C#,kept,the notes fit
+05_SS1-100-C#_comp,19.2,21.6,G#:maj,G#:maj/1,G#,G#,kept,the notes fit
+05_SS1-100-C#_comp,21.6,24.0,F#:maj,F#:maj/1,F#,F#,kept,the notes fit
+05_SS1-100-C#_comp,24.0,28.8,C#:maj,C#:maj/1,C#,C#,kept,the notes fit
+05_SS1-68-E_comp,0.0,14.118,E:maj,E:maj/1,E,unsure,unsure,no chord fits: a note that names it is missing
+05_SS1-68-E_comp,14.118,21.177,A:maj,A:maj/5,A/E,unsure,unsure,no chord fits: a note that names it is missing
+05_SS1-68-E_comp,21.177,28.235,E:maj,E:maj/1,E,unsure,unsure,no chord fits: a note that names it is missing
+05_SS1-68-E_comp,28.235,31.765,B:maj,B:7(*5)/1,B7,B7,kept,the notes fit
+05_SS1-68-E_comp,31.765,35.294,A:maj,A:maj/1,A,A,kept,the notes fit
+05_SS1-68-E_comp,35.294,42.346,E:maj,E:maj/1,E,E,kept,the notes fit
+05_SS2-107-Ab_comp,0.0,2.243,C#:min,C#:min/5,C#m/G#,C#m/G#,kept,the notes fit
+05_SS2-107-Ab_comp,2.243,4.486,F#:7,F#:maj/1,F#7,F#,changed,the notes fit another chord
+05_SS2-107-Ab_comp,4.486,6.729,B:maj,B:maj/5,B/F#,B/F#,kept,the notes fit
+05_SS2-107-Ab_comp,6.729,8.972,E:maj,E:maj/5,E/B,E/B,kept,the notes fit
+05_SS2-107-Ab_comp,8.972,11.215,A#:hdim7,A#:hdim7/1,A#dim,A#dim,kept,the notes fit
+05_SS2-107-Ab_comp,11.215,13.458,D#:7,D#:maj/5,D#7/A#,D#/A#,changed,the notes fit another chord
+05_SS2-107-Ab_comp,13.458,17.944,G#:min,G#:min/1,G#m,unsure,unsure,no chord fits: other notes are played as well
+05_SS2-107-Ab_comp,17.944,20.187,C#:min,C#:min/5,C#m/G#,C#m/G#,kept,the notes fit
+05_SS2-107-Ab_comp,20.187,22.43,F#:7,F#:maj/1,F#7,F#,changed,the notes fit another chord
+05_SS2-107-Ab_comp,22.43,24.673,B:maj,B:maj/5,B/F#,B/F#,kept,the notes fit
+05_SS2-107-Ab_comp,24.673,26.916,E:maj,E:maj/5,E/B,E/B,kept,the notes fit
+05_SS2-107-Ab_comp,26.916,29.159,A#:hdim7,A#:hdim7/1,A#dim,A#dim,kept,the notes fit
+05_SS2-107-Ab_comp,29.159,31.402,D#:7,D#:maj/5,D#7/A#,D#/A#,changed,the notes fit another chord
+05_SS2-107-Ab_comp,31.402,35.886,G#:min,G#:min/1,G#m,G#m,kept,the notes fit
+05_SS2-88-F_comp,0.0,2.727,A#:min,A#:min/1,A#m,A#m,kept,the notes fit
+05_SS2-88-F_comp,2.727,5.455,D#:7,D#:maj/1,D#7,D#,changed,the notes fit another chord
+05_SS2-88-F_comp,5.455,8.182,G#:maj,G#:maj/1,G#,G#,kept,the notes fit
+05_SS2-88-F_comp,8.182,10.909,C#:maj,C#:maj(11)/4,C#/F#,C#/F#,kept,the notes fit
+05_SS2-88-F_comp,10.909,13.636,G:hdim7,G:hdim7/1,Gdim,Gdim,kept,the notes fit
+05_SS2-88-F_comp,13.636,16.364,C:7,C:7(*5)/1,C7,C7,kept,the notes fit
+05_SS2-88-F_comp,16.364,21.818,F:min,F:min/1,Fm,Fm,kept,the notes fit
+05_SS2-88-F_comp,21.818,24.546,A#:min,A#:min/1,A#m,A#m,kept,the notes fit
+05_SS2-88-F_comp,24.546,27.273,D#:7,D#:maj/1,D#7,D#,changed,the notes fit another chord
+05_SS2-88-F_comp,27.273,30.0,G#:maj,G#:maj/1,G#,G#,kept,the notes fit
+05_SS2-88-F_comp,30.0,32.727,C#:maj,C#:maj/1,C#,C#,kept,the notes fit
+05_SS2-88-F_comp,32.727,35.455,G:hdim7,G:hdim7/1,Gdim,Gdim,kept,the notes fit
+05_SS2-88-F_comp,35.455,38.182,C:7,C:7(*5)/1,C7,C7,kept,the notes fit
+05_SS2-88-F_comp,38.182,43.629,F:min,F:min/1,Fm,unsure,unsure,the notes fit another root that is not the lowest note
+05_SS3-84-Bb_comp,0.0,2.857,A#:maj,A#:maj/5,A#/F,A#/F,kept,the notes fit
+05_SS3-84-Bb_comp,2.857,5.714,F:maj,F:maj/1,F,F,kept,the notes fit
+05_SS3-84-Bb_comp,5.714,8.571,G:min,G:min/1,Gm,Gm,kept,the notes fit
+05_SS3-84-Bb_comp,8.571,11.429,D:min,D:min/5,Dm/A,Dm/A,kept,the notes fit
+05_SS3-84-Bb_comp,11.429,14.286,D#:maj,D#:maj/5,D#/A#,D#/A#,kept,the notes fit
+05_SS3-84-Bb_comp,14.286,17.143,A#:maj,A#:maj/5,A#/F,A#/F,kept,the notes fit
+05_SS3-84-Bb_comp,17.143,20.0,D#:maj,D#:maj/5,D#/A#,D#/A#,kept,the notes fit
+05_SS3-84-Bb_comp,20.0,22.857,F:maj,F:maj/1,F,F,kept,the notes fit
+05_SS3-84-Bb_comp,22.857,25.714,A#:maj,A#:maj/5,A#/F,A#/F,kept,the notes fit
+05_SS3-84-Bb_comp,25.714,28.571,F:maj,F:maj/1,F,F,kept,the notes fit
+05_SS3-84-Bb_comp,28.571,31.429,G:min,G:min/1,Gm,Gm,kept,the notes fit
+05_SS3-84-Bb_comp,31.429,34.286,D:min,D:min/5,Dm/A,Dm/A,kept,the notes fit
+05_SS3-84-Bb_comp,34.286,37.143,D#:maj,D#:maj/5,D#/A#,D#/A#,kept,the notes fit
+05_SS3-84-Bb_comp,37.143,40.0,A#:maj,A#:maj/5,A#/F,A#/F,kept,the notes fit
+05_SS3-84-Bb_comp,40.0,42.857,D#:maj,D#:maj/5,D#/A#,D#/A#,kept,the notes fit
+05_SS3-84-Bb_comp,42.857,45.708,F:maj,F:maj/1,F,F,kept,the notes fit
+05_SS3-98-C_comp,0.0,2.449,C:maj,C:maj/1,C,C,kept,the notes fit
+05_SS3-98-C_comp,2.449,4.898,G:maj,G:maj/1,G,G,kept,the notes fit
+05_SS3-98-C_comp,4.898,7.347,A:min,A:min/1,Am,unsure,unsure,no chord fits: other notes are played as well
+05_SS3-98-C_comp,7.347,9.796,E:min,E:min/1,Em,Em,kept,the notes fit
+05_SS3-98-C_comp,9.796,12.245,F:maj,F:maj(#11)/1,F,unsure,unsure,no chord fits: other notes are played as well
+05_SS3-98-C_comp,12.245,14.694,C:maj,C:maj/1,C,C,kept,the notes fit
+05_SS3-98-C_comp,14.694,17.143,F:maj,F:maj/1,F,F,kept,the notes fit
+05_SS3-98-C_comp,17.143,19.592,G:maj,G:maj/1,G,G,kept,the notes fit
+05_SS3-98-C_comp,19.592,22.041,C:maj,C:maj/1,C,unsure,unsure,a note that would change the name sounds only a little
+05_SS3-98-C_comp,22.041,24.49,G:maj,G:maj/1,G,G,kept,the notes fit
+05_SS3-98-C_comp,24.49,26.939,A:min,A:min/1,Am,Am,kept,the notes fit
+05_SS3-98-C_comp,26.939,29.388,E:min,E:min/1,Em,Em,kept,the notes fit
+05_SS3-98-C_comp,29.388,31.837,F:maj,F:maj(#11)/1,F,unsure,unsure,no chord fits: other notes are played as well
+05_SS3-98-C_comp,31.837,34.286,C:maj,C:maj/1,C,unsure,unsure,a note that would change the name sounds only a little
+05_SS3-98-C_comp,34.286,36.735,F:maj,F:maj/1,F,Fmaj7,changed,the notes fit another chord
+05_SS3-98-C_comp,36.735,39.179,G:maj,G:maj/1,G,G,kept,the notes fit

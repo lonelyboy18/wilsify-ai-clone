@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
+import { usePublicConfig } from "../../lib/publicMode";
 import type { FormEvent } from "react";
 import { AuthErrorNotice, AuthField, AuthInfoNotice, AuthLayout, FooterLink, GoogleButton, OrDivider, PasswordRulesList, PrimaryButton, StrengthMeter } from "../../components/auth/AuthKit";
 import { emailError, emailSuggestion, nameError, newPasswordError } from "../../lib/authValidation";
@@ -8,6 +10,7 @@ import { useAuth } from "../../lib/auth";
 type Field = "first" | "last" | "email" | "password";
 
 export function Signup() {
+  const { publicMode } = usePublicConfig();
   const [first, setFirst] = useState("");
   const [last, setLast] = useState("");
   const [email, setEmail] = useState("");
@@ -129,7 +132,7 @@ export function Signup() {
           )}
         </div>
         <PrimaryButton busy={busy}>Create free account →</PrimaryButton>
-        <p className="text-center text-[0.75rem] leading-relaxed text-[var(--color-ns-dim)]">By creating an account you agree to the Terms of use and Privacy policy.</p>
+        <p className="text-center text-[0.75rem] leading-relaxed text-[var(--color-ns-dim)]">By creating an account you agree to the {publicMode ? <Link to="/terms" className="underline">Terms of use</Link> : "Terms of use"} and {publicMode ? <Link to="/privacy" className="underline">Privacy policy</Link> : "Privacy policy"}.</p>
       </form>
       {error && <AuthErrorNotice>{error}</AuthErrorNotice>}
       {checkEmail && (

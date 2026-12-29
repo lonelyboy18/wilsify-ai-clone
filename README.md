@@ -138,6 +138,25 @@ npm run dev
 
 ---
 
+## Public Mode
+
+For a server that other people use. `PUBLIC_MODE` in `backend/.env` turns it on (`1`) or off (`0`). Without that line it is off only when every address in `FRONTEND_ORIGIN` is localhost. The mode is logged at startup, with a loud warning if it is off on a real web address.
+
+When it is on:
+- Links, YouTube search, lyrics, translations and the stems page are refused by the server and hidden on the website.
+- Every model that `COMMERCIAL_SAFE_MODE` blocks is blocked, whatever that setting says. Sheets are made from the whole recording, so they are less exact, and the page says so.
+- Uploads need a sign-in (`SUPABASE_URL` must be set) and the tick "I have the right to use this file".
+- Songs, and everything made from them, are private to the user and deleted 2 hours after their last use, at most 6 hours after the upload.
+- Run **one** server process: the list of who owns which file is kept in memory. A restart deletes the files.
+
+The access rule of every address is in `backend/services/public_gate.py`; an address without a rule is refused, so add one with each new route. To replace Demucs, add the new model to `SPLITTERS` in `backend/services/stem_separation.py`, name it in `STEM_SPLITTER` and set `PUBLIC_STEMS=1`.
+
+`PUBLIC_MELODY_SHEETS=1` brings back the vocals and piano lead sheets, which public mode hides because they need a voice splitter. The tutor and the assistant share `TUTOR_FREE_DAILY_LIMIT` (10) questions per account and day. Request limits count per network address, so behind a proxy start uvicorn with `--proxy-headers --forwarded-allow-ips=<address of the proxy>`.
+
+Before launch: have a lawyer finish the draft pages `/terms` and `/copyright`, and change `TERMS_VERSION` in `backend/services/public_mode.py` when the text changes (everyone is then asked to tick again).
+
+---
+
 ## Viva & Demo Presentation Guide
 
 ### 30-Second Elevator Pitch

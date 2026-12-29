@@ -231,9 +231,9 @@ def transcribe_for(engine: str, y: np.ndarray, sr: int, poly_notes: Optional[lis
 
 # ── quantize ───────────────────────────────────────────────────────────────
 
-def quantize(parts: list[tuple[str, str, list[dict]]], analysis: dict) -> tuple[list[dict], list[dict]]:
-    """[(engine, name, notes in seconds)] -> score-model parts in quarter notes from bar 1, plus chords."""
-    from services.sheet_generation import _beat_clock, _chord_pitches, _quantize_beat
+def quantize(parts: list[tuple[str, str, list[dict]]], analysis: dict) -> tuple[list[dict], list[dict], list[list[float]]]:
+    """[(engine, name, notes in seconds)] -> score-model parts in quarter notes from bar 1, chords, and beatTimes."""
+    from services.sheet_generation import _beat_clock, _chord_pitches, _quantize_beat, beat_times
 
     bar = float(int(analysis.get("beatsPerBar") or 4))
     clock = _beat_clock(analysis)
@@ -280,7 +280,7 @@ def quantize(parts: list[tuple[str, str, list[dict]]], analysis: dict) -> tuple[
             merged[-1][1] = max(merged[-1][1], end)
         else:
             merged.append([start, end, cname])
-    return out_parts, [{"start": s + shift, "end": e + shift, "name": c} for s, e, c in merged]
+    return out_parts, [{"start": s + shift, "end": e + shift, "name": c} for s, e, c in merged], beat_times(analysis, clock, shift - origin)
 
 
 def _monophonic(notes: list[dict]) -> list[dict]:
@@ -365,6 +365,10 @@ def finger_hand(notes: list[dict], hand: str) -> None:
     if not slices:
         return
     mirror = hand == "LH"
+
+    def outer(sl):
+        return sl[0] if mirror else sl[-1]
+
     outer_states: list[list[int]] = []
     for sl in slices:
         if len(sl) == 1:
@@ -375,10 +379,8 @@ def finger_hand(notes: list[dict], hand: str) -> None:
             fingers = tuple(reversed(fingers))
         for n, f in zip(sl, fingers):
             n["fingering"] = f
-        outer_states.append([sl[0]["fingering"] if mirror else sl[-1]["fingering"]])
-
-    def outer(sl):
-        return sl[0] if mirror else sl[-1]
+        outer(sl).setdefault("fingering", 5)  # more than five notes at once: the top one had no finger left
+        outer_states.append([outer(sl)["fingering"]])
 
     def emit(n, f):
         black = n["midi"] % 12 in BLACK_KEYS
@@ -645,13 +647,14 @@ def route_sources(hint: str, stems: dict, mix: np.ndarray) -> list[tuple[Optiona
 
 
 def generate_universal(input_path: str, title: str = "Song", hint: str = "auto", on_progress=None,
-                       separate: Optional[Callable] = None) -> dict:
+                       separate: Optional[Callable] = None, saved=None) -> dict:
     """Any performance -> instrument-accurate sheet music (one part, or one per instrument)."""
+    from services import song_analysis
     from services import stem_separation as ss
     from services.analysis_engine import analyze
     from services.audio_extract import cleanup, extract_audio_to_wav, normalize_for_transcription
     from services.score_writer import build_score_xml
-    from services.sheet_generation import SheetError, _key_label
+    from services.sheet_generation import NO_SPLIT, NO_SPLIT_MELODY, SheetError, _key_label
 
     hint = hint if hint in HINTS else "auto"
     report = on_progress or (lambda _stage, _pct, _eta=None: None)
@@ -661,7 +664,7 @@ def generate_universal(input_path: str, title: str = "Song", hint: str = "auto",
         wav = extract_audio_to_wav(hp_wav)
         try:
             report("analysis", 12, 55.0)
-            analysis = analyze(wav)
+            analysis, about = song_analysis.for_sheet(wav, saved, analyze)
         finally:
             cleanup(wav)
         mix = ss.decode_stereo(hp_wav)
@@ -669,8 +672,9 @@ def generate_universal(input_path: str, title: str = "Song", hint: str = "auto",
         cleanup(hp_wav)
 
     report("stems", 25, 45.0)
+    split = separate is not None or ss.available()
     try:
-        stems = (separate or (lambda w: ss.separate(w, model=ss.MODEL_6)))(mix)
+        stems = (separate or (lambda w: ss.separate(w, model=ss.MODEL_6)))(mix) if split else {}
     except Exception:
         logger.warning("Stem separation failed; transcribing the full mix", exc_info=True)
         stems = {}
@@ -696,13 +700,14 @@ def generate_universal(input_path: str, title: str = "Song", hint: str = "auto",
 
     found.sort(key=lambda f: PART_RANK[f[0]])
     report("arrange", 80, 5.0)
-    parts, chords = quantize([(e, name, notes) for e, name, notes, _ in found], analysis)
+    parts, chords, beats = quantize([(e, name, notes) for e, name, notes, _ in found], analysis)
     model = {
         "instrument": "score",
         "title": title,
         "bpm": round(float(analysis.get("bpm") or 120), 1),
         "beatsPerBar": int(analysis.get("beatsPerBar") or 4),
         "key": _key_label(analysis.get("key", "")),
+        "beatTimes": beats,
         "chords": chords,
         "notes": [],
         "parts": parts,
@@ -716,6 +721,7 @@ def generate_universal(input_path: str, title: str = "Song", hint: str = "auto",
     label = ("Ensemble: " + ", ".join(ENGINES[e].label.split(" (")[0] for e, *_ in found)) if ensemble else ENGINES[detected].label
     report("complete", 100, 0.0)
     return {
+        **about,
         "title": title,
         "instrument": "score",
         "detectedInstrument": detected,
@@ -734,5 +740,5 @@ def generate_universal(input_path: str, title: str = "Song", hint: str = "auto",
         "noteCount": sum(len(p["notes"]) for p in parts),
         "noteEvents": note_events(arranged, chords, model["key"]),
         "notice": f"Draft transcribed by AI as {label}. Instrument detection, fingering and string choices are "
-                  "best guesses: check them against the recording.",
+                  "best guesses: check them against the recording." + ("" if split else " " + (NO_SPLIT_MELODY if hint == "vocals" else NO_SPLIT)),
     }

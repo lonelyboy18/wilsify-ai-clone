@@ -107,7 +107,8 @@ export function usePlaybackClock(audioRef: RefObject<HTMLAudioElement | null>, s
       frame = requestAnimationFrame(tick);
     };
     const onPause = () => {
-      playingRef.current = false;
+      // A download that breaks off (a private link that ran out) pauses too: keep playing when the new link arrives.
+      if (audio.error?.code !== 2 /* MEDIA_ERR_NETWORK */) playingRef.current = false;
       setIsPlaying(false);
       cancelAnimationFrame(frame);
       publish();

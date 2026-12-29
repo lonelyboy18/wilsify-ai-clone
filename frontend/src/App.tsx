@@ -37,6 +37,10 @@ import { Signup } from "./pages/auth/Signup";
 import { ForgotPassword } from "./pages/auth/ForgotPassword";
 import { VerifyEmail } from "./pages/auth/VerifyEmail";
 import { ResetPassword } from "./pages/auth/ResetPassword";
+import { Terms } from "./pages/legal/Terms";
+import { Privacy } from "./pages/legal/Privacy";
+import { Copyright } from "./pages/legal/Copyright";
+import { StemsGate } from "./components/StemsGate";
 
 /** Applies "Analysis history" retention once the account's Library is loaded. */
 function useHistoryRetention(ready: boolean) {
@@ -141,6 +145,10 @@ const router = createBrowserRouter([
   { path: "/forgot-password", element: <ForgotPassword /> },
   { path: "/verify-email", element: <VerifyEmail /> },
   { path: "/reset-password", element: <ResetPassword /> },
+  // Drafts, linked only in public mode.
+  { path: "/terms", element: <Terms /> },
+  { path: "/copyright", element: <Copyright /> },
+  { path: "/privacy", element: <Privacy /> },
   {
     element: <Layout />,
     errorElement: <ErrorBoundary />,
@@ -158,7 +166,7 @@ const router = createBrowserRouter([
       { path: "/song/:songId", element: <Song /> },
       { path: "/song", element: <Navigate to="/song/current" replace /> },
       { path: "/community", element: <Community /> },
-      { path: "/stems", element: <Stems /> },
+      { path: "/stems", element: <StemsGate><Stems /></StemsGate> },
       {
         path: "/sheet",
         element: (

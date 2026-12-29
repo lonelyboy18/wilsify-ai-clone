@@ -50,7 +50,7 @@ export function Studio() {
   function openSaved(item: SavedAnalysis) {
     setSong({
       fileName: item.fileName,
-      fileSizeBytes: 0,
+      fileSizeBytes: item.analysis.fileSizeBytes ?? 0,
       audioUrl: null,
       isSampleAudio: false,
     });

@@ -4,6 +4,8 @@
  * function returns a new model; the page keeps the old ones for undo and asks /api/sheet/render
  * to redraw the MusicXML.
  */
+import { findString, OPEN, MAX_FRET } from "./guitar/fretting";
+import { apiFetch } from "./publicMode";
 
 export interface SheetNote {
   start: number;
@@ -21,6 +23,13 @@ export interface SheetNote {
   onset?: number | null;
   glide?: number | null;
   velocity?: number | null;
+  /** Seconds in the recording (guitar notes the server found). */
+  t0?: number;
+  t1?: number;
+  /** Corrected by the user. */
+  edited?: boolean;
+  /** Moved up or down the neck by the user with its phrase: the same note, played somewhere else. */
+  moved?: boolean;
 }
 export interface SheetChord {
   start: number;
@@ -40,6 +49,8 @@ export interface SheetModel {
   key: string;
   notes: SheetNote[];
   chords: SheetChord[];
+  /** [quarter notes from bar 1, seconds in the recording] at every beat. Absent in sheets made before Dec 2026, except guitar. */
+  beatTimes?: [number, number][];
 }
 
 /** alphaTab counts 960 ticks per quarter note. */
@@ -78,7 +89,7 @@ export interface InPlaceEditPayload {
 }
 
 export async function editMusicXmlInPlace(apiUrl: string, payload: InPlaceEditPayload): Promise<string> {
-  const res = await fetch(`${apiUrl}/api/sheet/edit`, {
+  const res = await apiFetch(`${apiUrl}/api/sheet/edit`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -126,7 +137,24 @@ const withNotes = (model: SheetModel, notes: SheetNote[]): SheetModel => ({
   notes: notes.filter((n) => n.end - n.start > 1e-6).sort((a, b) => a.start - b.start),
 });
 
+/** A guitar note keeps its string when that has the fret, so the other notes of the TAB stay where they are. */
+function onGuitar(note: SheetNote, taken: ReadonlySet<number>): SheetNote {
+  const midi = Math.max(OPEN[6], Math.min(OPEN[1] + MAX_FRET, note.midi));
+  const fits = note.string !== undefined && midi >= OPEN[note.string] && midi <= OPEN[note.string] + MAX_FRET;
+  const string = fits ? note.string! : findString(midi, taken, note.fret ?? 2);
+  if (string === null) return { ...note, midi, string: undefined, fret: undefined };
+  return { ...note, midi, string, fret: midi - OPEN[string], leftFinger: undefined, technique: null, edited: true };
+}
+
+const soundingStrings = (model: SheetModel, pos: number, except = -1) =>
+  new Set(model.notes.filter((n, i) => i !== except && n.string !== undefined && n.start <= pos && pos < n.end).map((n) => n.string!));
+
 export function shiftPitch(model: SheetModel, index: number, semitones: number): SheetModel {
+  if (model.instrument === "guitar" && model.notes[index]) {
+    const n = model.notes[index];
+    const moved = onGuitar({ ...n, midi: n.midi + semitones }, soundingStrings(model, n.start, index));
+    return withNotes(model, model.notes.map((x, i) => (i === index ? moved : x)));
+  }
   return withNotes(
     model,
     model.notes.map((n, i) => (i === index ? { ...n, midi: Math.max(LOWEST, Math.min(HIGHEST, n.midi + semitones)) } : n)),
@@ -139,7 +167,7 @@ export function setLength(model: SheetModel, index: number, quarters: number): S
   if (!target) return model;
   const end = target.start + quarters;
   const notes = model.notes
-    .map((n, i) => (i === index ? { ...n, end } : n))
+    .map((n, i) => (i === index ? { ...n, end, t1: undefined } : n))
     .filter((n, i) => i === index || !(n.start >= target.start && n.start < end));
   return withNotes(model, notes);
 }
@@ -152,7 +180,8 @@ export function deleteNote(model: SheetModel, index: number): SheetModel {
 export function addNote(model: SheetModel, pos: number, midi: number, quarters = 1): SheetModel {
   const next = model.notes.filter((n) => n.start > pos).reduce((m, n) => Math.min(m, n.start), Infinity);
   const end = Math.min(pos + quarters, next);
-  return withNotes(model, [...model.notes, { start: pos, end, midi }]);
+  const added: SheetNote = { start: pos, end, midi };
+  return withNotes(model, [...model.notes, model.instrument === "guitar" ? onGuitar(added, soundingStrings(model, pos)) : added]);
 }
 
 /** The pitch for a note added at `pos`: the note before it, else G4. */

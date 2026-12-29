@@ -21,25 +21,12 @@ it is a real, reproducible function of the input — not a placeholder.
 
 from __future__ import annotations
 
+from services.chord_symbol import parse_chord_symbol
+
 # Chords a true beginner guitarist learns first (open position, no barre).
 BEGINNER_OPEN_CHORDS = {
     "C", "G", "D", "A", "E", "Am", "Em", "Dm", "G7", "C7", "D7", "A7", "E7",
 }
-
-NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
-
-
-def _chord_root_pitch_class(chord_symbol: str) -> int:
-    symbol = chord_symbol.strip()
-    root_name = symbol
-    for suffix in ("maj7", "m7", "dim", "sus2", "sus4", "7", "m"):
-        if symbol.endswith(suffix):
-            root_name = symbol[: -len(suffix)]
-            break
-
-    flat_to_sharp = {"Db": "C#", "Eb": "D#", "Gb": "F#", "Ab": "G#", "Bb": "A#"}
-    root_name = flat_to_sharp.get(root_name, root_name)
-    return NOTE_NAMES.index(root_name) if root_name in NOTE_NAMES else 0
 
 
 def rate_difficulty(
@@ -48,7 +35,9 @@ def rate_difficulty(
     duration_seconds: float,
     key: str,
 ) -> dict:
-    chords = chord_progression or []
+    # "N.C." and anything else that isn't a chord is nothing to play, so it can't add difficulty.
+    parsed = [(c, p) for c in chord_progression or [] if (p := parse_chord_symbol(c))]
+    chords = [c for c, _ in parsed]
     total_chords = max(1, len(chords))
 
     # 1. Chord complexity: fraction of chords that are NOT in the beginner set
@@ -68,7 +57,7 @@ def rate_difficulty(
     # 4. Modulation / out-of-key proxy: distinct chord roots used, relative
     #    to the 7 diatonic roots a single key implies. More than 7 distinct
     #    roots suggests borrowed chords or modulation.
-    distinct_roots = len({_chord_root_pitch_class(c) for c in chords}) if chords else 1
+    distinct_roots = len({p.root_pc for _, p in parsed}) if parsed else 1
     modulation_score = round(min(100, max(0, (distinct_roots - 4) / (8 - 4) * 100)))
 
     # Weighted combination

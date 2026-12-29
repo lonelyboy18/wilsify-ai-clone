@@ -350,3 +350,12 @@ def test_more_tracking_params_are_stripped(param):
     from services.media_fetch import strip_tracking_params
 
     assert strip_tracking_params(f"https://www.instagram.com/reel/A1/?{param}=x") == "https://www.instagram.com/reel/A1/"
+
+
+@pytest.mark.parametrize("hand", ["RH", "LH"])
+@pytest.mark.parametrize("count", [6, 7, 9])
+def test_a_chord_too_big_for_one_hand_still_gets_fingers(hand, count):
+    """Busy songs give one hand more than five notes at once; the sheet must still be written."""
+    notes = [{"start": 0.0, "end": 1.0, "midi": 60 + 2 * i} for i in range(count)] + [{"start": 1.0, "end": 2.0, "midi": 62}]
+    ie.finger_hand(notes, hand)
+    assert all(1 <= n["fingering"] <= 5 for n in notes)

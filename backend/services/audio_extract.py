@@ -16,6 +16,8 @@ import tempfile
 import time
 import uuid
 
+from services import public_mode
+
 logger = logging.getLogger(__name__)
 
 # Portable: honours TMPDIR/TEMP so this works on Windows, macOS and Linux
@@ -126,7 +128,7 @@ _MEDIA_ID_RE = re.compile(r"^[0-9a-f]{32}$")
 
 def sweep_playback_cache(now: float | None = None) -> None:
     """Deletes expired playback copies, then the oldest beyond the file cap."""
-    if not os.path.isdir(PLAYBACK_DIR):
+    if not os.path.isdir(PLAYBACK_DIR) or public_mode.on():  # there, private_media.py decides
         return
     now = time.time() if now is None else now
     entries = []
@@ -236,6 +238,9 @@ def playback_path(media_id: str) -> str | None:
     return path if os.path.isfile(path) else None
 
 
+on_cleanup: list = []  # services/private_media.py listens here, to know when a job is done with an upload
+
+
 def cleanup(*paths: str) -> None:
     for path in paths:
         try:
@@ -243,3 +248,6 @@ def cleanup(*paths: str) -> None:
                 os.remove(path)
         except OSError:
             pass
+        if path:
+            for listener in on_cleanup:
+                listener(path)

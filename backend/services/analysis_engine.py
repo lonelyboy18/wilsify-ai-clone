@@ -98,7 +98,8 @@ FIRST_INVERSION_BASS_WEIGHT = 0.16
 SELF_TRANSITION = 0.50  # Strictly <= 0.60 so G -> C -> D never collapses into G
 BEAT_SELF_TRANSITION = 0.48  # Strictly <= 0.60 on the beat/sub-beat grid
 MIN_SEGMENT_SECONDS = 0.18  # Preserves 200ms-400ms passing and filler chords
-LOW_CONFIDENCE = 0.45
+LOW_CONFIDENCE = 0.50  # a chord below this gets a "?" (the website has the same number: DEFAULT_LOW_CONFIDENCE)
+WEAK_CHORD = 0.45  # below this the v2 decoder joins a short chord to the one before, and trusts the key less
 NO_CHORD_CONFIDENCE = 0.15
 SILENCE_RATIO = 0.05
 BASS_LOW_HZ = 35.0
@@ -573,7 +574,7 @@ def _stage1_harmonic_remix(
         try:
             from services import stem_separation
             cached_keys = list(getattr(stem_separation, "_separators", {}).keys())
-            if cached_keys:
+            if cached_keys and stem_separation.available():
                 model_name, dev = cached_keys[0]
                 y_44k = librosa.resample(y, orig_sr=sr, target_sr=stem_separation.SAMPLE_RATE)
                 stereo = np.vstack([y_44k, y_44k]).astype(np.float32)
@@ -876,48 +877,67 @@ def _key_label(idx: int, mode: str) -> tuple[str, str, str]:
     return f"{name} Minor", "minor", f"{name} Aeolian (Natural Minor)"
 
 
+# Cues for scoring a key, and their weights relative to the profile correlation. The weights were fitted on
+# synthetic songs only (ml_training/tune_v2_key.py), never on the evaluation clips.
+_KEY_CUES = ("profile", "tonic", "cadence", "bass", "in_key", "starts", "ends", "resolves", "minor_v", "minor")
+_KEY_WEIGHTS = np.array([1.0, 0.71, 0.52, 0.17, 1.2, 0.15, 0.07, 0.68, 0.58, -0.08])
+_KEY_TRIADS = {
+    "major": frozenset({(0, ""), (2, "m"), (4, "m"), (5, ""), (7, ""), (9, "m"), (11, "dim")}),
+    "minor": frozenset({(0, "m"), (2, "dim"), (3, ""), (5, "m"), (7, "m"), (7, ""), (8, ""), (10, ""), (11, "dim")}),
+}
+KEY_CLEAR_MARGIN = 0.35  # lead over the runner-up that counts as certain (85% right on synthetic songs)
+KEY_WEAK_SCORE = 1.2  # a best score below this means hardly any tonal evidence
+
+
+def _key_cues(chroma_mean: np.ndarray, timeline: list[dict], bass_mean: Optional[np.ndarray] = None) -> list[dict]:
+    """
+    One row of cues (see _KEY_CUES) for each of the 24 keys, major 0-11 then minor 0-11.
+    `in_key` is what separates a key from its dominant: in B major the chords E and G#m are in the key,
+    but they are not in F# major, however long the F# chord itself is held.
+    """
+    chords = []
+    for seg in timeline:
+        root, suffix, _ = _parse_root_and_suffix(seg["chord"])
+        suffix = "dim" if suffix.startswith("dim") else "m" if suffix.startswith("m") and suffix != "maj7" else ""
+        length = seg["end"] - seg["start"]
+        if chords and chords[-1][:2] == (root, suffix):
+            chords[-1] = (root, suffix, chords[-1][2] + length)
+        else:
+            chords.append((root, suffix, length))
+    total = sum(c[2] for c in chords) or 1.0
+    share: dict[tuple[int, str], float] = {}
+    for root, suffix, length in chords:
+        share[(root, suffix)] = share.get((root, suffix), 0.0) + length / total
+    moves = max(1, len(chords) - 1)
+    bass_norm = bass_mean / (bass_mean.sum() + 1e-9) if bass_mean is not None else np.zeros(12)
+
+    out = []
+    for mode, kk_prof, temp_prof in (("major", MAJOR_PROFILE, TEMPERLEY_MAJOR), ("minor", MINOR_PROFILE, TEMPERLEY_MINOR)):
+        profile = 0.65 * kk_prof + 0.35 * temp_prof
+        home = "" if mode == "major" else "m"
+        for key in range(12):
+            r = float(np.corrcoef(chroma_mean, np.roll(profile, key))[0, 1])
+            four, five = (key + 5) % 12, (key + 7) % 12
+            cadence = share.get((four, home), 0.0) + share.get((five, ""), 0.0)
+            cadence += 0.5 * share.get(((key + 9) % 12, "m"), 0.0) if mode == "major" else share.get((five, "m"), 0.0)
+            in_key = sum(v for (root, suffix), v in share.items() if ((root - key) % 12, suffix) in _KEY_TRIADS[mode])
+            resolves = sum(1 for a, b in zip(chords, chords[1:]) if a[:2] == (five, "") and b[:2] == (key, home)) / moves
+            out.append({"idx": key, "mode": mode, "cues": [
+                r if np.isfinite(r) else 0.0, share.get((key, home), 0.0), cadence, float(bass_norm[key]), in_key,
+                float(bool(chords) and chords[0][:2] == (key, home)), float(bool(chords) and chords[-1][:2] == (key, home)),
+                resolves, share.get((five, ""), 0.0) if mode == "minor" else 0.0, float(mode == "minor"),
+            ]})
+    return out
+
+
 def _key_candidates(
     chroma_mean: np.ndarray,
-    chord_durations: Optional[dict] = None,
+    timeline: Optional[list[dict]] = None,
     bass_mean: Optional[np.ndarray] = None,
 ) -> list[dict]:
-    """
-    Scores all 24 keys using blended Krumhansl-Kessler + Temperley pitch-class
-    profiles, structural diatonic chord duration shares (tonic, IV, V), and bass root weight.
-    """
-    total = sum(chord_durations.values()) if chord_durations else 0.0
-    bass_norm = bass_mean / (bass_mean.sum() + 1e-9) if bass_mean is not None and bass_mean.sum() > 0 else np.zeros(12)
-    out = []
-    for key_idx in range(12):
-        for mode, kk_prof, temp_prof in (
-            ("major", MAJOR_PROFILE, TEMPERLEY_MAJOR),
-            ("minor", MINOR_PROFILE, TEMPERLEY_MINOR),
-        ):
-            blended_prof = 0.65 * kk_prof + 0.35 * temp_prof
-            r = float(np.corrcoef(chroma_mean, np.roll(blended_prof, key_idx))[0, 1])
-            tonic = NOTE_NAMES[key_idx] + ("" if mode == "major" else "m")
-            tonic_share = chord_durations.get(tonic, 0.0) / total if total > 0 else 0.0
-            if mode == "major":
-                iv_label = NOTE_NAMES[(key_idx + 5) % 12]
-                v_label = NOTE_NAMES[(key_idx + 7) % 12]
-                vi_label = NOTE_NAMES[(key_idx + 9) % 12] + "m"
-                cadence_share = (
-                    chord_durations.get(iv_label, 0.0)
-                    + chord_durations.get(v_label, 0.0)
-                    + 0.5 * chord_durations.get(vi_label, 0.0)
-                ) / total if total > 0 else 0.0
-            else:
-                iv_label = NOTE_NAMES[(key_idx + 5) % 12] + "m"
-                v_label = NOTE_NAMES[(key_idx + 7) % 12]
-                vm_label = NOTE_NAMES[(key_idx + 7) % 12] + "m"
-                cadence_share = (
-                    chord_durations.get(iv_label, 0.0)
-                    + chord_durations.get(v_label, 0.0)
-                    + chord_durations.get(vm_label, 0.0)
-                ) / total if total > 0 else 0.0
-            bass_bonus = float(bass_norm[key_idx]) * 0.15
-            score = r + 0.35 * tonic_share + 0.12 * cadence_share + bass_bonus
-            out.append({"idx": key_idx, "mode": mode, "score": score})
+    """All 24 keys, best first."""
+    out = [{"idx": c["idx"], "mode": c["mode"], "score": float(_KEY_WEIGHTS @ np.array(c["cues"]))}
+           for c in _key_cues(chroma_mean, timeline or [], bass_mean)]
     out.sort(key=lambda k: k["score"], reverse=True)
     return out
 
@@ -937,15 +957,10 @@ def _key_result(
         b_frames = bass[:, voiced] if np.any(voiced) else bass
         bass_mean = b_frames.mean(axis=1)
 
-    durations: dict[str, float] = {}
-    for seg in timeline:
-        triad = triad_of(seg["chord"])
-        durations[triad] = durations.get(triad, 0.0) + (seg["end"] - seg["start"])
-
-    cands = _key_candidates(chroma_mean, durations, bass_mean)
+    cands = _key_candidates(chroma_mean, timeline, bass_mean)
     best, second = cands[0], cands[1]
-    confidence = float(np.clip((best["score"] - second["score"]) / 0.15, 0.0, 1.0))
-    confidence = round(0.5 + 0.5 * confidence, 2) if best["score"] > 0.5 else round(0.5 * confidence, 2)
+    confidence = float(np.clip((best["score"] - second["score"]) / KEY_CLEAR_MARGIN, 0.0, 1.0))
+    confidence = round(0.5 + 0.5 * confidence, 2) if best["score"] > KEY_WEAK_SCORE else round(0.5 * confidence, 2)
     margin_confidence = confidence
 
     profile = np.sort(chroma_mean / (chroma_mean.max() + 1e-9))[::-1]
@@ -953,7 +968,7 @@ def _key_result(
     clarity = float(np.clip((KEY_FLATNESS_AMBIGUOUS - flatness) / KEY_FLATNESS_SPAN, 0.0, 1.0))
     confidence *= 0.5 + 0.5 * clarity
     if len(timeline) >= 5:
-        unsure = sum(1 for seg in timeline if seg.get("confidence", 1.0) < LOW_CONFIDENCE) / len(timeline)
+        unsure = sum(1 for seg in timeline if seg.get("confidence", 1.0) < WEAK_CHORD) / len(timeline)
         if unsure > KEY_MAX_UNSURE_CHORDS:
             confidence = min(confidence, 0.7)
     confidence = round(confidence, 2)
@@ -1031,8 +1046,9 @@ def _build_key_transition_matrix(
                 if CHORD_ROOTS[i] == CHORD_ROOTS[j]:
                     w *= 1.35
             else:
-                # Secondary dominant resolving down a fifth (e.g. V/vi -> vi, V/V -> V)
-                if interval == 5 and CHORD_SUFFIXES[i] in ("", "7") and in_key_mask[j]:
+                # Secondary dominant: a major or 7th chord whose resolution, a fifth down, is a chord of the
+                # key (E -> Am or D -> G in C major).
+                if CHORD_SUFFIXES[j] in ("", "7") and (rel_j + 5) % 12 in diatonic_degrees - {0}:
                     w = 1.6
                 # Borrowed iv or bVII in major
                 elif mode == "major" and (rel_j, CHORD_SUFFIXES[j]) in {(5, "m"), (10, ""), (8, "")}:
@@ -1836,7 +1852,7 @@ class DecoderConfig:
     def __init__(self):
         self.self_transition_probability = SELF_TRANSITION
         self.minimum_segment_duration_beats = 1.0
-        self.confidence_threshold = LOW_CONFIDENCE
+        self.confidence_threshold = WEAK_CHORD
 
 
 def _decode_chords(
@@ -2860,7 +2876,11 @@ def _run_offline_symbolic_referee(
 
 
 def _get_gemini_api_keys() -> list[str]:
+    from services import public_mode
+
     keys: list[str] = []
+    if public_mode.on():  # users' songs are private there: no audio leaves the server, the built-in tips are used
+        return keys
     for env_name in ("GEMINI_API_KEY", "GEMINI_API_KEY_2", "GEMINI_API_KEY_3"):
         val = (os.environ.get(env_name) or "").strip()
         if val and val not in keys:

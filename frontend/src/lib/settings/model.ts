@@ -60,6 +60,8 @@ export interface Settings {
   display: {
     accidentals: Accidentals;
     notation: NotationSystem;
+    /** G7/D as a big "G7" with "D in the bass": see lib/simpleChords. */
+    simpleChordNames: boolean;
     instrument: Instrument;
     leftHanded: boolean;
     capo: CapoDefault;
@@ -69,6 +71,8 @@ export interface Settings {
     dailyGoalMinutes: number;
     autoLoop: boolean;
     showUncertain: boolean;
+    /** Which version of the chords to show: see lib/chordViews. */
+    chordView: "beginner" | "intermediate" | "advanced" | "feel";
   };
   app: {
     appearance: Appearance;
@@ -127,12 +131,13 @@ export const DEFAULT_SETTINGS: Settings = {
   display: {
     accidentals: "auto",
     notation: "letters",
+    simpleChordNames: true,
     instrument: "guitar",
     leftHanded: false,
     capo: "none",
     playbackSpeed: 1,
   },
-  practice: { dailyGoalMinutes: 20, autoLoop: false, showUncertain: true },
+  practice: { dailyGoalMinutes: 20, autoLoop: false, showUncertain: true, chordView: "intermediate" },
   app: { appearance: "light", accent: "blue", textSize: "default", reduceMotion: false, language: "en-IN", wifiOnly: false },
   storage: { historyRetention: "forever" },
   privacy: { improveAi: false, publicProfile: false, analytics: false, recommendations: false, shareActivity: false },

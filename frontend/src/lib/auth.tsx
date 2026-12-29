@@ -13,6 +13,7 @@ import { createContext, useCallback, useContext, useEffect, useState, useSyncExt
 import type { ReactNode } from "react";
 import type { AuthChangeEvent, AuthError, Session, SupabaseClient, User as SupabaseUser } from "@supabase/supabase-js";
 import { forgetLocalData, pullAccountData } from "./cloudSync";
+import { endAllJobs } from "./jobs/store";
 import { getSupabaseConfigError, supabase, SupabaseConfigError } from "./supabase";
 
 export const AUTH_HYDRATION_TIMEOUT_MS = 8000;
@@ -386,6 +387,7 @@ export function createAuthController(options: AuthControllerOptions = {}) {
   }
 
   async function logout(): Promise<void> {
+    endAllJobs();
     await client.auth.signOut();
     applySignedOut();
   }

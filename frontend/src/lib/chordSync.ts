@@ -82,9 +82,9 @@ export function formatTime(seconds: number): string {
   return `${m}:${String(s).padStart(2, "0")}`;
 }
 
-/** "G#m" → "G♯m" for display (stored symbols keep ASCII "#" for parsing/export). */
+/** "G#m" → "G♯m" and "D/F#" → "D/F♯" for display (stored symbols keep ASCII "#" for parsing/export). */
 export function displayChord(symbol: string): string {
-  return symbol.replace(/^([A-G])#/, "$1♯").replace(/^([A-G])b/, "$1♭");
+  return symbol.replace(/(^|\/)([A-G])#/g, "$1$2♯").replace(/(^|\/)([A-G])b/g, "$1$2♭");
 }
 
 /** "G# Minor" → "G♯ minor". */
@@ -100,10 +100,29 @@ export function scaleName(analysis: Pick<AnalysisResult, "mode" | "scale">): str
   return name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
 }
 
-export const DEFAULT_LOW_CONFIDENCE = 0.45;
+/** A chord below this confidence gets a "?". The server has the same number (LOW_CONFIDENCE). */
+export const DEFAULT_LOW_CONFIDENCE = 0.5;
+
+/** The "?" limit for a song. Songs saved before Dec 2026 carry the old, lower limit (0.45); they follow today's. */
+export function lowConfidenceOf(song: Pick<AnalysisResult, "lowConfidenceThreshold">): number {
+  return Math.max(song.lowConfidenceThreshold ?? 0, DEFAULT_LOW_CONFIDENCE);
+}
 
 export function isUncertain(seg: ChordSegment, threshold = DEFAULT_LOW_CONFIDENCE): boolean {
   return seg.confidence !== undefined && seg.confidence < threshold;
+}
+
+/** The other chords this part could be, likeliest first: the runner-up, and a third only when it is close to it. */
+export function otherChords(seg: ChordSegment): string[] {
+  const [, second, third] = seg.options ?? [];
+  if (!second) return seg.alternative ? [seg.alternative] : [];
+  return third && third.percent >= 10 && third.percent * 2 >= second.percent ? [second.chord, third.chord] : [second.chord];
+}
+
+/** "Not sure, could be D7 or G": what an uncertain chord says about itself. */
+export function notSure(seg: ChordSegment, name: (chord: string) => string): string {
+  const others = otherChords(seg).map(name);
+  return others.length ? `Not sure, could be ${others.join(" or ")}` : "Not sure";
 }
 
 /** True when a symbol is something the chord-shape code can genuinely voice. */
@@ -117,6 +136,8 @@ export interface ChordLoop {
   chords: string[];
   /** Index (into the timeline) where each occurrence starts. */
   occurrences: number[];
+  /** Index of the last chord of each occurrence. Further away when ideas for feel sit in between. */
+  ends: number[];
 }
 
 /**
@@ -125,7 +146,15 @@ export interface ChordLoop {
  * are not double-counted. Returns null when nothing repeats at least twice.
  */
 export function findMainLoop(timeline: ChordSegment[]): ChordLoop | null {
-  const symbols = timeline.map((s) => s.chord);
+  // Ideas for feel are not part of the song: skip them, and count a chord they split in two once.
+  const heard: { chord: string; from: number; to: number }[] = [];
+  timeline.forEach((s, i) => {
+    if (s.added) return;
+    const last = heard[heard.length - 1];
+    if (last && timeline[i - 1]?.added && last.chord === s.chord) last.to = i;
+    else heard.push({ chord: s.chord, from: i, to: i });
+  });
+  const symbols = heard.map((h) => h.chord);
   let best: ChordLoop | null = null;
   let bestCoverage = 0;
 
@@ -146,7 +175,7 @@ export function findMainLoop(timeline: ChordSegment[]): ChordLoop | null {
       const coverage = occ.length * len;
       if (coverage > bestCoverage) {
         bestCoverage = coverage;
-        best = { chords: key.split(" "), occurrences: occ };
+        best = { chords: key.split(" "), occurrences: occ.map((i) => heard[i].from), ends: occ.map((i) => heard[i + len - 1].to) };
       }
     }
   }

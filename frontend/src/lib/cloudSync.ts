@@ -7,6 +7,7 @@
  * synchronously. On sign-in the account's rows replace it (pullAccountData);
  * every write then pushes only what changed (syncList).
  */
+import { clearMedia } from "./mediaStore";
 import { supabase } from "./supabase";
 import { hydrateLocalLyricsFromCloud, type StoredLyrics } from "./song/songStore";
 
@@ -267,6 +268,7 @@ export async function pullAccountData(userId: string): Promise<void> {
 /** On sign-out: the next person on this browser must not see this account's data. */
 export function forgetLocalData() {
   try {
+    void clearMedia();
     for (const key of Object.values(SYNCED_KEYS)) localStorage.removeItem(key);
     localStorage.removeItem(PENDING_KEY);
     localStorage.setItem(OWNER_KEY, "");

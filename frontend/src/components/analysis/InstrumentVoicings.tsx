@@ -13,6 +13,7 @@ import type { ParsedChord } from "../../lib/chordTheory";
 import { playChordLive, playStrummedShape } from "../../lib/playChord";
 import { chordColors, isVoiceableChord } from "../../lib/chordSync";
 import { useNotation } from "../../lib/useNotation";
+import { bassText, chordParts, useSimpleChords } from "../../lib/simpleChords";
 import { useSettings } from "../../lib/settings/settingsContext";
 import type { Instrument } from "../../lib/settings/model";
 import { GuitarChordDiagram } from "../GuitarChordDiagram";
@@ -90,7 +91,22 @@ interface InstrumentVoicingsProps {
  * verified open/barre tables and constrained fretboard search — when no
  * playable shape exists, the panel says so rather than drawing a guess.
  */
-export function InstrumentVoicings({ chords, songKey, playingChord, selectedChord, onSelectChord }: InstrumentVoicingsProps) {
+export function InstrumentVoicings({ chords: fullChords, songKey, playingChord: playingFull, selectedChord: selectedFull, onSelectChord }: InstrumentVoicingsProps) {
+  // Simple names: one card for G7 and G7/D, with the shape of the name on it, and the bass in small text.
+  const simple = useSimpleChords();
+  const nameOf = (chord: string | null) => chord && chordParts(chord, simple).name;
+  const playingChord = nameOf(playingFull);
+  const selectedChord = nameOf(selectedFull);
+  const chords = useMemo(() => [...new Set(fullChords.map((c) => chordParts(c, simple).name))], [fullChords, simple]);
+  const bassNote = (name: string) => {
+    if (!simple) return null;
+    const now = [playingFull, selectedFull].find((c) => nameOf(c) === name);
+    const { bass } = now ? chordParts(now, true) : { bass: null };
+    if (now) return bass && bassText(notation.chord(bass));
+    const all = fullChords.filter((c) => nameOf(c) === name).map((c) => chordParts(c, true).bass);
+    const basses = [...new Set(all.filter((b): b is string => b !== null))].map(notation.chord);
+    return basses.length ? `${all.includes(null) ? "sometimes " : ""}${bassText(basses.join(" or "))}` : null;
+  };
   const { settings } = useSettings();
   const notation = useNotation(songKey);
   const displayChord = notation.chord;
@@ -201,6 +217,7 @@ export function InstrumentVoicings({ chords, songKey, playingChord, selectedChor
               <span className="font-heading text-4xl font-extrabold" style={{ color: chordColors(focus).fg }}>
                 {displayChord(focus)}
               </span>
+              {bassNote(focus) && <span className="text-sm font-semibold text-[var(--color-ns-text)]">{bassNote(focus)}</span>}
               {focus === playingChord && (
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-ns-purple)]/40 bg-[var(--color-ns-purple)]/15 px-2 py-0.5 text-[0.6562rem] font-semibold text-[var(--color-ns-purple-light)]">
                   <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--color-ns-purple-light)]" /> Playing now
@@ -306,6 +323,7 @@ export function InstrumentVoicings({ chords, songKey, playingChord, selectedChor
               <span className="font-heading text-base font-bold" style={{ color: chordColors(symbol).fg }}>
                 {displayChord(symbol)}
               </span>
+              {bassNote(symbol) && <span className="-mt-1 text-xs font-semibold text-[var(--color-ns-muted)]">{bassNote(symbol)}</span>}
               <Diagram symbol={symbol} parsed={parsed[symbol]} view={view} voicingIndex={voicingByChord[symbol] ?? 0} extraId={extraId} />
             </button>
           );

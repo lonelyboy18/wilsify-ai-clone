@@ -1,8 +1,17 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ChangeEvent, PointerEvent as ReactPointerEvent } from "react";
 import { AlphaTabApi, model as atModel, NotationElement, PlayerMode, synth } from "@coderline/alphatab";
 import jsPDF from "jspdf";
 import { API_URL } from "../lib/api";
+import { apiFetch, getPublicConfig, usePublicConfig } from "../lib/publicMode";
+import { useRights } from "../components/RightsCheck";
+import { MyUploads } from "../components/MyUploads";
+import { dismissJob, keptFor, resultOf, retryJob, startJob, useJobs, useShownHere } from "../lib/jobs/store";
+import { followSheet, type SheetJobData, type SheetProgress } from "../lib/jobs/sheetJob";
+import { keepSheet, keptSheet, savedSheet, type KeptSheet, type SheetState } from "../lib/keptSheet";
+import { linkToSong, songChordsNow, updateFromSong, type SongLink } from "../lib/sheetChords";
+import { useSongChanges } from "../lib/song/corrections";
+import { fromSheet, loadNotes, notesKey, saveNotes, withCurrentChords, type GuitarNotes } from "../lib/guitar/notes";
 import { encodeWav } from "../lib/wavEncode";
 import { AiTutorDrawer } from "../components/AiTutorDrawer";
 import { CustomSelect } from "../components/CustomSelect";
@@ -25,6 +34,9 @@ import {
   TICKS_PER_QUARTER,
 } from "../lib/sheetEdit";
 import type { SheetModel } from "../lib/sheetEdit";
+import { engineDisplayName } from "../lib/analysisDisplay";
+import { useMvp } from "../lib/MvpContext";
+import { currentSong, hashFile, matchUpload } from "../lib/sheetSource";
 import { prepareGuitarTabScore } from "../lib/sheetTab";
 
 const INSTRUMENTS = [
@@ -217,6 +229,15 @@ interface SheetResult {
   instrumentLabel?: string;
   noteEvents?: unknown[];
   model?: SheetModel;
+  /** Where the chords, beats and key came from (absent for opened MusicXML and photos). */
+  engine?: string | null;
+  engineVersion?: string | null;
+  engineFallback?: boolean;
+  engineWarning?: string | null;
+  analysisReused?: boolean;
+  analysisNote?: string | null;
+  /** The song this sheet was made from, for "Analyse again". */
+  sourceFile?: File;
 }
 type LeftHand = (typeof LEFT_HAND)[number]["value"];
 /**
@@ -239,6 +260,9 @@ const SHEET_TYPES: { value: SheetInstrument; label: string }[] = [
   { value: "ensemble", label: "Full band (one part per instrument)" },
 ];
 
+/** Drawn from the singing: hidden where the server can't separate the voice. */
+const MELODY_TYPES: SheetInstrument[] = ["lead", "vocals"];
+
 function generateQuery(type: SheetInstrument): string {
   if (type === "lead") return "instrument=piano";
   if (type === "guitar") return "instrument=guitar";
@@ -260,13 +284,12 @@ const GENERATE_STAGES: Record<string, string> = {
   arrange: "Arranging hands, strings, fingering & phrasing",
 };
 
-
-interface ProgressInfo {
-  stage: string;
-  percent: number;
-  elapsed: number;
-  eta: number;
-}
+const SCAN_STAGES: Record<string, string> = {
+  ocr: "Extracting title, composer, chords & tempo",
+  omr: "Recognizing staves, notes & clefs",
+  enrich: "Injecting chords & instrument labels",
+};
+const titleOf = (fileName: string) => fileName.replace(/\.[^.]+$/, "");
 
 const card = "rounded-2xl border border-[var(--color-ns-border)] bg-[var(--color-ns-surface)] p-5";
 const btn =
@@ -297,11 +320,20 @@ export function Sheet() {
   const [shown, setShown] = useState("");
   const [leftHand, setLeftHand] = useState<LeftHand>("none"); // melody only by default; the left hand is opt-in
   const generatedStyleRef = useRef<LeftHand>("none"); // left-hand style the server drew the uploaded song in
-  const [instrument, setInstrument] = useState<SheetInstrument>("lead");
+  const [chosenType, setInstrument] = useState<SheetInstrument>("lead");
   const [linkUrl, setLinkUrl] = useState("");
-  const [isProcessing, setIsProcessing] = useState(false);
+  const { links, publicMode, stems, melodySheets } = usePublicConfig();
+  const instrument = !melodySheets && MELODY_TYPES.includes(chosenType) ? "guitar" : chosenType;
+  const openSong = useMvp();
+  const [preparing, setPreparing] = useState(false); // reading the file, before the server has it
+  // The server makes sheets as jobs of the app: they go on when this page is left, and are here when the user comes back.
+  const job = useJobs().findLast((j) => j.kind === "sheet");
+  useShownHere(job);
+  const jobData = job?.data as unknown as SheetJobData | undefined;
+  const isProcessing = preparing || job?.status === "running";
+  const scanning = job?.status === "running" && Boolean(jobData?.scan);
   const [exporting, setExporting] = useState(false);
-  const [scanning, setScanning] = useState(false);
+  const rights = useRights(isProcessing);
   const [error, setError] = useState("");
   const [ready, setReady] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -316,7 +348,16 @@ export function Sheet() {
   const [program, setProgram] = useState<number>(0);
   const [hasScore, setHasScore] = useState(false);
   const [model, setModel] = useState<SheetModel | null>(null);
-  const [history, setHistory] = useState<SheetModel[]>([]);
+  /** The song the open sheet was made from, to notice chords that are corrected later. */
+  const [link, setLink] = useState<SongLink | null>(null);
+  const [history, setHistory] = useState<SheetState[]>([]);
+  const songChanged = useSongChanges();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `songChanged` says that a song or its corrections changed
+  const songChords = useMemo(() => (link ? songChordsNow(link, openSong) : null), [link, openSong, songChanged]);
+  /** Chords the user said "Not now" to. Asked again when they change once more. */
+  const [notNow, setNotNow] = useState<string | null>(null);
+  const [updated, setUpdated] = useState(false);
+  const chordsChanged = Boolean(model && link && songChords && songChords !== link.from && songChords !== notNow);
   const [editing, setEditing] = useState(false);
   const [selection, setSelection] = useState<number | null>(null);
   const [tutorOpen, setTutorOpen] = useState(false);
@@ -327,29 +368,16 @@ export function Sheet() {
   const [currentTick, setCurrentTick] = useState(0);
   const [endTick, setEndTick] = useState(0);
 
-  // Real-time progress bar state & polling control
-  const [progress, setProgress] = useState<ProgressInfo | null>(null);
-  const pollIntervalRef = useRef<number | null>(null);
-
-  const stopPolling = () => {
-    if (pollIntervalRef.current !== null) {
-      window.clearInterval(pollIntervalRef.current);
-      pollIntervalRef.current = null;
-    }
-  };
-
-  const cancelProcessing = () => {
-    stopPolling();
-    setIsProcessing(false);
-    setScanning(false);
-    setProgress(null);
-  };
-
-  useEffect(() => {
-    return () => {
-      stopPolling();
-    };
-  }, []);
+  const step = job?.view as SheetProgress | undefined;
+  const stageName = !step ? "Uploading & starting…" : jobData?.scan ? (SCAN_STAGES[step.stage] ?? step.stage) : (GENERATE_STAGES[step.stage] ?? step.stage);
+  const progress: SheetProgress | null = isProcessing
+    ? {
+        percent: 2, elapsed: 0, eta: jobData?.scan ? 75 : 25, ...step,
+        // Public mode has no splitter, so that step only prepares the sound.
+        stage: publicMode && !stems && / with Demucs$/.test(stageName) ? "Preparing the sound" : stageName,
+      }
+    : null;
+  const cancelProcessing = () => job && dismissJob(job.id);
 
   const hostRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -375,6 +403,7 @@ export function Sheet() {
           [NotationElement.ScoreCopyright, false],
           [NotationElement.BarNumber, false],
           [NotationElement.EffectTempo, false],
+          [NotationElement.EffectLyrics, getPublicConfig().lyrics],
         ]),
       },
       player: {
@@ -472,7 +501,7 @@ export function Sheet() {
     let sheetXml = cache.get(key);
     if (!sheetXml) {
       if (cache.size >= 40) cache.clear();
-      sheetXml = fetch(`${API_URL}${url}`, { method: "POST", headers: { "Content-Type": "application/json" }, body }).then(async (res) => {
+      sheetXml = apiFetch(`${API_URL}${url}`, { method: "POST", headers: { "Content-Type": "application/json" }, body }).then(async (res) => {
         const data = (await res.json().catch(() => null)) as { musicxml?: string; detail?: string } | null;
         if (!res.ok || !data?.musicxml) throw new Error(data?.detail ?? `Server error (${res.status}).`);
         return data.musicxml;
@@ -502,9 +531,12 @@ export function Sheet() {
     }
   };
 
-  const openSheet = (s: SheetResult) => {
+  const openSheet = (s: SheetResult, from: SongLink | null = null) => {
     setSheet(s);
     setModel(s.model ?? null);
+    setLink(from);
+    setNotNow(null);
+    setUpdated(false);
     setHistory([]);
     setSelection(null);
     setEditing(false);
@@ -566,10 +598,22 @@ export function Sheet() {
   };
 
   // ── editing ──
-  const commit = (next: SheetModel) => {
+  /** Guitar TAB of a known song: its notes are shared with the Analysis page, so corrections are saved for both. */
+  const sharedNotes = useRef<{ key: string; notes: GuitarNotes } | null>(null);
+  const shareNotes = (next: SheetModel, song: SongLink | null) => {
+    const shared = sharedNotes.current;
+    if (!shared || next.instrument !== "guitar") return;
+    shared.notes = { ...shared.notes, model: next, ...(song ? { chordsFrom: song.from, songChords: song.placed } : {}) };
+    void saveNotes(shared.key, shared.notes);
+  };
+
+  const commit = (next: SheetModel, song = link) => {
     if (!model) return;
-    setHistory((h) => [...h.slice(-49), model]);
+    shareNotes(next, song);
+    setHistory((h) => [...h.slice(-49), { model, link }]);
     setModel(next);
+    setLink(song);
+    setUpdated(false);
     void redraw(next, leftHand, transposeRef.current, "", false);
   };
 
@@ -577,9 +621,53 @@ export function Sheet() {
     const prev = history[history.length - 1];
     if (!prev) return;
     setHistory(history.slice(0, -1));
-    setModel(prev);
-    void redraw(prev, leftHand, transposeRef.current, "", false);
+    shareNotes(prev.model, prev.link);
+    setModel(prev.model);
+    setLink(prev.link);
+    setUpdated(false);
+    void redraw(prev.model, leftHand, transposeRef.current, "", false);
   };
+
+  /** "Chords changed. Update sheet?": the song's changes go in, everything done on the sheet stays. */
+  const updateChords = () => {
+    if (!model || !link || !songChords) return;
+    const next = updateFromSong(model, link, songChords);
+    commit(next.model, next.link);
+    setUpdated(true);
+  };
+
+  // The open sheet stays while another page is open and after a refresh, with its edits and their undo.
+  const openRef = useRef(sheet);
+  openRef.current = sheet;
+  const reopen = (kept: KeptSheet<SheetResult>) => {
+    openSheet(kept.sheet, kept.link);
+    sharedNotes.current = kept.sharedNotes;
+    setModel(kept.model);
+    setHistory(kept.history);
+    setLeftHand(kept.leftHand as LeftHand);
+    transposeRef.current = kept.transpose;
+    setTranspose(kept.transpose);
+    const keyNow = computeTransposedKeyLabel(baseKeyRef.current, kept.transpose);
+    setKeyInput(keyNow);
+    setSelectedKey(keyNow);
+    if (kept.model) void redraw(kept.model, kept.leftHand as LeftHand, kept.transpose, "", false);
+    else setShown(kept.shown);
+  };
+  useEffect(() => {
+    if (job?.status === "ready") return;
+    const kept = keptSheet<SheetResult>();
+    if (kept) return reopen(kept);
+    let here = true;
+    void savedSheet<SheetResult>().then((saved) => {
+      if (here && saved && !openRef.current) reopen(saved);
+    });
+    return () => void (here = false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the page opens
+  }, []);
+  useEffect(() => {
+    if (sheet?.musicxml) keepSheet({ sheet, model, link, history, leftHand, transpose, shown, sharedNotes: sharedNotes.current });
+    else if (sheet) keepSheet(null); // a compressed file: only alphaTab has it
+  }, [sheet, model, link, history, leftHand, transpose, shown]);
 
   const selectedNote = model && selection !== null ? noteAt(model, selection) : -1;
   const editNote = (fn: (m: SheetModel, i: number) => SheetModel) => {
@@ -683,6 +771,20 @@ export function Sheet() {
     if (apiRef.current) apiRef.current.playbackSpeed = s;
   };
 
+  /** alphaTab names the file after the score's title, which our sheets leave empty ("File.mid"). */
+  function downloadMidi() {
+    const api = apiRef.current;
+    if (!api) return;
+    const score = api.score;
+    const title = score?.title ?? "";
+    if (score) score.title = `${sheet?.title || "sheet"}${transpose ? ` (${transpose > 0 ? "+" : ""}${transpose})` : ""}`;
+    try {
+      api.downloadMidi();
+    } finally {
+      if (score) score.title = title;
+    }
+  }
+
   /** Renders the melody with the chosen instrument, speed-independent, and downloads it as an MP3. */
   async function exportAudio() {
     const api = apiRef.current;
@@ -723,7 +825,7 @@ export function Sheet() {
       try {
         const form = new FormData();
         form.append("file", new Blob([wav as BlobPart], { type: "audio/wav" }), "sheet.wav");
-        const res = await fetch(`${API_URL}/api/sheet/audio`, { method: "POST", body: form });
+        const res = await apiFetch(`${API_URL}/api/sheet/audio`, { method: "POST", body: form });
         if (!res.ok) throw new Error(String(res.status));
         download(`${name}.mp3`, await res.blob(), "audio/mpeg");
       } catch {
@@ -881,155 +983,123 @@ export function Sheet() {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file || isProcessing) return;
-    const form = new FormData();
-    form.append("file", file);
-    await generateSheet(form, "Initializing audio upload & decoding...");
+    setPreparing(true); // hashing a big video takes a moment
+    const { saved, note } = await matchUpload(file, openSong).catch(() => ({ saved: null, note: null }));
+    await sheetFromFile(file, saved, false, note).finally(() => setPreparing(false));
+  }
+
+  async function onCurrentSong() {
+    if (isProcessing) return;
+    setError("");
+    setPreparing(true);
+    try {
+      const { file, saved } = await currentSong(openSong);
+      await sheetFromFile(file, saved, true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Couldn't open that song.");
+    } finally {
+      setPreparing(false);
+    }
+  }
+
+  async function sheetFromFile(file: File, saved: string | null, isCurrentSong = false, note: string | null = null) {
+    rights.reset(); // the next file needs its own tick
+    sharedNotes.current = null;
+    let key: string | null = null;
+    if (instrument === "guitar") {
+      const song = isCurrentSong && openSong.analysis ? openSong.analysis : { fileHash: await hashFile(file), fileSizeBytes: file.size };
+      key = await notesKey({ ...song, fileName: file.name });
+      const found = saved ? await loadNotes(key) : null; // "Analyse again" (nothing saved) makes them anew
+      if (found && (await openSharedNotes(key, withCurrentChords(found, saved), file, saved))) return;
+    }
+    makeSheet(file.name, {
+      fields: saved ? { saved_analysis: saved, current_song: String(isCurrentSong) } : {},
+      size: file.size, type: file.type, notesKey: key, saved, analysisNote: note,
+    }, file);
+  }
+
+  /** Opens the notes already made for this song. False when they can't be drawn, so they are made again. */
+  async function openSharedNotes(key: string, notes: GuitarNotes, file: File, saved: string | null): Promise<boolean> {
+    try {
+      const musicxml = await fetchSheet(notes.model, "none", 0, "");
+      sharedNotes.current = { key, notes };
+      void saveNotes(key, notes);
+      openSheet({
+        title: notes.model.title, ...notes.sheet, musicxml, model: notes.model, sourceFile: file, noteCount: notes.model.notes.length,
+        analysisNote: "These are this song's saved notes, the same as on the Analysis page. To make them again, press Make again there.",
+      }, linkToSong(notes.model, saved, file.name, notes.songChords));
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   /** Instagram Reel / post, YouTube (Shorts), TikTok, or a direct media link. */
   async function onLink() {
     const url = linkUrl.trim();
     if (!url || isProcessing) return;
-    const form = new FormData();
-    form.append("url", url);
-    await generateSheet(form, "Downloading the clip's audio...");
+    sharedNotes.current = null;
+    makeSheet(url, { fields: { url } });
   }
 
-  async function generateSheet(form: FormData, firstStage: string) {
+  function makeSheet(name: string, data: Partial<SheetJobData>, file?: File) {
     setError("");
-    stopPolling();
-    setIsProcessing(true);
-    setScanning(false);
-    setProgress({ stage: firstStage, percent: 2, elapsed: 0, eta: 25 });
-
-    try {
-      generatedStyleRef.current = leftHand;
-      const res = await fetch(`${API_URL}/api/sheet/generate?left_hand=${leftHand}&${generateQuery(instrument)}`, {
-        method: "POST",
-        body: form,
-      });
-      const initData = (await res.json().catch(() => null)) as { job_id?: string; detail?: string } | null;
-      if (!res.ok || !initData?.job_id) {
-        throw new Error(initData?.detail ?? `Server error (${res.status}).`);
-      }
-      const jobId = initData.job_id;
-
-      pollIntervalRef.current = window.setInterval(async () => {
-        try {
-          const r = await fetch(`${API_URL}/api/sheet/progress/${jobId}`);
-          if (!r.ok) return;
-          const d = await r.json();
-          if (d.status === "completed" && d.result?.musicxml) {
-            stopPolling();
-            setIsProcessing(false);
-            setProgress(null);
-            openSheet(d.result);
-            return;
-          }
-          if (d.status === "failed") {
-            stopPolling();
-            setIsProcessing(false);
-            setProgress(null);
-            setError(d.error || "Sheet generation failed.");
-            return;
-          }
-          if (d.stage) {
-            const stageName = GENERATE_STAGES[d.stage] ?? d.stage;
-            setProgress({
-              stage: stageName,
-              percent: d.percent,
-              elapsed: d.elapsed || 0,
-              eta: d.eta_seconds ?? d.eta ?? 0,
-            });
-          }
-        } catch {
-          // quiet poll
-        }
-      }, 600);
-    } catch (err) {
-      stopPolling();
-      setIsProcessing(false);
-      setProgress(null);
-      setError(err instanceof Error ? err.message : "Couldn't make a sheet from that file.");
-    }
+    if (job) dismissJob(job.id);
+    startJob("sheet", name, { path: `/api/sheet/generate?left_hand=${leftHand}&${generateQuery(instrument)}`, fields: {}, leftHand, ...data }, file);
   }
+
+  // A finished sheet opens here, also one that was started before a refresh or while another page was open.
+  const failure = job?.status === "failed" ? job : null;
+  const finished = job?.status === "ready" ? job : null;
+  useEffect(() => {
+    if (!failure) return;
+    setError(failure.error?.message || "Sheet generation failed.");
+  }, [failure]);
+  useEffect(() => {
+    if (!finished) return;
+    let live = true;
+    const data = finished.data as unknown as SheetJobData;
+    const kept = resultOf<Record<string, unknown>>(finished.id);
+    void Promise.resolve(kept ?? followSheet(finished.serverId!, () => undefined, new AbortController().signal, true))
+      .then((made) => {
+        if (!live) return;
+        const result = made as unknown as SheetResult;
+        generatedStyleRef.current = (data.leftHand as LeftHand | undefined) ?? "none";
+        sharedNotes.current = data.notesKey && result.model ? { key: data.notesKey, notes: fromSheet({ ...result }, data.saved ?? null) } : null;
+        openSheet(
+          { ...result, title: result.title || titleOf(finished.name), sourceFile: data.scan ? undefined : keptFor<File>(finished.id), analysisNote: result.analysisNote ?? data.analysisNote },
+          result.analysisReused ? linkToSong(result.model, data.saved, finished.name) : null,
+        );
+        dismissJob(finished.id);
+      })
+      .catch((e: unknown) => {
+        if (!live) return;
+        setError(e instanceof Error ? e.message : "Couldn't open that sheet.");
+        dismissJob(finished.id);
+      });
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per finished job
+  }, [finished?.id]);
 
   async function onSheetFile(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file || isProcessing) return;
     setError("");
-    stopPolling();
     const title = file.name.replace(/\.[^.]+$/, "");
 
     if (IMAGE_FILE.test(file.name) || file.type.startsWith("image/")) {
-      setIsProcessing(true);
-      setScanning(true);
-      setProgress({ stage: "Initializing RapidOCR & OMR scan...", percent: 2, elapsed: 0, eta: 75 });
-
-      try {
-        const form = new FormData();
-        form.append("file", file);
-        const res = await fetch(`${API_URL}/api/sheet/scan`, { method: "POST", body: form });
-        const initData = (await res.json().catch(() => null)) as { job_id?: string; detail?: string } | null;
-        if (!res.ok || !initData?.job_id) {
-          throw new Error(initData?.detail ?? `Server error (${res.status}).`);
-        }
-        const jobId = initData.job_id;
-
-        pollIntervalRef.current = window.setInterval(async () => {
-          try {
-            const r = await fetch(`${API_URL}/api/sheet/progress/${jobId}`);
-            if (!r.ok) return;
-            const d = await r.json();
-            if (d.status === "completed" && d.result?.musicxml) {
-              stopPolling();
-              setIsProcessing(false);
-              setScanning(false);
-              setProgress(null);
-              openSheet({ title: d.result.title || title, musicxml: d.result.musicxml });
-              return;
-            }
-            if (d.status === "failed") {
-              stopPolling();
-              setIsProcessing(false);
-              setScanning(false);
-              setProgress(null);
-              setError(d.error || "Sheet scan failed.");
-              return;
-            }
-            if (d.stage) {
-              let stageName = d.stage;
-              if (stageName === "ocr") stageName = "Extracting title, composer, chords & tempo";
-              else if (stageName === "omr") stageName = "Recognizing staves, notes & clefs";
-              else if (stageName === "enrich") stageName = "Injecting chords & instrument labels";
-              setProgress({
-                stage: stageName,
-                percent: d.percent,
-                elapsed: d.elapsed || 0,
-                eta: d.eta_seconds ?? d.eta ?? 0,
-              });
-            }
-          } catch {
-            // quiet poll
-          }
-        }, 600);
-      } catch (err) {
-        stopPolling();
-        setIsProcessing(false);
-        setScanning(false);
-        setProgress(null);
-        setError(err instanceof Error ? err.message : "Couldn't read that picture.");
-      }
+      if (!rights.ok) return setError("Tick \u201cI have the right to use this file\u201d first, then choose the photo again.");
+      rights.reset();
+      if (job) dismissJob(job.id);
+      const data: SheetJobData = { path: "/api/sheet/scan", fields: {}, scan: true, size: file.size, type: file.type };
+      startJob("sheet", file.name, data, file);
       return;
     }
 
-    // Direct MXL / XML files: completely bypass backend job polling
-    stopPolling();
-    setIsProcessing(false);
-    setScanning(false);
-    setProgress(null);
-
+    // MusicXML files are opened here, without the server.
     if (file.name.toLowerCase().endsWith(".mxl")) {
       const buf = await file.arrayBuffer();
       apiRef.current?.load(new Uint8Array(buf));
@@ -1053,7 +1123,9 @@ export function Sheet() {
             Sheet Music & OMR Studio
           </h1>
           <p className="mt-0.5 text-xs sm:text-sm text-[var(--color-ns-muted)]">
-            High-precision vocal melody transcription, standard notation, chord accompaniment & MusicXML editor.
+            {melodySheets
+              ? "High-precision vocal melody transcription, standard notation, chord accompaniment & MusicXML editor."
+              : "Notes of one instrument as standard notation or TAB, with the chords, and a MusicXML editor."}
           </p>
         </div>
       </div>
@@ -1080,33 +1152,47 @@ export function Sheet() {
           Make a sheet
         </h2>
         <p className="mt-1 text-sm text-[var(--color-ns-muted)]">
-          Upload a song and the AI transcribes high-precision vocal melodies and chord accompaniments, or pick Guitar TAB
-          to get every plucked note of a guitar performance on its string and fret. Or open an existing MusicXML file, or
+          {melodySheets
+            ? `Upload a song and the AI transcribes ${publicMode ? "the melody" : "high-precision vocal melodies"} and chord accompaniments, or pick Guitar TAB to get every plucked note of a guitar performance on its string and fret.`
+            : "Upload a recording of one instrument and pick it below. Guitar TAB shows every plucked note on its string and fret."}{" "}
+          Or open an existing MusicXML file, or
           a photo/scan of printed sheet music (png, jpg, webp).
         </p>
         <p className="mt-1 text-xs text-[var(--color-ns-muted)]">
           Sheet photos: one page at a time, flat and well lit. A melody page takes about a minute. Piano pages take a few
           minutes and can have some wrong notes, so check them against the paper.
         </p>
+        {publicMode && !stems && (
+          <p role="note" className="mt-2 rounded-lg border border-[var(--color-ns-amber)]/40 bg-[var(--color-ns-amber)]/10 px-3 py-2 text-xs text-[var(--color-ns-text)]">
+            This version can&apos;t separate the instruments first. Sheets of a whole band miss many melody notes or have extra ones. A
+            recording of one voice or one instrument works best.
+          </p>
+        )}
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <CustomSelect
             aria-label="Sheet type"
             value={instrument}
             onChange={(v) => setInstrument(v as SheetInstrument)}
             width="260px"
-            options={SHEET_TYPES}
+            options={melodySheets ? SHEET_TYPES : SHEET_TYPES.filter((t) => !MELODY_TYPES.includes(t.value))}
           />
-          <label className={`${btnPrimary} cursor-pointer ${isProcessing ? "pointer-events-none opacity-50 cursor-not-allowed" : ""}`}>
+          <label className={`${btnPrimary} cursor-pointer ${isProcessing || !rights.ok ? "pointer-events-none opacity-50 cursor-not-allowed" : ""}`}>
             {isProcessing && !scanning ? "Processing current file…" : "Upload a song"}
-            <input type="file" accept={SONG_ACCEPT} className="sr-only" disabled={isProcessing} onChange={onSong} />
+            <input type="file" accept={SONG_ACCEPT} className="sr-only" disabled={isProcessing || !rights.ok} onChange={onSong} />
           </label>
+          {openSong.analysis && openSong.fileName && (
+            <button type="button" className={btn} disabled={isProcessing || !rights.ok} onClick={() => void onCurrentSong()} title={openSong.fileName}>
+              Use my current song
+            </button>
+          )}
           <span className="text-sm text-[var(--color-ns-muted)]">or</span>
           <label className={`${btn} cursor-pointer ${isProcessing ? "pointer-events-none opacity-50 cursor-not-allowed" : ""}`}>
             {isProcessing && scanning ? "Processing current file…" : "Open MusicXML or a sheet photo"}
             <input type="file" accept={SHEET_ACCEPT} className="sr-only" disabled={isProcessing} onChange={onSheetFile} />
           </label>
         </div>
-        <form
+        {rights.box && <div className="mt-3">{rights.box}</div>}
+        {links && <form
           className="mt-3 flex flex-wrap items-center gap-2"
           onSubmit={(e) => {
             e.preventDefault();
@@ -1126,7 +1212,8 @@ export function Sheet() {
           <button type="submit" className={btn} disabled={isProcessing || !linkUrl.trim()}>
             Make sheet from link
           </button>
-        </form>
+        </form>}
+        <MyUploads className="mt-4" />
 
         {/* Real-time processing progress bar & ETA */}
         {isProcessing && progress && (
@@ -1165,6 +1252,11 @@ export function Sheet() {
         {error && (
           <p role="alert" className="mt-3 text-sm text-[var(--color-ns-red)] font-medium">
             {error}
+            {failure && failure.error?.kind !== "file" && (
+              <button type="button" className={`${btn} ml-3`} onClick={() => (setError(""), retryJob(failure.id))}>
+                Try again
+              </button>
+            )}
           </p>
         )}
       </section>
@@ -1189,6 +1281,44 @@ export function Sheet() {
             {sheet.instrumentLabel && (
               <p className="mt-1 text-xs font-semibold text-[var(--color-ns-text)]">Detected: {sheet.instrumentLabel}</p>
             )}
+            {sheet.analysisReused !== undefined && (
+              <p className="mt-1 text-xs text-[var(--color-ns-muted)]">
+                {sheet.analysisReused ? "Chords, beats and key from your saved analysis" : "Chords, beats and key analysed for this sheet"} · {engineDisplayName(sheet)}
+                {sheet.analysisReused && sheet.engine !== "wavo" && sheet.sourceFile && (
+                  <button
+                    type="button"
+                    className="ml-2 font-semibold text-[var(--color-ns-blue)] underline underline-offset-2 disabled:opacity-40"
+                    disabled={isProcessing}
+                    title="Makes this sheet again from a new analysis. Your saved song and your corrections stay as they are."
+                    onClick={() => sheet.sourceFile && void sheetFromFile(sheet.sourceFile, null)}
+                  >
+                    Analyse again
+                  </button>
+                )}
+              </p>
+            )}
+            {sheet.engineFallback && (
+              <p role="alert" className="mt-2 text-xs font-semibold text-[var(--color-ns-amber)]">
+                {sheet.engineWarning ?? "The basic engine was used for this song. Chords may be less accurate."}
+              </p>
+            )}
+            {chordsChanged && (
+              <div role="status" className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-[var(--color-ns-amber)]/50 bg-[var(--color-ns-amber)]/10 px-3 py-2">
+                <p className="mr-auto text-sm text-[var(--color-ns-text)]">
+                  <strong>Chords changed. Update sheet?</strong>{" "}
+                  <span className="text-xs text-[var(--color-ns-muted)]">Notes and chords you changed on this sheet stay.</span>
+                </p>
+                <button type="button" className={btnPrimary} onClick={updateChords}>Update sheet</button>
+                <button type="button" className={btn} onClick={() => setNotNow(songChords)}>Not now</button>
+              </div>
+            )}
+            {updated && !chordsChanged && (
+              <p role="status" className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[var(--color-ns-text)]">
+                The sheet now has your corrected chords.
+                <button type="button" className={btn} onClick={undo}>Undo update</button>
+              </p>
+            )}
+            {sheet.analysisNote && <p className="mt-2 text-xs text-[var(--color-ns-amber)]">{sheet.analysisNote}</p>}
             {sheet.notice && <p className="mt-2 text-xs text-[var(--color-ns-amber)]">{sheet.notice}</p>}
           </div>
         )}
@@ -1374,7 +1504,7 @@ export function Sheet() {
               type="button"
               className="inline-flex h-9 items-center justify-center rounded-full border border-[var(--color-ns-border)] bg-[var(--color-ns-surface)] px-3.5 text-xs font-semibold text-[var(--color-ns-text)] hover:border-[var(--color-ns-border-strong)] hover:bg-[var(--color-ns-raised)] transition-all disabled:cursor-not-allowed disabled:opacity-40"
               disabled={!hasScore}
-              onClick={() => apiRef.current?.downloadMidi()}
+              onClick={downloadMidi}
             >
               MIDI
             </button>

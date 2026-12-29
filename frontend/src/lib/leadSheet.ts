@@ -23,7 +23,7 @@ import {
   isUncertain,
   isVoiceableChord,
   scaleName,
-  DEFAULT_LOW_CONFIDENCE,
+  lowConfidenceOf,
 } from "./chordSync";
 import { getGuitarVoicings, parseChordSymbol } from "./chordTheory";
 import { shapeShift, soundingShift, transposeKey, type TransposeSettings } from "./transpose";
@@ -101,9 +101,10 @@ export interface LeadSheetDisplay {
 const DEFAULT_DISPLAY: LeadSheetDisplay = { notation: { accidentals: "sharps", notation: "letters" }, leftHanded: false, showUncertain: true };
 
 /** Reads a theme colour from the page's CSS variables so the PDF uses the exact same hex. */
-function cssColor(name: string, fallback: string): string {
+function pageColor(name: string, fallback: string): string {
   if (typeof document === "undefined") return fallback;
-  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  let value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  if (/^#[0-9a-f]{3}$/i.test(value)) value = value.replace(/[0-9a-f]/gi, "$&$&"); // the built website shortens #ffffff to #fff
   return /^#[0-9a-f]{6}$/i.test(value) ? value : fallback;
 }
 
@@ -117,7 +118,7 @@ function median(values: number[]): number {
  * downbeats, else every Nth tracked beat, else a fixed grid at the BPM
  * starting on the first chord. Extended to cover the whole song.
  */
-function barStarts(analysis: AnalysisResult, firstChord: number, lastChordEnd: number): { starts: number[]; barLen: number; beatLen: number } {
+export function barStarts(analysis: AnalysisResult, firstChord: number, lastChordEnd: number): { starts: number[]; barLen: number; beatLen: number } {
   const perBar = analysis.beatsPerBar ?? 4;
   const beatLen = 60 / (analysis.bpm > 0 ? analysis.bpm : 120);
   let starts: number[] = [];
@@ -156,7 +157,7 @@ export function buildBars(
 ): LeadSheetBar[] {
   const timeline = analysis.chordTimeline;
   if (!timeline.length) return [];
-  const threshold = analysis.lowConfidenceThreshold ?? DEFAULT_LOW_CONFIDENCE;
+  const threshold = lowConfidenceOf(analysis);
   const first = timeline[0].start;
   const lastEnd = timeline[timeline.length - 1].end;
   const { starts, barLen, beatLen } = barStarts(analysis, first, lastEnd);
@@ -190,7 +191,7 @@ export function buildBars(
   const loop = findMainLoop(timeline);
   const passOf = new Map<number, number>();
   loop?.occurrences.forEach((start, pass) => {
-    for (let k = 0; k < loop.chords.length; k++) passOf.set(start + k, pass);
+    for (let i = start; i <= loop.ends[pass]; i++) passOf.set(i, pass);
   });
 
   let number = 0;
@@ -209,8 +210,10 @@ export function buildBars(
       const heldOver = k === 0 && seg.start < bar.start - 0.05 && prevLastSeg >= 0 && timeline[prevLastSeg].chord === seg.chord;
       chords.push(chordEntry(seg, threshold, heldOver, label, showUncertain));
     });
-    // A bar with no new chord keeps the one still ringing (never "N.C.").
-    if (!chords.length) {
+    // Before the first chord nothing is played. Later, a bar with no new chord keeps the one still ringing.
+    if (!chords.length && bar.end <= first + 0.25 * beatLen) {
+      chords.push({ ...chordEntry(timeline[0], 0, false, label, false), symbol: "N.C.", label: "N.C.", noChord: true });
+    } else if (!chords.length) {
       const held = prevLastSeg >= 0 ? prevLastSeg : bi > 0 ? findHeldSegmentIndex(timeline, bar.start) : 0;
       chords.push(chordEntry(timeline[held], threshold, true, label, showUncertain));
     }
@@ -242,6 +245,9 @@ export function buildLeadSheet({ analysis, shown, transpose, title, theme, displ
   const chordOpts: NotationOptions = { ...display.notation, key: shown.key };
   const chordLabel = (s: string) => formatChord(s, chordOpts);
   const keyLabel = (k: string) => formatKey(k, chordOpts);
+  // The dark PDF takes the page's colours only from a dark page: a light page's navy text can't be read on dark cards.
+  const pageFits = theme === "light" || typeof document === "undefined" || document.documentElement.dataset.theme !== "light";
+  const cssColor = (name: string, fallback: string) => (pageFits ? pageColor(name, fallback) : fallback);
   const palette: LeadSheet["palette"] = {
     bg: cssColor("--color-ns-bg", "#050a18"),
     card: cssColor("--color-ns-card", "#0d1630"),

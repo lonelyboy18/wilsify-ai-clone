@@ -38,6 +38,8 @@ from typing import Optional
 
 import numpy as np
 
+from services import license_guard, public_mode
+
 logger = logging.getLogger(__name__)
 
 DIAG_SECONDS = 90.0  # diagnostics look at (at most) this much audio, spread over the song
@@ -183,6 +185,9 @@ def _load_model():
             size = os.environ.get("LYRICS_FW_MODEL", "small").strip() or "small"
             device = os.environ.get("LYRICS_FW_DEVICE", "cpu").strip() or "cpu"
             compute = os.environ.get("LYRICS_FW_COMPUTE", "int8").strip() or "int8"
+            if license_guard.safe_mode() and size not in license_guard.WHISPER_SIZES:
+                logger.warning("Commercial safe mode: LYRICS_FW_MODEL=%s is not an official Whisper size; using small", size)
+                size = "small"
             logger.info("Loading faster-whisper %s (%s, %s)", size, device, compute)
             _model = WhisperModel(size, device=device, compute_type=compute)
     return _model
@@ -221,6 +226,8 @@ def transcribe_vocals(vocals: np.ndarray, sr: int, *, language: Optional[str] = 
     Words with timestamps from an isolated vocal stem (mono or (n, ch)): ([{word, start, end,
     probability}], detected language). Raises LyricsUnavailable without faster-whisper.
     """
+    if public_mode.on():
+        raise LyricsUnavailable(public_mode.LYRICS_OFF)
     mono = np.asarray(vocals, dtype=np.float32)
     if mono.ndim == 2:
         mono = mono.mean(axis=1) if mono.shape[1] <= 2 else mono.mean(axis=0)

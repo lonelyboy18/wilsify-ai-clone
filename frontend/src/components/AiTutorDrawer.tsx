@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, type FormEvent } from "react";
+import { apiFetch } from "../lib/publicMode";
 import { TutorChordWidget, type ProgressionOption } from "./TutorChordWidget";
 
 export interface TutorChatMessage {
@@ -131,6 +132,8 @@ function formatInline(str: string): string {
     .replace(/`(.*?)`/g, "<code class='rounded bg-[var(--color-ns-border)]/50 px-1 py-0.5 font-mono text-xs text-[var(--color-ns-purple-light)]'>$1</code>");
 }
 
+class TutorRefused extends Error {}
+
 export function AiTutorDrawer({ isOpen, onClose, songContext }: AiTutorDrawerProps) {
   const [messages, setMessages] = useState<TutorChatMessage[]>([
     {
@@ -170,7 +173,7 @@ export function AiTutorDrawer({ isOpen, onClose, songContext }: AiTutorDrawerPro
   useEffect(() => {
     if (!isOpen) return;
     let alive = true;
-    fetch(`${API_URL}/api/tutor/quota`, { headers: clientHeaders })
+    apiFetch(`${API_URL}/api/tutor/quota`, { headers: clientHeaders })
       .then((r) => (r.ok ? r.json() : null))
       .then((q: TutorQuota | null) => {
         if (alive && q) setQuota(q);
@@ -203,7 +206,7 @@ export function AiTutorDrawer({ isOpen, onClose, songContext }: AiTutorDrawerPro
         .slice(-6)
         .map((m) => ({ role: m.role, text: m.text }));
 
-      const res = await fetch(`${API_URL}/api/tutor/ask`, {
+      const res = await apiFetch(`${API_URL}/api/tutor/ask`, {
         method: "POST",
         headers: { "Content-Type": "application/json", ...clientHeaders },
         body: JSON.stringify({
@@ -214,7 +217,9 @@ export function AiTutorDrawer({ isOpen, onClose, songContext }: AiTutorDrawerPro
       });
 
       if (!res.ok) {
-        throw new Error(`Server returned ${res.status}`);
+        // Signed out, or asking too fast: the server's own words say what to do.
+        const said = res.status === 401 || res.status === 429 ? ((await res.json().catch(() => null)) as { detail?: string } | null)?.detail : null;
+        throw new TutorRefused(said ?? "");
       }
 
       const data = await res.json();
@@ -235,13 +240,13 @@ export function AiTutorDrawer({ isOpen, onClose, songContext }: AiTutorDrawerPro
 
       if (data.quota) setQuota(data.quota as TutorQuota);
       setMessages((prev) => [...prev, botMsg]);
-    } catch {
+    } catch (e) {
       setMessages((prev) => [
         ...prev,
         {
           id: `bot-err-${Date.now()}`,
           role: "assistant",
-          text: "I ran into a temporary connection issue reaching the music engine. Please try asking again!",
+          text: (e instanceof TutorRefused && e.message) || "I ran into a temporary connection issue reaching the music engine. Please try asking again!",
           is_music_related: true,
           difficulty_level: "Beginner",
           timestamp: Date.now(),

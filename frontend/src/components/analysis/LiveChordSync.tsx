@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useNotation } from "../../lib/useNotation";
 import { useSettings } from "../../lib/settings/settingsContext";
 import { countIn } from "../../lib/metronome";
@@ -11,10 +11,13 @@ import {
   findHeldSegmentIndex,
   formatTime,
   isUncertain,
-  DEFAULT_LOW_CONFIDENCE,
+  lowConfidenceOf,
+  notSure,
 } from "../../lib/chordSync";
-import { usePlaybackClock } from "../../lib/usePlaybackClock";
+import { usePlaybackClock, type PlaybackClock } from "../../lib/usePlaybackClock";
 import { ChordTimeline } from "./ChordTimeline";
+import { chordFeel } from "../../lib/chordLevels";
+import { bassText, chordParts, chordText, sameLookRuns, useSimpleChords } from "../../lib/simpleChords";
 import { VideoStage } from "./VideoStage";
 
 interface LiveChordSyncProps {
@@ -26,6 +29,8 @@ interface LiveChordSyncProps {
    * mic WebM, unusual video codecs).
    */
   fallbackUrl?: string | null;
+  /** Called when the audio stops loading, so the page can renew a private link that ran out. */
+  onPlaybackError?: () => void;
   /** The uploaded file: shown (muted, following the audio) when it is a video; otherwise a note screen. */
   videoUrl?: string | null;
   /** Cover image shown instead of the note screen when there is no video to play. */
@@ -35,6 +40,8 @@ interface LiveChordSyncProps {
   onActiveChordChange: (chord: string | null) => void;
   /** Without audio, picking a timeline chord just selects it. */
   onSelectChord: (chord: string) => void;
+  /** More of the page that moves with the song, on the same clock (the fingerstyle notes). */
+  children?: (clock: PlaybackClock, canPlay: boolean) => ReactNode;
 }
 
 /**
@@ -47,11 +54,13 @@ export function LiveChordSync({
   analysis,
   audioUrl: primaryUrl,
   fallbackUrl = null,
+  onPlaybackError,
   videoUrl = null,
   posterUrl = null,
   selectedChord,
   onActiveChordChange,
   onSelectChord,
+  children,
 }: LiveChordSyncProps) {
   const audioRef = useRef<HTMLAudioElement>(null);
   // The primary URL whose playback failed and was swapped for the fallback.
@@ -66,11 +75,14 @@ export function LiveChordSync({
       setFailedUrl(primaryUrl);
     }
   }, [clock.error, fallbackUrl, primaryUrl, usingFallback]);
+  useEffect(() => {
+    if (clock.error) onPlaybackError?.();
+  }, [clock.error, onPlaybackError]);
   // While a fallback is about to load, the primary's error isn't the user's problem.
   const fallbackPending = Boolean(clock.error && fallbackUrl && primaryUrl && !usingFallback && fallbackUrl !== primaryUrl);
   const playbackError = fallbackPending ? null : clock.error;
   const timeline = analysis.chordTimeline;
-  const threshold = analysis.lowConfidenceThreshold ?? DEFAULT_LOW_CONFIDENCE;
+  const threshold = lowConfidenceOf(analysis);
   const notation = useNotation(analysis.key);
   const displayChord = notation.chord;
   const { settings } = useSettings();
@@ -89,10 +101,32 @@ export function LiveChordSync({
   const initialTime = clock.getCurrentTime() - (syncOffsetMs / 1000);
   const [activeIndex, setActiveIndex] = useState(() => findHeldSegmentIndex(timeline, initialTime));
 
-  const active = activeIndex >= 0 ? timeline[activeIndex] : null;
-  const nextIndex = activeIndex >= 0 ? activeIndex + 1 : findNextSegmentIndex(timeline, initialTime);
+  // Another chord level has other segments: find the one under the playhead again.
+  const [seenTimeline, setSeenTimeline] = useState(timeline);
+  if (seenTimeline !== timeline) {
+    setSeenTimeline(timeline);
+    setActiveIndex(findHeldSegmentIndex(timeline, initialTime));
+  }
+
+  const active = activeIndex >= 0 ? (timeline[activeIndex] ?? null) : null;
+  // Chords that look the same in a row (G7, then G7/D) count as one here: "next" is the next one that looks different.
+  const simple = useSimpleChords();
+  const runs = useMemo(() => sameLookRuns(timeline, simple), [timeline, simple]);
+  const nextLook = useCallback(
+    (i: number) => {
+      let n = i + 1;
+      while (n < runs.length && runs[n] === runs[i]) n++;
+      return n;
+    },
+    [runs],
+  );
+  const nextIndex = activeIndex >= 0 ? nextLook(activeIndex) : findNextSegmentIndex(timeline, initialTime);
   const next = timeline[nextIndex] ?? null;
-  const prev = activeIndex > 0 ? timeline[activeIndex - 1] : activeIndex < 0 && nextIndex > 0 ? timeline[nextIndex - 1] : null;
+  const runStart = activeIndex >= 0 ? runs[activeIndex] : nextIndex;
+  const prev = runStart > 0 ? (timeline[runs[runStart - 1]] ?? null) : null;
+  const runFrom = active ? timeline[runStart].start : 0;
+  const runTo = active ? timeline[nextIndex - 1].end : 0;
+  const activeParts = active ? chordParts(active.chord, simple) : null;
   const beatsPerBar = analysis.beatsPerBar ?? 4;
 
   const activeChord = active?.chord ?? null;
@@ -143,11 +177,12 @@ export function LiveChordSync({
       // For precision, we look at the timeline using `idx`.
       const currentActive = idx >= 0 ? timeline[idx] : null;
       if (chordProgressRef.current && currentActive) {
-        const prog = Math.min(1, Math.max(0, (analysisT - currentActive.start) / (currentActive.end - currentActive.start)));
+        const from = timeline[runs[idx]].start;
+        const prog = Math.min(1, Math.max(0, (analysisT - from) / (timeline[nextLook(idx) - 1].end - from)));
         chordProgressRef.current.style.width = `${prog * 100}%`;
       }
       
-      const nxtIdx = idx >= 0 ? idx + 1 : findNextSegmentIndex(timeline, analysisT);
+      const nxtIdx = idx >= 0 ? nextLook(idx) : findNextSegmentIndex(timeline, analysisT);
       const currentNext = timeline[nxtIdx] ?? null;
       if (untilNextRef.current && currentNext) {
         const u = currentNext.start - analysisT;
@@ -171,7 +206,7 @@ export function LiveChordSync({
         }
       }
     });
-  }, [clock, audioUrl, timeline, duration, analysis]);
+  }, [clock, audioUrl, timeline, duration, analysis, runs, nextLook]);
 
   const { playFrom } = clock;
   const handlePick = useCallback(
@@ -350,11 +385,11 @@ export function LiveChordSync({
                     type="button"
                     onClick={() => handlePick(prev)}
                     className="group max-w-full text-left"
-                    aria-label={`Previous chord ${displayChord(prev.chord)}, play from ${formatTime(prev.start)}`}
+                    aria-label={`Previous chord ${chordText(prev.chord, simple, displayChord)}, play from ${formatTime(prev.start)}`}
                   >
                     <span className="block text-[0.625rem] font-semibold uppercase tracking-wider text-[var(--color-ns-dim)]">Previous</span>
                     <span className="block truncate font-heading text-2xl font-bold text-[var(--color-ns-muted)] transition-colors group-hover:text-[var(--color-ns-text)] sm:text-3xl">
-                      {displayChord(prev.chord)}
+                      {displayChord(chordParts(prev.chord, simple).name)}
                     </span>
                   </button>
                 )}
@@ -365,13 +400,20 @@ export function LiveChordSync({
                   className={`font-heading text-6xl font-extrabold leading-none tracking-tight sm:text-7xl ${uncertain ? "opacity-80" : ""}`}
                   style={{ color: activeColors ? activeColors.fg : "var(--color-ns-dim)" }}
                 >
-                  {active ? displayChord(active.chord) : "—"}
+                  {activeParts ? displayChord(activeParts.name) : "—"}
                 </span>
+                {simple && (
+                  <span className="mt-1.5 h-5 text-sm font-semibold text-[var(--color-ns-text)]">
+                    {activeParts?.bass ? bassText(displayChord(activeParts.bass)) : ""}
+                  </span>
+                )}
                 <span className="mt-2 h-5 text-[0.6875rem] font-medium text-[var(--color-ns-muted)]">
                   {active
-                    ? uncertain
-                      ? `Uncertain — could be ${displayChord(active.alternative ?? "")}`
-                      : formatTime(active.start) + " – " + formatTime(active.end)
+                    ? active.added
+                      ? `Idea for feel: ${notation.text(active.added)}`
+                      : uncertain
+                      ? notSure(active, displayChord)
+                      : (notation.text(chordFeel(active.chord, next?.chord) ?? "") || formatTime(runFrom) + " – " + formatTime(runTo))
                     : "No chord here"}
                 </span>
               </div>
@@ -382,13 +424,14 @@ export function LiveChordSync({
                     type="button"
                     onClick={() => handlePick(next)}
                     className="group ml-auto block max-w-full text-right"
-                    aria-label={`Next chord ${displayChord(next.chord)}, play from ${formatTime(next.start)}`}
+                    aria-label={`Next chord ${chordText(next.chord, simple, displayChord)}, play from ${formatTime(next.start)}`}
                   >
                     <span ref={untilNextRef} className="block text-[0.625rem] font-semibold uppercase tracking-wider text-[var(--color-ns-dim)]">
-                      Next{next.start - initialTime < 10 ? ` · ${(next.start - initialTime).toFixed(1)}s` : ""}
+                      {/* One piece of text: the clock above overwrites it, and React can't remove a second piece that is gone. */}
+                      {`Next${next.start - initialTime < 10 ? ` · ${(next.start - initialTime).toFixed(1)}s` : ""}`}
                     </span>
                     <span className="block truncate font-heading text-2xl font-bold text-[var(--color-ns-text)] transition-colors group-hover:text-[var(--color-ns-purple-light)] sm:text-3xl">
-                      {displayChord(next.chord)}
+                      {displayChord(chordParts(next.chord, simple).name)}
                     </span>
                   </button>
                 )}
@@ -421,7 +464,7 @@ export function LiveChordSync({
                 <div
                   ref={chordProgressRef}
                   className="h-full rounded-full bg-[var(--color-ns-purple-light)]"
-                  style={{ width: active ? `${Math.min(1, Math.max(0, (initialTime - active.start) / (active.end - active.start))) * 100}%` : "0%" }}
+                  style={{ width: active ? `${Math.min(1, Math.max(0, (initialTime - runFrom) / (runTo - runFrom))) * 100}%` : "0%" }}
                 />
               </div>
             </div>
@@ -555,6 +598,7 @@ export function LiveChordSync({
           onSeekTime={handleSeekTime}
         />
       </div>
+      {children?.(clock, Boolean(audioUrl))}
     </>
   );
 }

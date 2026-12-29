@@ -11,7 +11,7 @@ import type { AnalysisResult } from "./api";
 import { SYNCED_KEYS, syncList } from "./cloudSync";
 import { loadLyrics, saveLyrics, validateLyrics, type StoredLyrics } from "./song/songStore";
 import type { PracticePreferences } from "./practicePreferences";
-import { validateChordEdits, type ChordEdit } from "./song/chordEdits";
+import { editsFit, validateChordEdits, type ChordEdit } from "./song/chordEdits";
 
 const STORAGE_KEY = SYNCED_KEYS.library;
 
@@ -162,21 +162,28 @@ export function getLibrary(): SavedAnalysis[] {
  * - `file:<fileName>` (`file:song.mp3`)
  * - raw `fileName` (`song.mp3`)
  * Returns the same underlying SavedAnalysis record.
+ *
+ * `fileHash` (the fingerprint of the song in hand) tells apart two different songs with the same file name.
  */
-export function resolveLibrarySong(fileNameOrId: string): SavedAnalysis | null {
+export function resolveLibrarySong(fileNameOrId: string, fileHash?: string | null): SavedAnalysis | null {
   if (!fileNameOrId || typeof fileNameOrId !== "string") return null;
+  return findSong(readAll(), fileNameOrId, fileHash);
+}
+
+function findSong(items: SavedAnalysis[], fileNameOrId: string, fileHash?: string | null): SavedAnalysis | null {
   const trimmed = fileNameOrId.trim();
   if (!trimmed) return null;
   const stripped = trimmed.startsWith("file:") ? trimmed.slice(5) : trimmed;
-  const items = readAll();
+  const byId = items.find((item) => item.id === trimmed || item.id === stripped);
+  if (byId) return byId;
+  const same = fileHash ? items.find((item) => item.analysis.fileHash === fileHash) : undefined;
+  if (same) return same;
+  // Older saves have no fingerprint, so for them the name still decides.
   return (
     items.find(
       (item) =>
-        item.id === trimmed ||
-        item.id === stripped ||
-        item.fileName === stripped ||
-        item.fileName === trimmed ||
-        `file:${item.fileName}` === trimmed
+        (item.fileName === stripped || item.fileName === trimmed || `file:${item.fileName}` === trimmed) &&
+        !(fileHash && item.analysis.fileHash)
     ) ?? null
   );
 }
@@ -185,11 +192,11 @@ export function resolveLibrarySong(fileNameOrId: string): SavedAnalysis | null {
  * Resolves the canonical song identifier for any song reference (`libraryId`, `file:<fileName>`, or `fileName`).
  * Prefers the Library ID when a saved record exists, falling back to `file:<fileName>` for backward compatibility.
  */
-export function resolveCanonicalSongId(fileNameOrId: string): string {
+export function resolveCanonicalSongId(fileNameOrId: string, fileHash?: string | null): string {
   if (!fileNameOrId || typeof fileNameOrId !== "string") return "";
   const trimmed = fileNameOrId.trim();
   if (!trimmed) return "";
-  const resolved = resolveLibrarySong(trimmed);
+  const resolved = resolveLibrarySong(trimmed, fileHash);
   if (resolved) return resolved.id;
   const stripped = trimmed.startsWith("file:") ? trimmed.slice(5) : trimmed;
   return `file:${stripped}`;
@@ -214,17 +221,10 @@ export function saveToLibrary(
   const items = readAll();
   const trimmed = fileName.trim();
   const stripped = trimmed.startsWith("file:") ? trimmed.slice(5) : trimmed;
-  const existing = items.find(
-    (item) =>
-      item.id === trimmed ||
-      item.id === stripped ||
-      item.fileName === stripped ||
-      item.fileName === trimmed ||
-      (analysis.fileName && item.fileName === analysis.fileName)
-  );
+  const existing = findSong(items, trimmed, analysis.fileHash) ?? (analysis.fileName ? findSong(items, analysis.fileName, analysis.fileHash) : null);
   const existingLocalLyrics = loadLyrics(`file:${stripped}`) ?? (existing ? loadLyrics(existing.id) : null);
   // Chord corrections made before the song was saved come along with it.
-  const localChordEdits = existing?.chordEdits?.length ? null : loadChordEdits(stripped, stripped);
+  const localChordEdits = existing?.chordEdits?.length ? null : loadChordEdits(stripped, stripped, analysis);
 
   const patchTranspose = statePatch?.transpose !== undefined ? validateTranspose(statePatch.transpose) : undefined;
   const patchCapo = statePatch?.capo !== undefined ? validateCapo(statePatch.capo) : undefined;
@@ -288,6 +288,18 @@ export function saveToLibrary(
     saveLyrics(`file:${stripped}`, effectiveLyrics, { skipLibrarySync: true });
   }
   return entry;
+}
+
+/**
+ * Keeps a finished analysis in the Library, once per song (the same file, whatever its name). A song that is there already
+ * stays as the user has it, with its tempo fixes, unless a newer engine has listened to it now.
+ */
+export function keepAnalysis(fileName: string, analysis: AnalysisResult): SavedAnalysis {
+  const known = analysis.fileHash ? readAll().find((s) => s.analysis.fileHash === analysis.fileHash) : undefined;
+  const old = known?.analysis;
+  if (!known || !old) return saveToLibrary(fileName, analysis);
+  const same = old.engine === analysis.engine && old.engineVersion === analysis.engineVersion && old.pipelineVersion === analysis.pipelineVersion;
+  return saveToLibrary(known.id, same ? { ...old, audioUrl: analysis.audioUrl, mediaId: analysis.mediaId } : { ...analysis, fileName: known.fileName });
 }
 
 export function persistActiveSongRef(input: { libraryId?: string | null; fileName: string }): void {
@@ -468,34 +480,53 @@ export function clearLibrary() {
   clearActiveSongRef();
 }
 
+/** Fired after every change to a song's chord corrections, so all open views follow. */
+export const CHORD_EDITS_EVENT = "wilsify:chord-edits-changed";
+
 const chordEditsKey = (ref: string) => `wilsify.song.chordEdits.${ref.startsWith("file:") ? ref.slice(5) : ref}`;
+const hashKey = (fileHash: string) => `wilsify.song.chordEdits.hash:${fileHash}`;
 
 /**
- * Chord corrections for a song: from its Library record when saved, otherwise
- * from this device (keyed by file name, so they follow the song when it is saved).
+ * Chord corrections for a song: from its Library record when saved, otherwise from this device, kept under the file's
+ * fingerprint so they follow the song when it is saved. Corrections stored before that are under the file's name; they
+ * are only used when they fit this song's chords, because another song can have the same name.
  */
-export function loadChordEdits(songIdOrFile: string, fileName?: string): ChordEdit[] {
-  const saved = resolveLibrarySong(songIdOrFile) ?? (fileName ? resolveLibrarySong(fileName) : null);
+export function loadChordEdits(songIdOrFile: string, fileName?: string, analysis?: Pick<AnalysisResult, "fileHash" | "chordTimeline">): ChordEdit[] {
+  const hash = analysis?.fileHash;
+  const saved = resolveLibrarySong(songIdOrFile, hash) ?? (fileName ? resolveLibrarySong(fileName, hash) : null);
   if (saved?.chordEdits) return saved.chordEdits;
-  for (const ref of [fileName, saved?.fileName, songIdOrFile]) {
-    if (!ref) continue;
+  const read = (key: string): ChordEdit[] | null => {
     try {
-      const raw = localStorage.getItem(chordEditsKey(ref));
-      if (raw) return validateChordEdits(JSON.parse(raw));
+      const raw = localStorage.getItem(key);
+      return raw ? validateChordEdits(JSON.parse(raw)) : null;
     } catch {
-      // unreadable or invalid: ignore
+      return null; // unreadable or invalid: ignore
     }
+  };
+  const own = hash ? read(hashKey(hash)) : null;
+  if (own) return own;
+  for (const ref of [fileName, saved?.fileName, songIdOrFile]) {
+    const older = ref ? read(chordEditsKey(ref)) : null;
+    if (older && (!analysis || editsFit(analysis.chordTimeline, older))) return older;
   }
   return [];
 }
 
-export function saveChordEdits(songIdOrFile: string, fileName: string, edits: ChordEdit[]): void {
+export function saveChordEdits(songIdOrFile: string, fileName: string, edits: ChordEdit[], analysis?: Pick<AnalysisResult, "fileHash" | "chordTimeline">): void {
   const valid = validateChordEdits(edits);
+  const hash = analysis?.fileHash;
+  // Read before the first correction is moved to the fingerprint: what is under the name may belong to another song.
+  const older = hash ? loadChordEdits(songIdOrFile, fileName, analysis) : [];
   try {
-    if (valid.length) localStorage.setItem(chordEditsKey(fileName), JSON.stringify(valid));
+    // An emptied list is kept under the fingerprint, so that older corrections under the name don't come back.
+    if (hash) localStorage.setItem(hashKey(hash), JSON.stringify(valid));
+    else if (valid.length) localStorage.setItem(chordEditsKey(fileName), JSON.stringify(valid));
     else localStorage.removeItem(chordEditsKey(fileName));
+    if (hash && older.length && localStorage.getItem(chordEditsKey(fileName)) === JSON.stringify(older)) localStorage.removeItem(chordEditsKey(fileName));
   } catch {
     // storage full/unavailable: the Library record below still keeps them when saved
   }
-  updateLibrarySongState(songIdOrFile || fileName, { chordEdits: valid });
+  const saved = resolveLibrarySong(songIdOrFile || fileName, hash);
+  if (saved) updateLibrarySongState(saved.id, { chordEdits: valid });
+  window.dispatchEvent(new Event(CHORD_EDITS_EVENT));
 }

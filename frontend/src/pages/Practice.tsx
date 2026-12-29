@@ -1,13 +1,22 @@
-import { useEffect, useRef, useState } from "react";
+import { ChordViewSwitch } from "../components/analysis/ChordViewSwitch";
+import { applyChordView } from "../lib/chordViews";
+import { useNotation } from "../lib/useNotation";
+import { bassText, chordParts, chordText, sameLookRuns, useSimpleChords, withHeardBass } from "../lib/simpleChords";
+import { useChordView } from "../lib/useChordView";
+import { useCorrections } from "../lib/song/corrections";
+import { ChordCorrections } from "../components/song/ChordCorrections";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { audioContext, playClick } from "../lib/metronome";
 import { useSettings } from "../lib/settings/settingsContext";
 import type { MetronomeSound } from "../lib/settings/model";
 import { Link } from "react-router-dom";
 import { useMvp } from "../lib/MvpContext";
+import { usePublicConfig } from "../lib/publicMode";
+import { useRights } from "../components/RightsCheck";
 import { detectPitch, INSTRUMENT_RANGES } from "../lib/pitchDetect";
 import { parseChordSymbol, chordNoteNames } from "../lib/chordTheory";
 import { logPracticeSession } from "../lib/practiceLog";
-import { isSaved, resolveLibrarySong, saveToLibrary, updateLibrarySongState } from "../lib/library";
+import { resolveLibrarySong, saveToLibrary, updateLibrarySongState } from "../lib/library";
 import { resetRhythm, withTempo } from "../lib/rhythm";
 import { tempoNote } from "../lib/analysisDisplay";
 import { validateUploadFile, type AnalysisResult } from "../lib/api";
@@ -99,6 +108,8 @@ function useMetronome(bpm: number, sound: MetronomeSound, volume: number, beatsP
 
 export function Practice() {
   const { libraryId, audioUrl, fileName, analysis, isSampleAudio, setAnalysis, attachAudioFile } = useMvp();
+  const { lyrics } = usePublicConfig();
+  const rights = useRights();
   const [tapping, setTapping] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
   const reattachInputRef = useRef<HTMLInputElement>(null);
@@ -111,8 +122,18 @@ export function Practice() {
   const [autoTempoEnabled, setAutoTempoEnabled] = useState(false);
   const speed = SPEEDS[speedIndex];
 
-  const resolvedSavedSong = resolveLibrarySong(libraryId || fileName || analysis?.fileName || "");
-  const effectiveAnalysis = analysis ?? resolvedSavedSong?.analysis ?? null;
+  const resolvedSavedSong = resolveLibrarySong(libraryId || fileName || analysis?.fileName || "", analysis?.fileHash);
+  const [chordView] = useChordView();
+  const fullAnalysis = analysis ?? resolvedSavedSong?.analysis ?? null;
+  const simple = useSimpleChords();
+  const notation = useNotation(fullAnalysis?.key ?? "");
+  // Played with the user's chord corrections; `fullAnalysis` stays the original, for saving.
+  const { corrected, edits, setEdits } = useCorrections(fullAnalysis, resolvedSavedSong?.id ?? libraryId, fileName ?? resolvedSavedSong?.fileName);
+  const levelAnalysis = useMemo(() => (corrected ? applyChordView(corrected, chordView) : null), [corrected, chordView]);
+  const effectiveAnalysis = useMemo(
+    () => (simple && levelAnalysis && corrected ? withHeardBass(levelAnalysis, corrected) : levelAnalysis),
+    [simple, levelAnalysis, corrected],
+  );
   const effectiveFileName = fileName ?? resolvedSavedSong?.fileName ?? effectiveAnalysis?.fileName ?? null;
   const targetSongRef = resolvedSavedSong?.id ?? libraryId ?? effectiveFileName;
   const bpm = effectiveAnalysis?.bpm ?? 120;
@@ -120,6 +141,15 @@ export function Practice() {
   // Re-attach state & modal
   const [reattachError, setReattachError] = useState<string | null>(null);
   const [pendingReattachFile, setPendingReattachFile] = useState<File | null>(null);
+
+  const looks = useMemo(() => {
+    const chords = effectiveAnalysis?.chordProgression ?? [];
+    const timeline = effectiveAnalysis?.chordTimeline ?? [];
+    if (timeline.length !== chords.length) return chords.map((_, i) => [i]);
+    const out: number[][] = [];
+    sameLookRuns(timeline, simple).forEach((first, i) => (first === i ? out.push([i]) : out[out.length - 1].push(i)));
+    return out;
+  }, [effectiveAnalysis, simple]);
 
   // Selected chord for Chord Practice mode (Mode B)
   const [selectedChordIndex, setSelectedChordIndex] = useState<number>(0);
@@ -156,10 +186,11 @@ export function Practice() {
   }, [targetSongRef, speedIndex, loop, autoTempoEnabled, audioUrl, resolvedSavedSong?.id]);
 
   /** A tempo correction updates the song everywhere (Analysis, timeline, PDF) and its Library copy. */
+  /** Saves the song, so it takes the full analysis: a level's easier chords must never replace the ones that were heard. */
   function applyTempo(next: AnalysisResult) {
     setAnalysis(next);
     const ref = resolvedSavedSong?.id ?? libraryId ?? effectiveFileName ?? next.fileName;
-    if (ref && isSaved(ref)) saveToLibrary(ref, next);
+    if (ref && resolveLibrarySong(ref, next.fileHash)) saveToLibrary(ref, next);
   }
   const { settings } = useSettings();
   const metronome = useMetronome(
@@ -259,7 +290,7 @@ export function Practice() {
         songName: effectiveFileName ?? "Untitled",
         durationSeconds,
         tempoUsed: speed,
-        chordsPracticed: Array.from(new Set(effectiveAnalysis.chordProgression)),
+        chordsPracticed: Array.from(new Set((levelAnalysis ?? effectiveAnalysis).chordProgression)),
         weakChordCounts: { ...weakChordCountsRef.current },
       });
     }
@@ -280,14 +311,15 @@ export function Practice() {
     setCurrentChordLabel(expectedChord);
 
     if (expectedChord) {
-      const expectedNotes = chordNoteNames(parseChordSymbol(expectedChord));
+      const { name } = chordParts(expectedChord, simple); // as before simple names: the level's own chord
+      const expectedNotes = chordNoteNames(parseChordSymbol(name));
       const now = Date.now();
 
       if (result) {
         const isCorrect = expectedNotes.includes(result.note);
         accuracySamplesRef.current.push({ t: now, correct: isCorrect });
         if (!isCorrect) {
-          weakChordCountsRef.current[expectedChord] = (weakChordCountsRef.current[expectedChord] ?? 0) + 1;
+          weakChordCountsRef.current[name] = (weakChordCountsRef.current[name] ?? 0) + 1;
         }
       }
 
@@ -528,7 +560,7 @@ export function Practice() {
         <div className="flex flex-wrap items-center gap-2">
           {effectiveAnalysis ? (
             <Link to="/analysis" className="btn-primary text-xs sm:text-sm">
-              Open Chord & Lyric Sheet
+              {lyrics ? "Open Chord & Lyric Sheet" : "Open Chord Sheet"}
             </Link>
           ) : (
             <button
@@ -537,7 +569,7 @@ export function Practice() {
               title="Analyze or select a song first to open its Chord & Lyric Sheet"
               className="btn-secondary text-xs sm:text-sm"
             >
-              Open Chord & Lyric Sheet
+              {lyrics ? "Open Chord & Lyric Sheet" : "Open Chord Sheet"}
             </button>
           )}
         </div>
@@ -580,6 +612,7 @@ export function Practice() {
             className="hidden"
             onChange={handleReattachChange}
           />
+          {effectiveAnalysis && rights.box && <div className="max-w-md text-left">{rights.box}</div>}
           <div className="mt-2 grid w-full max-w-sm grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-center sm:gap-3">
             {effectiveAnalysis && (
               <button
@@ -588,6 +621,7 @@ export function Practice() {
                   setReattachError(null);
                   reattachInputRef.current?.click();
                 }}
+                disabled={!rights.ok}
                 className="btn-primary text-xs sm:text-sm"
               >
                 Re-attach audio file
@@ -738,7 +772,7 @@ export function Practice() {
                 <TapPad
                   onUse={(tapped) => {
                     // Taps follow the playback speed; store the song's real tempo.
-                    applyTempo(withTempo(effectiveAnalysis, tapped / speed));
+                    applyTempo(withTempo(fullAnalysis!, tapped / speed));
                     setTapping(false);
                   }}
                   onCancel={() => setTapping(false)}
@@ -758,7 +792,7 @@ export function Practice() {
                       {" · "}
                       <button
                         type="button"
-                        onClick={() => applyTempo(resetRhythm(effectiveAnalysis))}
+                        onClick={() => applyTempo(resetRhythm(fullAnalysis!))}
                         className="font-semibold text-[var(--color-ns-purple-light)] underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-ns-purple-light)]"
                       >
                         Reset to detected
@@ -767,7 +801,7 @@ export function Practice() {
                   )}
                 </p>
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <HalfDoubleButtons bpm={effectiveAnalysis.bpm} onSet={(next) => applyTempo(withTempo(effectiveAnalysis, next))} />
+                  <HalfDoubleButtons bpm={effectiveAnalysis.bpm} onSet={(next) => applyTempo(withTempo(fullAnalysis!, next))} />
                   <button
                     type="button"
                     className={CHIP}
@@ -827,7 +861,7 @@ export function Practice() {
                 <span className="text-[var(--color-ns-muted)]">
                   Target chord right now:{" "}
                   <span className="font-heading text-base font-bold text-[var(--color-ns-amber)]">
-                    {currentDisplayChord ?? "—"}
+                    {currentDisplayChord ? chordText(currentDisplayChord, simple, notation.chord) : "—"}
                   </span>
                 </span>
                 <span className="text-[var(--color-ns-muted)]">
@@ -849,6 +883,9 @@ export function Practice() {
         </div>
       )}
 
+      {levelAnalysis && <ChordViewSwitch className="mb-6" timeline={levelAnalysis.chordTimeline} />}
+      {corrected && <ChordCorrections className="mb-6" song={corrected} edits={edits} setEdits={setEdits} currentTime={() => audioRef.current?.currentTime ?? 0} />}
+
       {/* Chord Progression Display - Center Stage */}
       {effectiveAnalysis && (
         <div className="rounded-2xl border border-[var(--color-ns-border)] bg-[var(--color-ns-card)] p-6 sm:p-7 shadow-lg">
@@ -863,27 +900,44 @@ export function Practice() {
             </div>
             {activeChordIndex >= 0 && (
               <span className="rounded-full border border-[var(--color-ns-amber)]/40 bg-[var(--color-ns-amber)]/15 px-3 py-1 font-heading text-xs font-bold text-[var(--color-ns-amber)] animate-pulse">
-                Current: {effectiveAnalysis.chordProgression[activeChordIndex]}
+                Current: {chordText(effectiveAnalysis.chordProgression[activeChordIndex], simple, notation.chord)}
               </span>
             )}
           </div>
           <div className="mt-5 flex flex-wrap gap-2.5 sm:gap-3">
-            {effectiveAnalysis.chordProgression.map((chord, i) => {
-              const isCurrent = i === activeChordIndex;
+            {looks.map((run) => {
+              // Chords that look the same in a row (G7, then G7/D) share one card; each part still plays from its own time.
+              const isCurrent = run.includes(activeChordIndex);
+              const added = effectiveAnalysis.chordTimeline?.[run[0]]?.added;
+              const idea = added && notation.text(added);
               return (
-                <button
-                  type="button"
-                  key={`${chord}-${i}`}
-                  onClick={() => handleChordCardClick(i)}
-                  className={`flex h-14 min-w-14 items-center justify-center rounded-xl font-heading text-sm sm:text-base font-bold transition-all duration-150 px-4 cursor-pointer ${
+                <div
+                  key={run[0]}
+                  className={`flex h-14 min-w-14 items-stretch overflow-hidden rounded-xl font-heading text-sm sm:text-base font-bold transition-all duration-150 ${
                     isCurrent
                       ? "scale-110 border-2 border-[var(--color-ns-purple)] bg-[var(--color-ns-purple)] text-white z-10 font-extrabold"
                       : "border border-[var(--color-ns-border)] bg-[var(--color-ns-raised)] text-[var(--color-ns-text)] hover:border-[var(--color-ns-border-strong)]"
                   }`}
-                  aria-label={`Chord ${chord} at position ${i + 1}${isCurrent ? " (active)" : ""}`}
+                  style={idea && !isCurrent ? { borderStyle: "dashed", borderColor: "var(--chord-quick)" } : undefined}
                 >
-                  {chord}
-                </button>
+                  {run.map((i, part) => {
+                    const chord = effectiveAnalysis.chordProgression[i];
+                    const { name, bass } = chordParts(chord, simple);
+                    return (
+                      <button
+                        type="button"
+                        key={i}
+                        onClick={() => handleChordCardClick(i)}
+                        className={`flex flex-1 cursor-pointer flex-col items-center justify-center focus-visible:-outline-offset-4 ${part ? "pr-4" : "px-4"}`}
+                        aria-label={`Chord ${chordText(chord, simple, notation.chord)} at position ${i + 1}${idea ? `, an idea: ${idea}` : ""}${i === activeChordIndex ? " (active)" : ""}`}
+                        title={idea ? `Idea: ${idea}` : undefined}
+                      >
+                        {!part && <span>{idea ? `+${notation.chord(name)}` : notation.chord(name)}</span>}
+                        {bass && <span className="whitespace-nowrap text-[0.6875rem] font-semibold">{bassText(notation.chord(bass))}</span>}
+                      </button>
+                    );
+                  })}
+                </div>
               );
             })}
           </div>

@@ -3,6 +3,7 @@ import licences from "virtual:licences";
 import { Logo } from "../../components/Logo";
 import { SettingsPage } from "../../components/settings/SettingsPage";
 import { ComingSoonBadge, SettingsRow, SettingsSection } from "../../components/settings/SettingsRows";
+import { usePublicConfig } from "../../lib/publicMode";
 import { APP_NAME, APP_VERSION, AUDIO_ENGINE } from "../../lib/appInfo";
 
 const KIND_LABEL: Record<string, string> = { app: "App", server: "Audio server", build: "Build tools", font: "Fonts (PDF export)" };
@@ -20,6 +21,7 @@ const CREDITS = [
 
 export function About() {
   const [showLicences, setShowLicences] = useState(false);
+  const { publicMode } = usePublicConfig();
   const groups = (["app", "server", "font", "build"] as const).map((kind) => ({ kind, items: licences.filter((l) => l.kind === kind) })).filter((g) => g.items.length);
 
   return (
@@ -36,8 +38,18 @@ export function About() {
       </SettingsSection>
 
       <SettingsSection title="Legal">
-        <SettingsRow label="Terms of use" disabled badge={<ComingSoonBadge />} />
-        <SettingsRow label="Privacy policy" disabled badge={<ComingSoonBadge />} />
+        {publicMode ? (
+          <>
+            <SettingsRow label="Terms of use" to="/terms" />
+            <SettingsRow label="Privacy policy" to="/privacy" />
+            <SettingsRow label="Copyright complaints" to="/copyright" />
+          </>
+        ) : (
+          <>
+            <SettingsRow label="Terms of use" disabled badge={<ComingSoonBadge />} />
+            <SettingsRow label="Privacy policy" disabled badge={<ComingSoonBadge />} />
+          </>
+        )}
         <SettingsRow label="Open-source licences" value={`${licences.length + CREDITS.length} credits`} onClick={() => setShowLicences((v) => !v)} />
       </SettingsSection>
 

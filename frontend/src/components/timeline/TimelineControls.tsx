@@ -17,9 +17,14 @@ export interface InputBarProps {
   onStopLive: () => void;
   onUrl: (url: string) => void;
   onFile: (file: File) => void;
+  /** Off in public mode. */
+  links?: boolean;
+  tabAudio?: boolean;
+  /** Off until the user has ticked that they may use the file. */
+  filesReady?: boolean;
 }
 
-export function InputBar({ busy, live, onLive, onStopLive, onUrl, onFile }: InputBarProps) {
+export function InputBar({ busy, live, onLive, onStopLive, onUrl, onFile, links = true, tabAudio = true, filesReady = true }: InputBarProps) {
   const [url, setUrl] = useState("");
   const [dragging, setDragging] = useState(false);
   const fileRef = useRef<HTMLInputElement | null>(null);
@@ -50,12 +55,12 @@ export function InputBar({ busy, live, onLive, onStopLive, onUrl, onFile }: Inpu
         <button type="button" className={`${btn} ${btnActive}`} onClick={onStopLive}>
           <span className="h-2 w-2 animate-pulse rounded-full bg-[var(--color-ns-red)]" /> Stop tab capture
         </button>
-      ) : (
+      ) : tabAudio && (
         <button type="button" className={btn} disabled={busy || live !== null} onClick={() => onLive("browser_tab")}>
           🗔 Browser tab audio
         </button>
       )}
-      <form onSubmit={submit} className="flex min-w-0 gap-2">
+      {links && <form onSubmit={submit} className="flex min-w-0 gap-2">
         <input
           type="url"
           inputMode="url"
@@ -69,7 +74,7 @@ export function InputBar({ busy, live, onLive, onStopLive, onUrl, onFile }: Inpu
         <button type="submit" className={btn} disabled={busy || live !== null || !url.trim()}>
           Analyze link
         </button>
-      </form>
+      </form>}
       <div
         onDragOver={(e) => {
           e.preventDefault();
@@ -81,7 +86,7 @@ export function InputBar({ busy, live, onLive, onStopLive, onUrl, onFile }: Inpu
           dragging ? "border-[var(--color-ns-purple)] bg-[var(--color-ns-hover)]" : "border-[var(--color-ns-border-strong)]"
         }`}
       >
-        <button type="button" className="font-semibold text-[var(--color-ns-text)] disabled:opacity-40" disabled={busy || live !== null} onClick={() => fileRef.current?.click()}>
+        <button type="button" className="font-semibold text-[var(--color-ns-text)] disabled:opacity-40" disabled={busy || live !== null || !filesReady} onClick={() => fileRef.current?.click()}>
           Drop or choose a file
         </button>
         <input

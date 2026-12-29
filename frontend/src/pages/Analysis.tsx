@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useMvp } from "../lib/MvpContext";
+import { usePublicConfig } from "../lib/publicMode";
+import { useSignedAudio } from "../lib/useSignedAudio";
+import { useRights } from "../components/RightsCheck";
+import { MyUploads } from "../components/MyUploads";
+import { FingerNotes } from "../components/analysis/FingerNotes";
 import { exportMidi, exportPdf, pitchShiftAudio, resolveServerAudioUrl } from "../lib/api";
 import type { AnalysisResult } from "../lib/api";
 import { scaleName } from "../lib/chordSync";
@@ -29,9 +34,15 @@ import {
   engineDisplayName,
 } from "../lib/analysisDisplay";
 import { buildLeadSheet } from "../lib/leadSheet";
+import { applyChordView } from "../lib/chordViews";
+import { useChordView } from "../lib/useChordView";
+import { useSimpleChords, withHeardBass } from "../lib/simpleChords";
+import { ChordViewSwitch } from "../components/analysis/ChordViewSwitch";
 import { MeterCard, TempoCard } from "../components/analysis/RhythmCards";
 import { SectionBoundary } from "../components/analysis/SectionBoundary";
 import { ChordSheetPreview } from "../components/analysis/ChordSheetPreview";
+import { ChordCorrections } from "../components/song/ChordCorrections";
+import { useCorrections } from "../lib/song/corrections";
 
 /** A detected capo is applied by default only when the analysis is at least this sure. */
 const CAPO_AUTO_MIN_CONFIDENCE = 0.4;
@@ -41,11 +52,15 @@ export function Analysis() {
   // The server's normalized WAV copy: a fallback when the browser can't play
   // the session file, and the source when there is no session file (page
   // refresh, Library) while the server copy is still around.
-  const serverAudioUrl = resolveServerAudioUrl(analysis?.audioUrl);
+  const serverCopy = resolveServerAudioUrl(analysis?.audioUrl);
+  const { url: serverAudioUrl, renew: renewAudio } = useSignedAudio(serverCopy);
+  const { lyrics } = usePublicConfig();
+  const rights = useRights();
   const audioUrl = sessionAudioUrl ?? serverAudioUrl;
   const reattachInputRef = useRef<HTMLInputElement>(null);
   const [exporting, setExporting] = useState<"midi" | "pdf" | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
+  const [midiIdeas, setMidiIdeas] = useState(false);
   const [pdfLight, setPdfLight] = useState(false);
   const [savedToLibrary, setSavedToLibrary] = useState(false);
   // The chord sounding now (from the playback clock) and the one the user picked.
@@ -95,8 +110,18 @@ export function Analysis() {
     };
   }, []);
 
-  const shown = useMemo(() => (analysis ? transposeAnalysis(analysis, shapeShift(transpose)) : null), [analysis, transpose]);
-  const suggestions = useMemo(() => (analysis ? capoSuggestions(analysis, soundingShift(transpose)) : []), [analysis, transpose]);
+  const [chordView] = useChordView();
+  // Shown and exported with the user's chord corrections. Saving and rhythm fixes keep using `analysis`, the original.
+  const { corrected, edits, setEdits } = useCorrections(analysis, libraryId, displayName);
+  const viewed = useMemo(() => (corrected ? applyChordView(corrected, chordView) : null), [corrected, chordView]);
+  const shown = useMemo(() => (viewed ? transposeAnalysis(viewed, shapeShift(transpose)) : null), [viewed, transpose]);
+  // What the player, timeline and chord cards draw. Exports, counts and capo advice keep using `viewed` and `shown`.
+  const simpleNames = useSimpleChords();
+  const onScreen = useMemo(
+    () => (simpleNames && corrected && viewed ? transposeAnalysis(withHeardBass(viewed, corrected), shapeShift(transpose)) : shown),
+    [simpleNames, corrected, viewed, shown, transpose],
+  );
+  const suggestions = useMemo(() => (viewed ? capoSuggestions(viewed, soundingShift(transpose)) : []), [viewed, transpose]);
   const playbackUrl = transpose.audio && shiftedUrls[transpose.audio] ? shiftedUrls[transpose.audio] : audioUrl;
 
   function handleTransposeChange(next: TransposeSettings) {
@@ -131,7 +156,7 @@ export function Analysis() {
     const controller = new AbortController();
     request.abort = controller;
     setAudioPending(target);
-    pitchShiftAudio(audioUrl, target, controller.signal)
+    pitchShiftAudio(sessionAudioUrl ?? serverCopy ?? audioUrl, target, controller.signal)
       .then((blob) => {
         if (shiftRequest.current.id !== id) return;
         const url = URL.createObjectURL(blob);
@@ -161,7 +186,7 @@ export function Analysis() {
     return out;
   }, [shown]);
 
-  if (!analysis || !shown) {
+  if (!analysis || !corrected || !shown || !onScreen) {
     return (
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 md:px-8 space-y-6">
         <AnalysisNavSwitcher />
@@ -192,7 +217,7 @@ export function Analysis() {
               title="Analyze or select a song first to open the Chord & Lyric Sheet"
               className="btn-secondary"
             >
-              Open Chord & Lyric Sheet
+              {lyrics ? "Open Chord & Lyric Sheet" : "Open Chord Sheet"}
             </button>
           </div>
         </div>
@@ -237,13 +262,17 @@ export function Analysis() {
     setExporting(kind);
     try {
       if (kind === "midi") {
-        const sounding = transposeAnalysis(analysis!, soundingShift(transpose));
+        // Idea chords weren't heard in the song. Without them, Feel is the Intermediate level, so no chord is cut short.
+        const ideas = chordView === "feel" && midiIdeas;
+        const played = chordView === "feel" && !ideas ? applyChordView(corrected!, "intermediate") : viewed!;
+        const sounding = transposeAnalysis(played, soundingShift(transpose));
+        const name = ideas ? `${displayName.replace(/\.[^.]+$/, "")} with ideas.mid` : displayName;
         // Chords keep their detected times; without a tempo the file just needs a nominal one.
-        await exportMidi(sounding.chordProgression, analysis!.bpm > 0 ? analysis!.bpm : 120, displayName, sounding.chordTimeline);
+        await exportMidi(sounding.chordProgression, analysis!.bpm > 0 ? analysis!.bpm : 120, name, sounding.chordTimeline, analysis!.durationSeconds);
       } else {
         await exportPdf(
           buildLeadSheet({
-            analysis: analysis!,
+            analysis: viewed!,
             shown: shown!,
             transpose,
             title: displayName,
@@ -264,7 +293,7 @@ export function Analysis() {
   }
 
   const wilsifyAi = analysis.wilsifyAi ?? analysis.wilsifyAiInsights;
-  const engineName = engineDisplayName(analysis.engine);
+  const engineName = engineDisplayName(analysis);
   const aiSummaryText = wilsifyAi?.aiSummary ?? analysis.aiSummary;
   const aiPatternText = wilsifyAi?.strummingOrPickingPattern ?? analysis.strummingOrPickingPattern;
   const aiCapoText = wilsifyAi?.capoRecommendation ?? analysis.capoRecommendation;
@@ -278,6 +307,12 @@ export function Analysis() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 md:px-8 space-y-6">
       <AnalysisNavSwitcher />
+
+      {analysis.engineFallback && (
+        <p role="alert" className="rounded-xl border border-[var(--color-ns-amber)]/40 bg-[var(--color-ns-amber)]/10 px-4 py-3 text-sm text-[var(--color-ns-text)]">
+          {analysis.engineWarning ?? "The basic engine was used for this song. Chords may be less accurate."}
+        </p>
+      )}
 
       {/* 1. TRACK HEADER */}
       <div className="flex flex-col justify-between gap-5 rounded-2xl border border-[var(--color-ns-border)] bg-[var(--color-ns-card)] p-5 sm:flex-row sm:items-center sm:p-6" style={{ boxShadow: "var(--shadow-card)" }}>
@@ -330,7 +365,7 @@ export function Analysis() {
             Practice Track
           </Link>
           <Link to={sheetPath(libraryId)} className="btn-secondary col-span-2">
-            Open Chord & Lyric Sheet
+            {lyrics ? "Open Chord & Lyric Sheet" : "Open Chord Sheet"}
           </Link>
           <button
             type="button"
@@ -417,7 +452,7 @@ export function Analysis() {
             {analysis.duration}
           </p>
           <p className="mt-1 text-xs text-[var(--color-ns-muted)]">
-            {analysis.chordTimeline.length} chord changes · {uniqueChords.length} unique
+            {shown.chordTimeline.length} chord changes · {uniqueChords.length} unique
           </p>
         </div>
       </div>
@@ -433,6 +468,8 @@ export function Analysis() {
         suggestions={suggestions}
         detectedCapo={analysis.capo}
       />
+
+      <ChordViewSwitch className="mt-6" timeline={shown.chordTimeline} />
 
       {/* 3–4. PLAYER, NOW-PLAYING CHORD & CHORD TIMELINE (one shared playback clock) */}
       {!sessionAudioUrl && (
@@ -456,25 +493,37 @@ export function Analysis() {
           <button
             type="button"
             onClick={() => reattachInputRef.current?.click()}
+            disabled={!rights.ok}
             className="btn-secondary shrink-0 px-3 py-1.5 text-xs font-semibold"
           >
             Re-attach audio file
           </button>
         </div>
       )}
+      {!sessionAudioUrl && rights.box}
       <SectionBoundary label="player" resetKey={playbackUrl}>
         <LiveChordSync
-          analysis={shown}
+          analysis={onScreen}
           audioUrl={playbackUrl}
           videoUrl={sessionAudioUrl}
           posterUrl={analysis.thumbnailUrl}
           // Only the unshifted audio has a server copy at the same pitch.
           fallbackUrl={playbackUrl === audioUrl ? serverAudioUrl : null}
+          onPlaybackError={renewAudio}
           selectedChord={selectedChord}
           onActiveChordChange={setPlayingChord}
           onSelectChord={setSelectedChord}
-        />
+        >
+          {(clock, canPlay) => (
+            <>
+              <ChordCorrections className="mt-6" song={corrected} edits={edits} setEdits={setEdits} currentTime={clock.getCurrentTime} />
+              <FingerNotes shown={onScreen} shift={shapeShift(transpose)} capo={transpose.capo} clock={clock} canPlay={canPlay} />
+            </>
+          )}
+        </LiveChordSync>
       </SectionBoundary>
+
+      <MyUploads className="mt-6" />
 
       {/* 4b. WILSIFY AI MUSICIAN'S BREAKDOWN CARD (Pillar 4) */}
       <SectionBoundary label="Wilsify AI breakdown" resetKey={analysis}>
@@ -491,9 +540,7 @@ export function Analysis() {
                 </span>
               )}
             </div>
-            {engineName && (
-              <span className="text-[0.6875rem] text-[var(--color-ns-muted)]">Powered by {engineName}</span>
-            )}
+            <span className="text-[0.6875rem] text-[var(--color-ns-muted)]">{engineName.startsWith("Wavo") ? `Powered by ${engineName}` : engineName}</span>
           </div>
 
           {aiSummaryText && (
@@ -501,6 +548,7 @@ export function Analysis() {
               {aiSummaryText}
             </p>
           )}
+          {edits.length > 0 && <p className="mt-2 text-xs text-[var(--color-ns-muted)]">Written before your chord corrections, so it may name the old chords.</p>}
 
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {aiPatternText && (
@@ -547,7 +595,7 @@ export function Analysis() {
 
       {/* 5. INTERACTIVE INSTRUMENT VOICINGS */}
       <InstrumentVoicings
-        chords={uniqueChords}
+        chords={[...new Set(onScreen.chordProgression)]}
         songKey={shown.key}
         playingChord={playingChord}
         selectedChord={selectedChord}
@@ -700,6 +748,12 @@ export function Analysis() {
             />
             Print-friendly (light)
           </label>
+          {chordView === "feel" && (
+            <label className="inline-flex cursor-pointer select-none items-center gap-2 self-center text-xs text-[var(--color-ns-muted)]">
+              <input type="checkbox" checked={midiIdeas} onChange={(e) => setMidiIdeas(e.target.checked)} className="ns-check" />
+              Include idea chords (suggestions, not heard in the song)
+            </label>
+          )}
         </div>
       </div>
 

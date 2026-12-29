@@ -445,7 +445,7 @@ def test_6_youtube_falls_back_across_player_clients(monkeypatch):
     monkeypatch.setattr(media_fetch, "_download_media", fake_download)
     assert media_fetch._download_youtube_video("https://www.youtube.com/watch?v=abcdefghijk", "abcdefghijk", "r") == (
         "/tmp/x.m4a", "Song.m4a")
-    assert tried == ["android", "ios", "web"]
+    assert tried == ["default", "android", "ios", "web"]
 
 
 def test_6_youtube_definitive_errors_do_not_retry(monkeypatch):

@@ -1,0 +1,62 @@
+style,topic,fact,low,high,unit,source,url,source_type
+pop,chords,"I, IV, V and vi are the most common chords, put in a few repeating four-chord orders",,,,Open Music Theory: Four-Chord Schemas,https://viva.pressbooks.pub/openmusictheory/chapter/4-chord-schemas/,textbook
+pop,chords,"Common loops: I-vi-IV-V, I-V-vi-IV or vi-IV-I-V, IV-V-vi-I",,,,Open Music Theory: Popular Music,https://pressbooks.nebraska.edu/openmusictheory/?p=538,textbook
+pop,chords,Asus4 and Dsus2 style chords add colour to acoustic pop; Cadd9 is common in pop and folk,,,,Getting There for Musicians: Suspended & Added Chords,https://intenseproductions.blogspot.com/2025/07/suspended-added-chords-deep-dive-for.html,blog
+pop,tempo,Typical pop tempo,100,130,bpm,Musical U: Identifying Music Genres by Ear,https://www.musical-u.com/?p=34906,blog
+pop,strumming,"The most common strum in mid-tempo pop and folk: down, down-up, up-down-up",,,,MuseScore: Guitar strumming patterns,https://musescore.com/articles/materials/guitar/guitar-strumming-patterns,article
+pop,fingerpicking,"A set right-hand pattern over ordinary chords (pattern picking), with the thumb on the bass strings",,,,Wikipedia: Fingerstyle guitar,https://en.wikipedia.org/wiki/Fingerstyle_guitar,encyclopedia
+pop,instruments,"Drums play kick on 1 and 3, snare on 2 and 4 and even eighth notes on the hi-hat; the same beat carries rock and pop",,,,Soundbrenner: Rock beat,https://www.soundbrenner.com/blogs/articles/rock-beat,article
+rock,chords,"IV is the most common chord after I, and often comes right before the tonic",,,,de Clercq & Temperley: A corpus analysis of rock harmony,https://www.cambridge.org/core/journals/popular-music/article/corpus-analysis-of-rock-harmony/C5210A8EC985DDF170B53124F4464DA4,research
+rock,chords,"Loops that move by fourths are typical: I-IV, I-bVII-IV-I",,,,Open Music Theory: Harmony in Pop/Rock Music,https://human.libretexts.org/Bookshelves/Music/Book%3A_Open_Music_Theory/08%3A_Pop/Rock_Music/8.02%3A_Harmony_-_Harmony_in_Pop/Rock_Music,textbook
+rock,chords,"Power chords (root and fifth, no third) are neither major nor minor",,,,Musiversal: Rock chord progressions,https://musiversal.com/blog/learn-rock-chord-progressions,article
+rock,tempo,Typical rock tempo,110,140,bpm,Musical U: Identifying Music Genres by Ear,https://www.musical-u.com/?p=34906,blog
+rock,strumming,"Steady eighth notes over a backbeat; many songs use down, down-up, up-down",,,,Andy Guitar: Most Common Strumming Ever,https://www.andyguitar.co.uk/videos/most-common-strumming-ever-beginner-electric,lesson
+rock,fingerpicking,No source found that calls fingerpicking typical of rock; the generator uses very little,,,,,,gap
+rock,instruments,"Electric guitar, electric bass and drums, 4/4, with the snare on beats 2 and 4",,,,Wikipedia: Rock music,https://en.wikipedia.org/wiki/Rock_music,encyclopedia
+blues,chords,Twelve bars: I I I I / IV IV I I / V IV I V; the second bar can go to IV (quick change),,,,Wikipedia: Twelve-bar blues,https://en.wikipedia.org/wiki/Twelve-bar_blues,encyclopedia
+blues,chords,"Dominant sevenths are used all through; a minor blues uses i7, iv7, bVI7 and V7",,,,Wikipedia: Twelve-bar blues,https://en.wikipedia.org/wiki/Twelve-bar_blues,encyclopedia
+blues,tempo,Typical (slow) blues tempo,60,90,bpm,Envato Tuts+: What are the beats per minute for a song,https://photography.tutsplus.com/articles/figure-out-bmp-what-are-the-beats-per-minute-for-a-song--cms-108561,blog
+blues,tempo,Blues-rock is faster,100,150,bpm,"Audiotool: Genre guide, Blues",https://www.audiotool.com/genres/lexicon/blues,article
+blues,strumming,"Shuffle: swung eighth notes, with a root-fifth or walking bass; 4/4 or 12/8",,,,"Audiotool: Genre guide, Blues",https://www.audiotool.com/genres/lexicon/blues,article
+blues,fingerpicking,The thumb keeps a steady alternating bass on the low strings while the fingers play melody and fills,,,,Wikipedia: Fingerstyle guitar,https://en.wikipedia.org/wiki/Fingerstyle_guitar,encyclopedia
+blues,instruments,"Upright bass in older styles, electric bass in newer ones, locked to the kick drum; horns in jump blues",,,,"Audiotool: Genre guide, Blues",https://www.audiotool.com/genres/lexicon/blues,article
+jazz,chords,ii7-V7-Imaj7 in major and iiø7-V7-i7 in minor are the basic progressions,,,,Open Music Theory: ii-V-I,https://viva.pressbooks.pub/openmusictheory/chapter/ii-v-i/,textbook
+jazz,chords,"Seventh chords, not triads, are the building blocks",,,,Wikipedia: Jazz harmony,https://www.wikipedia.org/wiki/Jazz_theory,encyclopedia
+jazz,chords,"Guitarists build chords on the 3rd, 7th, 9th and 13th and often leave the root to the bass",,,,Wikipedia: Comping (jazz),https://en.wikipedia.org/wiki/Comping_(jazz),encyclopedia
+jazz,tempo,From slow ballads to very fast bebop,60,320,bpm,Audio Network: What is BPM,https://blog.audionetwork.com/the-edit/music/what-is-bpm-and-how-to-find-it,article
+jazz,strumming,Traditional comping plays a chord on every beat; modern comping leaves gaps,,,,Wikipedia: Comping (jazz),https://en.wikipedia.org/wiki/Comping_(jazz),encyclopedia
+jazz,fingerpicking,Alternating-bass picking is also a country-jazz technique,,,,Wikipedia: Fingerstyle guitar,https://en.wikipedia.org/wiki/Fingerstyle_guitar,encyclopedia
+jazz,instruments,"Piano, organ or guitar plays the chords, the bass plays the roots, the drummer keeps time on the ride cymbal",,,,Wikipedia: Comping (jazz),https://en.wikipedia.org/wiki/Comping_(jazz),encyclopedia
+funk,chords,"Many songs stay on one or two chords, often a minor 7th and a related dominant 7th (Am7-D7)",,,,Wikipedia: Funk,https://en.wikipedia.org/wiki/Funk,encyclopedia
+funk,chords,"Dominant 9ths, minor 11ths, 6/9 and 7sus4 chords; minor 7ths rather than plain minor chords",,,,Wikipedia: Funk,https://en.wikipedia.org/wiki/Funk,encyclopedia
+funk,tempo,A moderate pace that suits funk grooves,100,120,bpm,Orphiq: BPM Chart by Genre,https://orphiq.com/resources/bpm-tempo-guide,blog
+funk,strumming,"Clean-toned sixteenth notes, short stabs and muted 'chicken scratch' strokes",,,,Wikipedia: Funk,https://en.wikipedia.org/wiki/Funk,encyclopedia
+funk,fingerpicking,No source found that calls fingerpicking typical of funk; the generator uses none,,,,,,gap
+funk,instruments,"Electric bass in front, drums that stress beat 1 with sixteenth-note hi-hats, clavinet, sax, trumpet and trombone",,,,Wikipedia: Funk,https://en.wikipedia.org/wiki/Funk,encyclopedia
+bollywood,chords,"Common loops: G-D-Em-C, C-G-Am-F, Em-C-G-D (I-V-vi-IV and its turns)",,,,Tab and Chords: 15 Hindi Songs with 4 Chords,https://tabandchords.blogspot.com/2026/04/15-hindi-songs-with-4-chords-easy.html,blog
+bollywood,tempo,"Median of the top songs in India in 2022 was 119 (all songs, not only film songs)",119,119,bpm,"Hindustan Times, 3 Dec 2022",https://www.pressreader.com/india/hindustan-times-st-noida/20221203/282617446773460,news
+bollywood,strumming,Standard groove D DU UDU D DU; a simpler one is D - DU - DU - D,,,,Tab and Chord,https://tabandchord.com/?p=54913,blog
+bollywood,fingerpicking,Thumb-index-middle-ring-middle-index (P I M A M I) arpeggio,,,,"Torrins guitar lesson: Intro, Chords & Rhythm",https://www.torrins.com/guitar-lessons/aye-khuda-9482,lesson
+bollywood,rhythm,"Keherwa, 8 beats in two halves, is the most used taal in film songs; dadra, 6 beats, is in some",6,8,beats per cycle,Sharda: 6 important Taals,https://www.sharda.org/?p=21358,article
+bollywood,instruments,Dholak and other folk percussion carry keherwa in film songs; Western instruments are also common,,,,Scroll.in: Kaharvaa taal,https://scroll.in/article/872280/scroll_in,news
+indian_folk,chords,A drone (tanpura) holds one constant pitch under the melody instead of changing chords,,,,"Native Instruments: India, included instruments",https://www.native-instruments.com/en/products/komplete/world/india/included-instruments/,product page
+indian_folk,tempo,Dadra is usually played at a medium tempo or a little slower; no numbers were found,,,,Scroll.in: Dadra taal,https://scroll.in/article/886463/scroll_in,news
+indian_folk,rhythm,"Keherwa (8) has its roots in folk music; dadra (6, as 3+3) is common in folk music all over India",6,8,beats per cycle,SearchGurbani: Dadra Taal (David Courtney),https://searchgurbani.com/taal/taal_dadra,article
+indian_folk,strumming,No source found for guitar strumming in Indian folk music; the pulse is on drums and plucked one-string instruments,,,,,,gap
+indian_folk,fingerpicking,"The tumbi is a small, high, plucked string instrument used for short repeated figures",,,,"Native Instruments: India, included instruments",https://www.native-instruments.com/en/products/komplete/world/india/included-instruments/,product page
+indian_folk,instruments,"Dhol, dholak, chimta, algoza (one flute plays the tune, the other a drone), harmonium, bansuri",,,,Music in World Cultures: Bhangra,https://human.libretexts.org/Bookshelves/Music/Ethnomusicology/Music_in_World_Cultures/05%3A_Dance/5.03%3A_Bhangra,textbook
+konkani,chords,I-IV-V pop progressions next to jazz-coloured chords,,,,Melodigging: Konkani pop,https://www.melodigging.com/genre/konkani-pop,weak: genre website
+konkani,tempo,Pop and rock songs in 4/4,90,120,bpm,Melodigging: Konkani pop,https://www.melodigging.com/genre/konkani-pop,weak: genre website
+konkani,rhythm,"4/4, foxtrot, brisk 2/4 polka, and 3/4 or 6/8 waltz for ballads",,,,Melodigging: Konkani pop,https://www.melodigging.com/genre/konkani-pop,weak: genre website
+konkani,strumming,No source found; ordinary pop and waltz strums are used in the generator,,,,,,gap
+konkani,fingerpicking,No source found,,,,,,gap
+konkani,instruments,"Tiatr songs have a live band: keyboard, trumpet, saxophone, bass guitar and drums",,,,Wikipedia: Music of Goa,https://en.wikipedia.org/wiki/Music_of_Goa,encyclopedia
+konkani,instruments,Chris Perry joined Goan song with jazz,,,,Wikipedia: Chris Perry (musician),https://en.wikipedia.org/wiki/Chris_Perry_(musician),encyclopedia
+goan,chords,A second voice follows in parallel thirds and sixths; the music moves between a key and its relative or parallel major/minor,,,,Jose Pereira & Micael Martins: Goa and its Music 3,https://www.songs-from-goa.at/images/doks/pereira_jose_goa_and_its_music_3.pdf,research
+goan,tempo,Mando,84,106,bpm,Jose Pereira & Micael Martins: Goa and its Music 3,https://www.songs-from-goa.at/images/doks/pereira_jose_goa_and_its_music_3.pdf,research
+goan,tempo,"Mando-dulpod, a little quicker",106,120,bpm,Jose Pereira & Micael Martins: Goa and its Music 3,https://www.songs-from-goa.at/images/doks/pereira_jose_goa_and_its_music_3.pdf,research
+goan,rhythm,"Mando: six beats in a bar, accents on beat 1 and, strongest, on beat 5",6,6,beats per bar,Jose Pereira & Micael Martins: Goa and its Music 3,https://www.songs-from-goa.at/images/doks/pereira_jose_goa_and_its_music_3.pdf,research
+goan,rhythm,"Dulpod: quick, usually 6/8, sometimes 2/4",,,,Wikipedia: Dulpod,https://en.wikipedia.org/wiki/Dulpod,encyclopedia
+goan,strumming,No source found for the guitar strum; plucked strings are said to stress beat 5 with the ghumot,,,,Jose Pereira & Micael Martins: Goa and its Music 3,https://www.songs-from-goa.at/images/doks/pereira_jose_goa_and_its_music_3.pdf,research
+goan,fingerpicking,No source found,,,,,,gap
+goan,instruments,"Guitar, violin and the ghumot drum",,,,Wikipedia: Mando (music),https://en.wikipedia.org/wiki/Mando_(music),encyclopedia

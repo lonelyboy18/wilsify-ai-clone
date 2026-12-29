@@ -2,7 +2,9 @@ import { Link } from "react-router-dom";
 import type { SavedAnalysis } from "../../lib/library";
 import { formatBpm } from "../../lib/analysisDisplay";
 import { ICON, Icon } from "./icons";
+import { usePublicConfig } from "../../lib/publicMode";
 import { stripExtension, topChords } from "./homeUtils";
+import { correctedSong } from "../../lib/song/corrections";
 
 interface RecentAnalysesProps {
   items: SavedAnalysis[];
@@ -51,6 +53,7 @@ function parseTitleAndArtist(fileName: string): { title: string; artist: string 
 }
 
 export function RecentAnalyses({ items, totalCount, onOpenItem, onTrySample }: RecentAnalysesProps) {
+  const { links } = usePublicConfig();
   const displayItems = items.length > 0 ? items.slice(0, 3) : [];
 
   return (
@@ -79,7 +82,7 @@ export function RecentAnalyses({ items, totalCount, onOpenItem, onTrySample }: R
         <div className="grid flex-1 grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
           {displayItems.map((item, idx) => {
             const { title, artist } = parseTitleAndArtist(item.fileName);
-            const chords = topChords(item.analysis, 4);
+            const chords = topChords(correctedSong(item), 4);
             const duration = formatDuration(item.analysis);
             const accent = KEY_ACCENTS[idx % KEY_ACCENTS.length];
 
@@ -224,7 +227,7 @@ export function RecentAnalyses({ items, totalCount, onOpenItem, onTrySample }: R
                 Analyze your own song
               </h3>
               <p className="mt-1 text-xs leading-relaxed text-[var(--color-ns-muted)]">
-                Upload an MP3, WAV, or video, record live via mic, or paste a YouTube link. Saved tracks appear here.
+                {links ? "Upload an MP3, WAV, or video, record live via mic, or paste a YouTube link." : "Upload an MP3, WAV, or video, or record live via mic."} Saved tracks appear here.
               </p>
             </div>
 

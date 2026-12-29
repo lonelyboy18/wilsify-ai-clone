@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { usePublicConfig } from "../../lib/publicMode";
 import { SettingsPage } from "../../components/settings/SettingsPage";
 import { ComingSoonBadge, SettingsRow, SettingsSection } from "../../components/settings/SettingsRows";
 import { SUPPORT_EMAIL, bugReportMailto, supportMailto } from "../../lib/appInfo";
@@ -43,13 +44,22 @@ const FAQ: { q: string; a: string }[] = [
   },
 ];
 
+/** Answers that are different in public mode. */
+const PUBLIC_ANSWERS: Record<string, string> = {
+  "What happens to the songs I upload?":
+    "Only you can open them. The server deletes a song, and everything made from it, 2 hours after you last use it and at most 6 hours after the upload. You can also press Delete now on the song. They aren't shared or used to train anything. If you save a song to your Library, only its analysis results (chords, key, tempo) are kept in your account.",
+  "Which files can I upload?":
+    "Audio or video up to 100 MB: MP3, WAV, M4A, FLAC, MP4, MOV and WEBM. Only upload files you have the right to use. Links to YouTube and other sites aren't available in this version.",
+};
+
 export function HelpSupport() {
+  const { publicMode } = usePublicConfig();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<number | null>(null);
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return FAQ.map((item, i) => ({ ...item, i })).filter((item) => !q || `${item.q} ${item.a}`.toLowerCase().includes(q));
-  }, [query]);
+    return FAQ.map((item, i) => ({ ...item, a: (publicMode && PUBLIC_ANSWERS[item.q]) || item.a, i })).filter((item) => !q || `${item.q} ${item.a}`.toLowerCase().includes(q));
+  }, [query, publicMode]);
 
   return (
     <SettingsPage title="Help & support">

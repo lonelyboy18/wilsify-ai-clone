@@ -25,6 +25,8 @@ import re
 
 import httpx
 
+from services import public_mode
+
 logger = logging.getLogger("wilsify")
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
@@ -60,7 +62,7 @@ def _gemini_answer(question: str, context: dict | None, history: list[dict] | No
     if not GEMINI_API_KEY:
         return None
 
-    system = SYSTEM_PROMPT
+    system = SYSTEM_PROMPT + (public_mode.TUTOR_RULE if public_mode.on() else "")
     if context:
         system += "\n\nSong data (JSON): " + json.dumps(context, ensure_ascii=False)[:4000]
 
@@ -204,13 +206,18 @@ FALLBACK_ANSWER = (
 
 # Shown instead of FALLBACK_ANSWER when a key IS set but Gemini failed, so the
 # user isn't told the app is "rule-based" when it's really just busy.
+USED_UP_ANSWER = (
+    "You've used today's free AI answers. They come back tomorrow. "
+    "I can still answer basic questions about chords, scales, tempo and your song."
+)
 BUSY_ANSWER = (
     "The AI tutor is busy right now, so I couldn't answer that one. "
     "Please try again in a few seconds."
 )
 
 
-def answer_question(question: str, context: dict | None = None, history: list[dict] | None = None) -> dict:
+def answer_question(question: str, context: dict | None = None, history: list[dict] | None = None, may_ask_ai=None) -> dict:
+    """`may_ask_ai`: called once before Gemini is asked; False means the user has no questions left today."""
     q = (question or "").strip()
 
     if not q:
@@ -220,7 +227,13 @@ def answer_question(question: str, context: dict | None = None, history: list[di
             "matchedTopic": None,
         }
 
-    llm = _gemini_answer(q, context, history)
+    if public_mode.on():
+        if public_mode.asks_for_song_words(q):
+            return {"answer": public_mode.LYRICS_REPLY, "isDemo": False, "matchedTopic": None}
+        context = {k: v for k, v in (context or {}).items() if "lyric" not in k.lower()} or None
+
+    used_up = bool(GEMINI_API_KEY) and may_ask_ai is not None and not may_ask_ai()
+    llm = None if used_up else _gemini_answer(q, context, history)
     if llm is not None:
         return llm
 
@@ -232,4 +245,6 @@ def answer_question(question: str, context: dict | None = None, history: list[di
         if pattern.search(q):
             return {"answer": answer, "isDemo": True, "matchedTopic": topic_id}
 
+    if used_up:
+        return {"answer": USED_UP_ANSWER, "isDemo": True, "matchedTopic": None}
     return {"answer": BUSY_ANSWER if GEMINI_API_KEY else FALLBACK_ANSWER, "isDemo": True, "matchedTopic": None}

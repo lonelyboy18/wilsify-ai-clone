@@ -1,3 +1,4 @@
+import { usePublicConfig } from "../lib/publicMode";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ReactNode, RefObject } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -11,6 +12,7 @@ import { clearSyncError, getLastSyncError, subscribeSyncError } from "../lib/clo
 import { firstNameOf, initialsOf, profileSubtitle } from "../lib/settings/profile";
 import { useSettings } from "../lib/settings/settingsContext";
 import { useAuth } from "../lib/auth";
+import { JobBar } from "./JobBar";
 import { SettingsSheet } from "./settings/SettingsSheet";
 
 interface NavItem {
@@ -395,6 +397,7 @@ function HeaderActions({ name, subtitle, avatar, pathname }: { name: string; sub
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const { lyrics } = usePublicConfig();
   const location = useLocation();
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
@@ -559,7 +562,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <div className="min-w-0">
                 <h1 className="truncate font-heading text-base font-bold text-[var(--color-ns-text)] sm:text-lg">{meta.title}</h1>
                 {meta.subtitle && (
-                  <p className="hidden truncate text-xs text-[var(--color-ns-muted)] sm:block">{meta.subtitle}</p>
+                  <p className="hidden truncate text-xs text-[var(--color-ns-muted)] sm:block">{lyrics ? meta.subtitle : meta.subtitle.replace(" & lyric", "").replace(" and lyrics", "")}</p>
                 )}
               </div>
             ) : (
@@ -627,6 +630,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         )}
 
+        <JobBar />
         <main className={`min-w-0 flex-1 ${isChat ? "min-h-0 flex flex-col" : ""}`}>
           <PageTransition routeKey={location.pathname}>{children}</PageTransition>
         </main>

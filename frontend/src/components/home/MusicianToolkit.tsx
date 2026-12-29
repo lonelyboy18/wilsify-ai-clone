@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { usePublicConfig } from "../../lib/publicMode";
 
 interface ToolkitItem {
   to: string;
@@ -73,6 +74,7 @@ const ITEMS: ToolkitItem[] = [
 ];
 
 export function MusicianToolkit() {
+  const { lyrics } = usePublicConfig();
   return (
     <section aria-labelledby="musician-toolkit-heading" className="w-full">
       <div className="mb-3 flex items-center justify-between">
@@ -111,7 +113,7 @@ export function MusicianToolkit() {
             </div>
             <div className="mt-3">
               <h3 className="font-heading text-xs sm:text-sm font-bold text-[var(--color-ns-text)] group-hover:text-[var(--color-ns-purple-light)] transition-colors truncate">
-                {item.title}
+                {!lyrics && item.to === "/song/current" ? "Chord Sheet" : item.title}
               </h3>
               <p className="mt-1 line-clamp-2 text-[11px] sm:text-xs leading-snug text-[var(--color-ns-muted)]">
                 {item.subtitle}

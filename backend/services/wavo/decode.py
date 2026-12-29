@@ -27,7 +27,13 @@ DEFAULTS = {
     "bass_margin": 0.0,      # slash bass must beat the root by this many nats per frame
     "key_head": 1.0,         # weight of the model's own key head against the chord-based evidence
     "quality_scale": 1.0,
+    # Chords heard over half beats (needs a beat): the probabilities are averaged, so one odd moment can't change a chord.
+    # Chosen on 120 made songs and GuitarSet players 00-02; players 03-05 and tinyAAM were only used to check it.
+    "beat_weight": 4.0,      # how many independent moments one beat counts for
+    "beat_change_cost": 4.0,
 }
+MIN_BEATS = 4  # fewer than this is no pulse to follow
+OPTIONS = 3  # likeliest chords kept for every part
 
 
 def key_costs(tonic: int, mode: str, borrowed: float, foreign: float) -> np.ndarray:
@@ -101,13 +107,39 @@ def segments(path: np.ndarray) -> list[list[int]]:
     return [[int(path[a]), a, b] for a, b in zip(edges, edges[1:])]
 
 
-def decode_chords(root, quality, bass, change_logit, tonic, mode, fps, cfg=None) -> list[dict]:
-    """-> [{state, bass, start, end, confidence, alternative}] with start/end in frames"""
+def half_beats(beats: np.ndarray, frames: int, fps: float) -> np.ndarray:
+    """Edges, in frames, of the half beats that cover the whole clip."""
+    mids = np.concatenate([beats[:-1, None], (beats[:-1, None] + beats[1:, None]) / 2], axis=1).ravel()
+    edges = np.unique(np.clip(np.round(np.concatenate([[0], mids * fps, beats[-1:] * fps, [frames]])).astype(int), 0, frames))
+    edges = edges[np.concatenate([[True], np.diff(edges) > 1])]
+    edges[-1] = frames
+    return edges
+
+
+def beat_path(norm: np.ndarray, change_logit: np.ndarray, enter: np.ndarray, edges: np.ndarray, c: dict) -> np.ndarray:
+    """The best chord for every frame, changing only on half beats."""
+    size = np.diff(edges)
+    mean = np.log(np.add.reduceat(np.exp(norm), edges[:-1], axis=0) / size[:, None] + 1e-9)
+    mean -= np.logaddexp.reduce(mean, axis=1, keepdims=True)
+    weight = c["beat_weight"] / 2 * np.minimum(size / np.median(size), 1.5)
+    near = np.array([0.0] + [change_logit[max(0, i - 3): i + 4].max() for i in edges[1:-1]])
+    cost = np.clip(c["beat_change_cost"] - c["change_gain"] * near, 0.3, None)
+    return np.repeat(viterbi_segments(mean * weight[:, None], cost, enter), size)
+
+
+def decode_chords(root, quality, bass, change_logit, tonic, mode, fps, cfg=None, beats=None) -> list[dict]:
+    """
+    -> [{state, bass, start, end, confidence, alternative, options}] with start/end in frames. `beats` in seconds: chords
+    then change on half beats; without them on any frame. `options`: [(state, average probability)], the shown one first.
+    """
     c = {**DEFAULTS, **(cfg or {})}
     emit = chord_logp(root, quality, c["quality_scale"])
     enter = key_costs(tonic, mode, c["borrowed_cost"], c["foreign_cost"])
-    cost = np.clip(c["change_cost"] - c["change_gain"] * change_logit, 0.3, None)
-    path = viterbi_segments(emit, cost, enter)
+    norm = emit - np.logaddexp.reduce(emit, axis=1, keepdims=True)
+    if beats is not None and len(beats) >= MIN_BEATS:
+        path = beat_path(norm, change_logit, enter, half_beats(np.asarray(beats, float), len(emit), fps), c)
+    else:
+        path = viterbi_segments(emit, np.clip(c["change_cost"] - c["change_gain"] * change_logit, 0.3, None), enter)
     segs = segments(path)
     shortest = max(1, int(round(c["min_seconds"] * fps)))
     i = 0
@@ -125,12 +157,10 @@ def decode_chords(root, quality, bass, change_logit, tonic, mode, fps, cfg=None)
             segs[i - 1][2] = segs[i][2]
             del segs[i]
             i -= 1
-    norm = emit - np.logaddexp.reduce(emit, axis=1, keepdims=True)
     out = []
     for s, a, b in segs:
-        mean = norm[a:b].mean(axis=0)
-        order = np.argsort(mean[:120])[::-1]
-        alt = int(order[0] if order[0] != s else order[1])
+        mean = np.exp(norm[a:b]).mean(axis=0)
+        others = [int(k) for k in np.argsort(mean[:120])[::-1][:OPTIONS] if k != s][:OPTIONS - 1]
         bass_pc = s // 10
         if s != NO_CHORD:
             m = bass[a:b, :12].mean(axis=0)
@@ -138,7 +168,7 @@ def decode_chords(root, quality, bass, change_logit, tonic, mode, fps, cfg=None)
             if top != bass_pc and m[top] - m[bass_pc] > c["bass_margin"]:
                 bass_pc = top
         out.append({"state": s, "bass": bass_pc, "start": a, "end": b,
-                    "confidence": float(np.exp(norm[a:b, s]).mean()), "alternative": alt})
+                    "confidence": float(mean[s]), "alternative": others[0], "options": [(k, float(mean[k])) for k in (s, *others)]})
     return out
 
 

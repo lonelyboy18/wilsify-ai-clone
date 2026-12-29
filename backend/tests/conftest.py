@@ -4,6 +4,12 @@ import pytest
 
 
 @pytest.fixture(autouse=True)
+def laptop_mode(monkeypatch):
+    """These tests describe the app on a laptop. tests/test_public_mode.py switches public mode on for its own."""
+    monkeypatch.setenv("PUBLIC_MODE", "0")
+
+
+@pytest.fixture(autouse=True)
 def default_engine(monkeypatch):
     """The API tests describe the default engine, whatever ANALYSIS_ENGINE this machine's .env picks."""
     monkeypatch.setenv("ANALYSIS_ENGINE", "v2")

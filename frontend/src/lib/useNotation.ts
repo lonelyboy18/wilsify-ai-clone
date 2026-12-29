@@ -1,10 +1,13 @@
 import { useMemo } from "react";
 import { useSettings } from "./settings/settingsContext";
+import { chordsInText } from "./transpose";
 import { formatChord, formatKey, notationLegend, type NotationOptions } from "./notation";
 
 export interface Notation {
   chord: (symbol: string) => string;
   key: (key: string) => string;
+  /** The chord names inside a hint like "pulls into C#". */
+  text: (hint: string) => string;
   /** Sargam legend line, or null for letters/solfège. */
   legend: string | null;
   options: NotationOptions;
@@ -19,6 +22,7 @@ export function useNotation(key: string): Notation {
     return {
       chord: (symbol: string) => formatChord(symbol, options),
       key: (k: string) => formatKey(k, options),
+      text: (hint: string) => chordsInText(hint, (symbol) => formatChord(symbol, options)),
       legend: notationLegend(options),
       options,
     };

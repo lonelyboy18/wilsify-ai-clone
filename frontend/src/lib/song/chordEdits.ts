@@ -45,13 +45,24 @@ export function validateChordEdits(value: unknown): ChordEdit[] {
 
 const findAt = (segs: EditedSegment[], at: number) => segs.findIndex((s) => Math.abs(s.start - at) < MATCH);
 
+/** Do these corrections belong to this timeline? Each must point at one of its chords, or at one an earlier correction made. */
+export function editsFit(timeline: ChordSegment[], edits: ChordEdit[]): boolean {
+  const starts = timeline.map((s) => s.start);
+  return edits.every((e) => {
+    if (e.op !== "add" && !starts.some((s) => Math.abs(s - e.at) < MATCH)) return false;
+    if (e.op === "add") starts.push(roundTime(e.at));
+    if (e.op === "move") starts.push(roundTime(e.to));
+    return true;
+  });
+}
+
 /** Replays `edits` over a copy of `timeline`. Edits that no longer match a chord are skipped. */
 export function applyChordEdits(timeline: ChordSegment[], edits: ChordEdit[] | null | undefined, durationSeconds = 0): EditedSegment[] {
   const segs: EditedSegment[] = timeline.map((s) => ({ ...s }));
   if (!edits?.length) return segs;
   const songEnd = Math.max(durationSeconds, segs[segs.length - 1]?.end ?? 0);
   // An edited chord is the user's word: certain, with no runner-up.
-  const mark = (s: EditedSegment, chord: string): EditedSegment => ({ ...s, chord: chord.trim(), confidence: 1, alternative: undefined, edited: true });
+  const mark = (s: EditedSegment, chord: string): EditedSegment => ({ ...s, chord: chord.trim(), confidence: 1, alternative: undefined, options: undefined, edited: true });
 
   for (const e of edits) {
     if (e.op === "add") {

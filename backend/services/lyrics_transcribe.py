@@ -21,8 +21,9 @@ import uuid
 
 import numpy as np
 
-from services import license_guard, stem_separation
+from services import license_guard, public_mode, stem_separation
 from services.audio_extract import AudioExtractionError
+from services.song_jobs import Cancelled
 
 logger = logging.getLogger(__name__)
 
@@ -426,6 +427,8 @@ def transcribe_file(
     chord_timeline: list[dict] | None = None,
 ) -> dict:
     """The whole job for one audio file. Returns {lines, words, noVocals, model, language, seconds}."""
+    if public_mode.on():  # second lock: the routes refuse first
+        raise LyricsError(public_mode.LYRICS_OFF)
     started = time.perf_counter()
     progress(2, "Decoding audio…")
     wav = stem_separation.decode_stereo(path)
@@ -435,7 +438,7 @@ def transcribe_file(
     def sep(pct):
         progress(5 + pct * 0.55, "Isolating the vocals…")
 
-    if license_guard.is_blocked("htdemucs"):
+    if not stem_separation.available():
         vocals = wav  # no separator allowed: transcribe the whole mix
     else:
         vocals = stem_separation.separate(wav, sep, stem_separation.MODEL_4)["vocals"]
@@ -522,6 +525,13 @@ def get_job(job_id: str) -> dict | None:
     return _jobs.get(job_id)
 
 
+def cancel(job_id: str) -> None:
+    """A waiting job never starts; a running one stops at its next step. Asking again starts afresh."""
+    job = _jobs.get(job_id)
+    if job and job["status"] not in ("complete", "failed"):
+        job.update(status="failed", error="Cancelled.", stop=True)
+
+
 def _ensure_worker() -> None:
     global _worker_started
     with _lock:
@@ -539,16 +549,23 @@ def run_job(job_id: str) -> None:
     job = _jobs[job_id]
 
     def report(pct: float, msg: str) -> None:
+        if job.get("stop"):
+            raise Cancelled()
         job.update(status="running", progress=round(min(pct, 99), 1), message=msg)
 
     try:
+        if job.get("stop"):
+            raise Cancelled()
         job["result"] = transcribe_file(
             job["source"],
             report,
             language_hint=job.get("language_hint"),
             chord_timeline=job.get("chord_timeline"),
         )
+        report(99, "Done")
         job.update(status="complete", progress=100, message="Done")
+    except Cancelled:
+        job.update(status="failed", error="Cancelled.")
     except (LyricsError, stem_separation.StemError, AudioExtractionError) as e:
         job.update(status="failed", error=str(e))
     except ImportError:

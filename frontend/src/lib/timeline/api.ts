@@ -1,5 +1,6 @@
 /** Timeline backend calls: progressive file/link jobs (REST + Server-Sent Events) and the live socket URL. */
 import { API_URL } from "../api";
+import { apiFetch, getPublicConfig } from "../publicMode";
 import type { TimelineChunk, TimelineEvent } from "./types";
 
 export interface FileJobStart {
@@ -34,13 +35,13 @@ export async function startFileTimeline(file: File, signal?: AbortSignal, lyrics
   const body = new FormData();
   body.append("file", file);
   if (lyrics) body.append("lyrics", "true");
-  const res = await fetch(`${API_URL}/api/timeline/file`, { method: "POST", body, signal });
+  const res = await apiFetch(`${API_URL}/api/timeline/file`, { method: "POST", body, signal });
   if (!res.ok) throw new Error(await errorMessage(res, "Could not analyse that file."));
   return (await res.json()) as FileJobStart;
 }
 
 export async function startUrlTimeline(url: string, signal?: AbortSignal, lyrics = false): Promise<UrlJobStart> {
-  const res = await fetch(`${API_URL}/api/timeline/url`, {
+  const res = await apiFetch(`${API_URL}/api/timeline/url`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ url, lyrics }),
@@ -69,7 +70,7 @@ export function followTimelineJob(jobId: string, after: number, onEvent: (e: Tim
   const poll = async () => {
     if (stopped) return;
     try {
-      const res = await fetch(`${API_URL}/api/timeline/jobs/${jobId}?after=${next}`);
+      const res = await apiFetch(`${API_URL}/api/timeline/jobs/${jobId}?after=${next}`);
       if (res.ok) {
         const body = (await res.json()) as { status: string; events: TimelineEvent[] };
         for (const e of body.events) deliver(e);
@@ -84,7 +85,8 @@ export function followTimelineJob(jobId: string, after: number, onEvent: (e: Tim
     timer = setTimeout(poll, 1000);
   };
 
-  if (typeof EventSource === "undefined") {
+  // An EventSource can't send the sign-in, which public mode asks for.
+  if (typeof EventSource === "undefined" || getPublicConfig().publicMode) {
     void poll();
   } else {
     source = new EventSource(`${API_URL}/api/timeline/jobs/${jobId}/events?after=${after}`);

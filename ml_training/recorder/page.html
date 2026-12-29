@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chord recorder</title>
+<link rel="icon" href="data:,">
+<style>
+:root { --paper: #e8edf0; --sheet: #fbfcfd; --ink: #16222b; --soft: #52626e; --line: #c4ced5; --wood: #35201c; --wire: #a98f7c; --pearl: #f3ece2; --brass: #f0b63e; --go: #1c5478; --rec: #bf3329; --ok: #1f6e4a; --warn: #8a5300; --warnbg: #fdf0d5; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+h1, h2, h3, .big, .chordname { font-family: Bahnschrift, "DIN Alternate", "Segoe UI", sans-serif; font-weight: 600; line-height: 1.1; margin: 0; }
+h1 { font-size: 22px; } h2 { font-size: 30px; margin-bottom: 10px; } h3 { font-size: 19px; margin-bottom: 8px; }
+p { margin: 0 0 12px; max-width: 68ch; }
+header { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; padding: 12px 24px; background: var(--sheet); border-bottom: 1px solid var(--line); }
+nav { display: flex; flex-wrap: wrap; gap: 4px; }
+nav button { background: none; color: var(--soft); border: 0; border-bottom: 3px solid transparent; border-radius: 0; padding: 6px 10px; min-height: 40px; }
+nav button[aria-current] { color: var(--ink); border-color: var(--go); font-weight: 600; }
+nav button:disabled { opacity: .5; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; padding: 28px 24px 60px; max-width: 1240px; margin: 0 auto; }
+.layout.stage { grid-template-columns: minmax(0, 1fr); }
+.layout.stage aside { display: none; }
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 1px solid var(--line); background: var(--sheet); border-radius: 6px; padding: 8px 16px; min-height: 44px; }
+button:hover:not(:disabled) { border-color: var(--soft); }
+button.main { background: var(--go); border-color: var(--go); color: #fff; font-weight: 600; }
+button.rec { background: var(--rec); border-color: var(--rec); color: #fff; font-weight: 600; }
+button.link { border: 0; background: none; text-decoration: underline; padding: 4px; min-height: 32px; color: var(--soft); font-size: 15px; }
+button:disabled { cursor: default; opacity: .55; }
+main:focus { outline: none; }
+:focus-visible:not(main) { outline: 3px solid var(--brass); outline-offset: 2px; }
+label { display: block; margin-bottom: 14px; } label > span { display: block; font-weight: 600; } label > small { display: block; }
+input[type=text], select { width: 100%; max-width: 460px; min-height: 44px; padding: 8px 10px; border: 1px solid var(--soft); border-radius: 4px; background: #fff; }
+.tick { display: flex; gap: 10px; align-items: flex-start; max-width: 68ch; } .tick input { width: 22px; height: 22px; margin: 2px 0 0; flex: none; }
+fieldset { border: 0; padding: 0; margin: 0 0 16px; } legend { font-weight: 600; padding: 0; }
+.choice { display: flex; gap: 10px; margin: 6px 0; } .choice input { width: 20px; height: 20px; margin-top: 3px; flex: none; }
+small, .soft { color: var(--soft); font-size: 15px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 16px 0; }
+.say { padding: 10px 14px; border-left: 4px solid var(--ok); background: #e2f1e9; margin: 0 0 12px; max-width: 72ch; }
+.say.warn { border-color: var(--warn); background: var(--warnbg); }
+.say.bad { border-color: var(--rec); background: #fae3e0; }
+.agree { background: var(--sheet); border: 1px solid var(--line); padding: 14px 18px; margin: 12px 0 18px; max-width: 74ch; } .agree li { margin-bottom: 6px; } .agree ul { margin: 0; padding-left: 20px; }
+.meter { height: 14px; background: #d3dbe0; max-width: 460px; margin: 10px 0 16px; } .meter i { display: block; height: 100%; width: 0; background: var(--ok); }
+aside { font-size: 15px; } aside section { margin-bottom: 26px; }
+.mix { display: grid; grid-template-columns: 52px 1fr 48px; gap: 4px 8px; align-items: center; margin: 0; } .mix div { height: 10px; background: #d3dbe0; position: relative; } .mix i { position: absolute; inset: 0 auto 0 0; background: var(--go); } .mix b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); } .mix span:last-child, .mix span:nth-child(3n) { text-align: right; }
+aside ul { list-style: none; padding: 0; margin: 0; } aside li { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-top: 1px solid var(--line); padding: 2px 0; }
+.facts { display: flex; flex-wrap: wrap; gap: 6px 28px; margin: 4px 0 18px; } .facts div { font-size: 18px; } .facts strong { display: block; font-size: 24px; font-family: Bahnschrift, "DIN Alternate", sans-serif; font-weight: 600; }
+.shapes { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 12px; margin: 14px 0; } .shape { background: var(--wood); color: var(--pearl); border-radius: 6px; padding: 10px 8px 4px; text-align: center; } .shape .chordname { font-size: 22px; } .shape svg { width: 100%; height: 132px; } .shape button { color: #d9cbbd; }
+.order { font-size: 19px; }
+.live { background: var(--wood); color: var(--pearl); border-radius: 8px; padding: 22px 28px; display: grid; grid-template-columns: 1.5fr 1fr; gap: 12px 32px; min-height: 68vh; align-content: center; }
+.live .chordname { font-size: clamp(56px, 10vw, 128px); } .live .next .chordname { font-size: clamp(34px, 5vw, 64px); } .live svg { width: 100%; height: min(42vh, 380px); } .live .next { opacity: .78; } .live .next svg { height: min(30vh, 260px); } .live .cap { font-size: 18px; color: #d9cbbd; min-height: 28px; }
+.beats { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; } .beats span { height: 44px; border: 2px solid #6d5048; border-radius: 4px; display: grid; place-items: center; color: #d9cbbd; font-size: 18px; } .beats .hit { background: #6d5048; color: #fff; font-weight: 700; } .beats .now { outline: 4px solid var(--brass); outline-offset: 1px; }
+.bar { grid-column: 1 / -1; height: 6px; background: #6d5048; } .bar i { display: block; height: 100%; width: 0; background: var(--brass); }
+.rhythm { display: grid; grid-template-columns: repeat(8, 44px); gap: 6px; margin-bottom: 16px; } .rhythm span { height: 36px; border: 1px solid var(--line); border-radius: 4px; display: grid; place-items: center; color: var(--soft); } .rhythm .hit { background: var(--wood); color: #fff; font-weight: 700; }
+.played { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; margin: 14px 0; } .played button { padding: 8px 6px; min-height: 66px; text-align: center; line-height: 1.25; } .played button b { display: block; font: 600 20px Bahnschrift, sans-serif; } .played .flag { background: var(--warnbg); border-color: var(--warn); } .played .wrong { background: #fae3e0; border-color: var(--rec); } .played .wrong b { text-decoration: line-through; } .played .now { outline: 3px solid var(--go); }
+audio { width: 100%; max-width: 620px; }
+@media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); padding: 20px 16px 48px; } .live { grid-template-columns: 1fr 1fr; padding: 16px; } header { padding: 10px 16px; } .rhythm { grid-template-columns: repeat(8, minmax(0, 1fr)); } .beats { gap: 4px; } }
+</style>
+</head>
+<body>
+<header><h1>Chord recorder</h1><nav id="nav" aria-label="Steps"></nav></header>
+<div class="layout" id="layout"><main id="main" tabindex="-1"></main><aside id="aside" aria-label="Recorded so far"></aside></div>
+<script src="/recorder.js"></script>
+</body>
+</html>

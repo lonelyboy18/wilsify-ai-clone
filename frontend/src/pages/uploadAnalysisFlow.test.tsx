@@ -63,12 +63,11 @@ describe("Successful analysis", () => {
     // The rights attestation is logged before the upload.
     expect(fetchCalls.some((c) => c.url.endsWith("/api/rights-attestation"))).toBe(true);
 
-    // The app finishes by showing the analysis (it holds the 100% bar briefly first).
+    // It never leaves the page by itself: the user opens it.
+    await user.click(await page().findByRole("button", { name: "Open" }, { timeout: 10_000 }));
     await waitFor(() => expect(window.location.pathname).toBe("/analysis"), { timeout: 3000 });
 
     // Saved as a completed Library song, with the full analysis.
-    expect(getLibrary()).toHaveLength(0);
-    await user.click(await screen.findByRole("button", { name: "Save to Library" }));
     const lib = getLibrary();
     expect(lib).toHaveLength(1);
     expect(lib[0].fileName).toBe(SONG_FILE);
@@ -199,10 +198,10 @@ describe("Backend offline", () => {
 
     await user.click(within(alert).getByRole("button", { name: "Retry" }));
 
+    // It never leaves the page by itself: the user opens it.
+    await user.click(await page().findByRole("button", { name: "Open" }, { timeout: 10_000 }));
     await waitFor(() => expect(window.location.pathname).toBe("/analysis"), { timeout: 3000 });
     expect(xhrBehaviour.instances).toHaveLength(2);
-    expect(getLibrary()).toHaveLength(0);
-    await user.click(await screen.findByRole("button", { name: "Save to Library" }));
     expect(getLibrary()).toHaveLength(1);
   });
 

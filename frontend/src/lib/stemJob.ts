@@ -13,6 +13,7 @@
  * `VITE_STEMS_MOCK=true` to use a built-in browser mock instead (no server).
  */
 import { API_URL } from "./api";
+import { apiFetch, apiSend, getPublicConfig } from "./publicMode";
 import { mockAnalyse, mockApi } from "./stemJobMock";
 
 export type StemConfidence = "high" | "medium" | "low" | "mixed" | "not detected";
@@ -280,7 +281,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (USE_MOCK) return mockApi(path, init) as Promise<T>;
   let res: Response;
   try {
-    res = await fetch(`${API_URL}${path}`, init);
+    res = await apiFetch(`${API_URL}${path}`, init);
   } catch {
     throw new Error("Cannot reach the server. Is the backend running?");
   }
@@ -325,7 +326,7 @@ export function analyseUpload(file: File, onProgress: (pct: number) => void): Pr
         reject(err);
       }
     };
-    xhr.send(fd);
+    apiSend(xhr, fd);
   });
 }
 
@@ -347,5 +348,18 @@ export async function getJob(id: string): Promise<JobStatus> {
 
 export async function getJobStems(id: string, format: string, originalUrl: string | null): Promise<StemResults> {
   const raw = await request<unknown>(`/api/stems/job/${encodeURIComponent(id)}/stems`);
-  return normaliseResults(raw, format, originalUrl);
+  const results = normaliseResults(raw, format, originalUrl);
+  return getPublicConfig().publicMode ? withPrivateFiles(results) : results;
+}
+
+/** Public mode: the stems are private and a player can't send the sign-in, so the page gets them as local copies. */
+async function withPrivateFiles(results: StemResults): Promise<StemResults> {
+  const stems = await Promise.all(
+    results.stems.map(async (s) => {
+      const res = await apiFetch(s.url);
+      if (!res.ok) throw new Error("Couldn't open the stems. Please split the song again.");
+      return { ...s, url: URL.createObjectURL(await res.blob()) };
+    }),
+  );
+  return { ...results, stems };
 }

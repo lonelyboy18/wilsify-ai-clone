@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useCallback, useMemo, useRef } from "react";
+import { createContext, useContext, useState, useCallback, useEffect, useMemo, useRef } from "react";
 import type { ReactNode } from "react";
 import type { AnalysisResult } from "./api";
 import {
@@ -9,6 +9,7 @@ import {
   resolveLibrarySong,
   restoreActiveSongFromSession,
 } from "./library";
+import { mediaKey, recallMedia, rememberMedia } from "./mediaStore";
 
 interface MvpState {
   libraryId: string | null;
@@ -51,7 +52,7 @@ function getInitialMvpState(): MvpState {
     libraryId: restored.id,
     fileName: restored.fileName,
     fileSizeBytes: restored.analysis.fileSizeBytes ?? 0,
-    audioUrl: null, // Never restore a Blob URL after refresh
+    audioUrl: null, // a Blob URL dies with the page; the effect below brings the file back
     isSampleAudio: false,
     analysis: restored.analysis,
   };
@@ -85,7 +86,7 @@ export function MvpProvider({ children }: { children: ReactNode }) {
       fileName: input.fileName,
       fileSizeBytes: input.fileSizeBytes,
       // Keep live session audioUrl if reopening the same file from Library without a new audioUrl
-      audioUrl: input.audioUrl ?? (prev.fileName === input.fileName ? prev.audioUrl : null),
+      audioUrl: input.audioUrl ?? (prev.fileName === input.fileName && prev.fileSizeBytes === input.fileSizeBytes ? prev.audioUrl : null),
       isSampleAudio: input.isSampleAudio,
       analysis: null,
     }));
@@ -114,13 +115,30 @@ export function MvpProvider({ children }: { children: ReactNode }) {
     if (!file || file.size <= 0) return;
     const url = URL.createObjectURL(file);
     adoptBlobUrl(url);
+    if (state.fileName && state.analysis) void rememberMedia(mediaKey(state.fileName, state.analysis.fileSizeBytes), file);
     setState((prev) => ({
       ...prev,
       fileSizeBytes: file.size,
       audioUrl: url,
       isSampleAudio: false,
     }));
-  }, [adoptBlobUrl]);
+  }, [adoptBlobUrl, state.fileName, state.analysis]);
+
+  // After a refresh, or when a song is reopened: play its own file again if this browser still has it.
+  const { fileName, analysis, audioUrl } = state;
+  useEffect(() => {
+    if (!fileName || !analysis || audioUrl) return;
+    let stale = false;
+    void recallMedia(mediaKey(fileName, analysis.fileSizeBytes)).then((file) => {
+      if (stale || !file) return;
+      const url = URL.createObjectURL(file);
+      adoptBlobUrl(url);
+      setState((prev) => ({ ...prev, audioUrl: url }));
+    });
+    return () => {
+      stale = true;
+    };
+  }, [fileName, analysis, audioUrl, adoptBlobUrl]);
 
   const reset = useCallback(() => {
     adoptBlobUrl(null);
@@ -131,9 +149,9 @@ export function MvpProvider({ children }: { children: ReactNode }) {
   const canonicalSongId = useMemo(() => {
     const ref = state.libraryId || state.fileName || state.analysis?.fileName || "";
     if (!ref) return null;
-    const resolvedId = resolveCanonicalSongId(ref);
+    const resolvedId = resolveCanonicalSongId(ref, state.analysis?.fileHash);
     return resolvedId || null;
-  }, [state.libraryId, state.fileName, state.analysis?.fileName]);
+  }, [state.libraryId, state.fileName, state.analysis?.fileName, state.analysis?.fileHash]);
 
   const value = useMemo(
     () => ({ ...state, canonicalSongId, setSong, setAnalysis, attachAudioFile, reset }),
