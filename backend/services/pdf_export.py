@@ -414,15 +414,16 @@ def _draw_pill(d: _Doc, chord: dict, x: float, y: float, w: float, h: float, siz
         c.setFillColor(_hex(th.dim))
         t.draw(c, x + w / 2, y + h / 2 - size * 0.33, "N.C.", t.semi, size * 0.8, anchor="center")
         return
-    fill_alpha = chord["fillAlpha"] * (1.35 if th.light else 1)
+    idea = bool(chord.get("idea"))  # like on the page: a + and a dashed box without the chord's colour in it
+    fill_alpha = 0.0 if idea else chord["fillAlpha"] * (1.35 if th.light else 1)
     border_alpha = min(1.0, chord["borderAlpha"] * (1.6 if th.light else 1))
     _rrect(
         c, x, y, w, h, 5,
         fill=chord["fill"], fill_alpha=fill_alpha * alpha,
         stroke=chord["border"], stroke_alpha=border_alpha * alpha,
-        width=0.9, dash=(2.2, 1.6) if chord.get("uncertain") else None,
+        width=0.9, dash=(2.2, 1.6) if idea or chord.get("uncertain") else None,
     )
-    label = chord["label"]
+    label = ("+" if idea else "") + chord["label"]
     q = "?" if chord.get("uncertain") else ""
     qsize = size * 0.6
     size = _fit(t, label, t.head, size, w - 8 - (t.width(q, t.bold, qsize) if q else 0), 6)
@@ -635,6 +636,8 @@ def _legend(d: _Doc) -> None:
             swatches.append(ch)
     items: list[tuple[str, str]] = [("colour", "Same colour = same chord, everywhere in the song")]
     items.append(("uncertain", "Dashed + ? = the analysis wasn't sure"))
+    if any(ch.get("idea") for ch in real):
+        items.append(("idea", "+ = an idea for feel, not heard in the song"))
     items.append(("held", "Faded = chord held over from the previous bar"))
     if any(ch.get("noChord") for b in bars for ch in b.get("chords", [])):
         items.append(("nc", "N.C. = no chord"))
@@ -681,6 +684,7 @@ def _legend(d: _Doc) -> None:
             chord = dict(sample)
             chord["uncertain"] = kind == "uncertain"
             chord["continuation"] = kind == "held"
+            chord["idea"] = kind == "idea"
             _draw_pill(d, chord, x, y - 1, sw, sh, 7)
         c.setFillColor(_hex(th.muted))
         width = CONTENT_W - sw - 36 if kind == "notation" else col_w - sw - 24

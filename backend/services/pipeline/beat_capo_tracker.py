@@ -313,7 +313,8 @@ def quantize_chords(chords: list[dict], grid: RhythmGrid) -> list[dict]:
 # ── capo ─────────────────────────────────────────────────────────────────
 
 def _pc(name: str) -> int:
-    return SHARP.index(name) if name in SHARP else FLAT.index(name)
+    """Any spelling, also Cb, Fb, E# and B#, which Wavo writes in keys with many flats or sharps."""
+    return ("C.D.EF.G.A.B".index(name[0]) + name.count("#") - name[1:].count("b")) % 12
 
 
 def transpose_symbol(symbol: str, semitones: int, flats: bool = False) -> str:

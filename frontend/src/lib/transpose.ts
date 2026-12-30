@@ -84,7 +84,7 @@ export function transposeAnalysis(analysis: AnalysisResult, semitones: number): 
 }
 
 // First-position chords a beginner can play without a barre.
-const OPEN_SHAPES = new Set([
+export const OPEN_SHAPES = new Set([
   "C", "D", "E", "G", "A", "Am", "Dm", "Em",
   "C7", "D7", "E7", "G7", "A7", "B7", "Am7", "Dm7", "Em7", "Cmaj7", "Fmaj7", "Dsus2", "Dsus4", "Asus2", "Asus4", "Esus4",
 ]);

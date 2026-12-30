@@ -174,10 +174,10 @@ def create_timeline_router(
     *,
     orchestrator_factory: Optional[Callable[[], object]] = None,
 ) -> APIRouter:
-    from services.pipeline.timeline import TimelineOrchestrator, default_btc_provider
+    from services.pipeline.timeline import TimelineOrchestrator, default_btc_provider, default_song_analyzer
 
     def default_factory():
-        return TimelineOrchestrator(btc_provider=default_btc_provider())
+        return TimelineOrchestrator(btc_provider=default_btc_provider(), song_analyzer=default_song_analyzer())
 
     jobs = TimelineJobs(orchestrator_factory or default_factory)
     router = APIRouter(tags=["timeline"])

@@ -18,6 +18,16 @@ The 20 reference clips (`TEST_001`-`TEST_020`) were never used for training or f
 No pretrained weights were used: training starts from random numbers. Demucs, BTC, lv-chordia, All-In-One, homr, madmom,
 MUSDB18, Isophonics, UsPop2002, Robbie Williams and Harmonix were not used in any form.
 
+## Test-only songs in thirteen genres (made 29-30 Dec 2026)
+
+`data/genre_test.py` and `data/genre_test_manifest.json`. **Never used for training, tuning or choosing settings.** The songs stay on the
+laptop, outside git. Our own chord patterns; no song was copied.
+
+| Soundfont | Licence | Fingerprint (SHA-256) | Where |
+| --- | --- | --- | --- |
+| FluidR3Mono_GM.sf3 (half of the songs) | MIT, as above | `cfcd66d89e8386823400eca64934b14fbea7bf48ba1f00d21189af1262794ec2` | shipped with the website |
+| GeneralUser GS 2.0.3 by S. Christian Collins (half of the songs) | GeneralUser GS License v2.0: free for any music, private or commercial, and in software. Its author can't be fully sure where every sample came from, so it is used for these test sounds only and **not shipped with the app** | `9575028c7a1f589f5770fccc8cff2734566af40cd26ed836944e9a5152688cfe` | not in git; https://github.com/mrbumpy409/GeneralUser-GS (`documentation/LICENSE.txt`, read 29 Dec 2026) |
+
 ## Software
 
 | Package | Licence | Where |

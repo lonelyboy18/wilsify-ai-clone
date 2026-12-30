@@ -100,6 +100,12 @@ Chords are compared with the lead sheet the players were given, not with every n
 (old labels) and on the clear parts (`ml_training/data/guitarset_labels_v2.csv`). `python -m evaluation.safer_names` tries showing the
 plain chord when Wavo is only sure of that. Both only measure: the app uses neither. Results: `ml_training/EXPERIMENT_LOG.md`.
 
+`python -m evaluation.robustness` measures how much v2 and Wavo lose on out-of-tune and rough versions of the same clips (players 00-02 and
+tinyAAM; it refuses players 03-05). `--fix` checks v2 with `V2_FULL_TUNING=1`, which is off by default, against its written pass rule.
+
+`python -m evaluation.score_genres` scores both engines on 208 made songs in 13 genres (test-only, checked against their locked list). Its second
+table, and the last one of `robustness`, count every "?" as wrong; the others score the chord behind it.
+
 ## Offline, private, read-only
 
 * Audio is never uploaded: only the backend's own services run, locally.

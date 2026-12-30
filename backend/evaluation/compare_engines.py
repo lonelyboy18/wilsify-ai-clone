@@ -94,11 +94,13 @@ def run(clips: list[dict], engine: str, folder: str) -> None:
 # ── scoring ────────────────────────────────────────────────────────────────
 
 
-def read_labels(path: str = LABELS) -> dict:
+def read_labels(path: str = LABELS, players: tuple | None = None) -> dict:
     """recording -> {"all": [(start, end, chord)], "clear": [...]}"""
     out: dict = defaultdict(lambda: {"all": [], "clear": []})
     with open(path, encoding="utf-8", newline="") as f:
         for row in csv.DictReader(f):
+            if players is not None and row["recording"][:2] not in players:
+                continue
             start, end = float(row["start"]), float(row["end"])
             out[row["recording"]]["all"].append((start, end, harte(row["old_label"])))
             if row["new_label"] != "unsure":

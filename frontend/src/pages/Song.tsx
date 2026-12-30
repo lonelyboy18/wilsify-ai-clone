@@ -519,7 +519,7 @@ function SongView({
           </button>
         </div>
         {showSettings && <DisplaySettings value={display} onChange={setDisplay} />}
-        {!editingChords && <ChordViewSwitch timeline={timelineAnalysis.chordTimeline} />}
+        {!editingChords && <ChordViewSwitch timeline={timelineAnalysis.chordTimeline} songKey={timelineAnalysis.key} />}
         {lyricsOn && editing && (
           <LyricsEditor
             initial={stored?.raw ?? ""}

@@ -1037,6 +1037,34 @@ def test_pdf_export_renders_the_lead_sheet(client, theme):
     assert "o-comeco-dessa-musica" in r.headers["content-disposition"]
 
 
+def _pdf_words(monkeypatch, client, sheet):
+    """Every text the PDF draws, in order."""
+    from services import pdf_export
+
+    drawn, real = [], pdf_export._Type.draw
+
+    def spy(self, c, x, y, text, *args, **kwargs):
+        drawn.append(text)
+        return real(self, c, x, y, text, *args, **kwargs)
+
+    monkeypatch.setattr(pdf_export._Type, "draw", spy)
+    r = client.post("/api/export/pdf", json=sheet)
+    assert r.status_code == 200, r.text
+    return drawn
+
+
+def test_pdf_export_marks_ideas_for_feel(client, monkeypatch):
+    sheet = _lead_sheet()
+    sheet["bars"].append({"number": 34, "chords": [_chord("D"), _chord("D7", idea=True)]})
+    words = _pdf_words(monkeypatch, client, sheet)
+    assert "+D7" in words and "D" in words and "+D" not in words
+    assert "+ = an idea for feel, not heard in the song" in words
+
+
+def test_pdf_export_without_ideas_has_no_such_legend(client, monkeypatch):
+    assert not any(w.startswith("+") for w in _pdf_words(monkeypatch, client, _lead_sheet()))
+
+
 def test_pdf_export_reports_lead_sheet_errors_against_the_lead_sheet(client):
     sheet = _lead_sheet()
     sheet["palette"]["purple"] = "purple"  # not a hex colour

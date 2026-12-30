@@ -635,6 +635,11 @@ def _local_rms_equalize(y_harm: np.ndarray, sr: int) -> tuple[np.ndarray, np.nda
     return y_eq, rms_db, voiced
 
 
+def _full_tuning() -> bool:
+    """V2_FULL_TUNING=1: correct the whole tuning offset of a recording, not a third of it. Off by default (evaluation/robustness.py)."""
+    return (os.environ.get("V2_FULL_TUNING") or "").strip().lower() in ("1", "true", "yes", "on")
+
+
 def _chroma_features(
     y_harm: np.ndarray,
     sr: int,
@@ -660,6 +665,8 @@ def _chroma_features(
 
     tuning = float(librosa.estimate_tuning(y=y_mix, sr=sr))
     bins_per_octave = 36
+    if _full_tuning():
+        tuning *= bins_per_octave / 12  # measured in semitones, but librosa.cqt wants bins
     n_octaves = 7
     fmin = float(librosa.note_to_hz("C1"))
 

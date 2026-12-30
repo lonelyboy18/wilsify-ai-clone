@@ -469,7 +469,7 @@ export function Analysis() {
         detectedCapo={analysis.capo}
       />
 
-      <ChordViewSwitch className="mt-6" timeline={shown.chordTimeline} />
+      <ChordViewSwitch className="mt-6" timeline={shown.chordTimeline} songKey={shown.key} />
 
       {/* 3–4. PLAYER, NOW-PLAYING CHORD & CHORD TIMELINE (one shared playback clock) */}
       {!sessionAudioUrl && (

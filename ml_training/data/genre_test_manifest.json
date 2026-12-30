@@ -1,0 +1,3605 @@
+{
+ "purpose": "TEST ONLY: never train on these songs, tune with them or choose settings by them. Made songs, not real songs.",
+ "made": "2026-12-29",
+ "seconds": 40.0,
+ "fonts": [
+  {
+   "file": "FluidR3Mono_GM.sf3",
+   "sha256": "cfcd66d89e8386823400eca64934b14fbea7bf48ba1f00d21189af1262794ec2"
+  },
+  {
+   "file": "GeneralUser-GS.sf2",
+   "sha256": "9575028c7a1f589f5770fccc8cff2734566af40cd26ed836944e9a5152688cfe"
+  }
+ ],
+ "songs": [
+  {
+   "song": "pop_00",
+   "genre": "pop",
+   "meter": "4/4",
+   "bpm": 85.1,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    25,
+    4,
+    33,
+    80
+   ],
+   "key": "C major",
+   "a": "Cadd9 Em7 Fmaj7 Gsus4,G",
+   "b": "Am7 Fmaj7 Cadd9 G/B",
+   "audio_sha256": "34cf958997eb28a157fa8ad803e37f0111f3aa4c2031a929cdedc4b3ca722b63",
+   "labels_sha256": "28e1b2f96e04fde271943f064a574273c1b9d2c5244d141306852df15f52d214"
+  },
+  {
+   "song": "pop_01",
+   "genre": "pop",
+   "meter": "4/4",
+   "bpm": 102.2,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    0,
+    89,
+    38,
+    73
+   ],
+   "key": "F major",
+   "a": "Fmaj7 C/E Dm7 Gsus4",
+   "b": "Dm7 Fmaj7 C Gsus4",
+   "audio_sha256": "5ae36d84e8af6ea3e6681e7b509e35f8f05d206ae34f2ef6b816db84a98ba08b",
+   "labels_sha256": "2152332061aa6539ae6b909a2b9ac623a893b4adcb33a4ec12e476830a535422"
+  },
+  {
+   "song": "pop_02",
+   "genre": "pop",
+   "meter": "4/4",
+   "bpm": 122.4,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    25,
+    4,
+    38
+   ],
+   "key": "A# major",
+   "a": "Am7 Fmaj7 Cadd9 G/B",
+   "b": "C Gsus4,G Am7 Fadd9",
+   "audio_sha256": "72df1cc93665942deaaaacf1cf110bda5c210f7d4a8e3cb523709208ae4e0f76",
+   "labels_sha256": "6eaa8f90b87eecf5fd33d41aed97c455a0be1163e5bfcdf9f670c0e322250e0f"
+  },
+  {
+   "song": "pop_03",
+   "genre": "pop",
+   "meter": "4/4",
+   "bpm": 97.6,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    0,
+    89,
+    38
+   ],
+   "key": "D# major",
+   "a": "C Gsus4,G Am7 Fadd9",
+   "b": "Fmaj7 C/E Dm7 Gsus4",
+   "audio_sha256": "e00140ab3abbe6763913729cb11bdcd9d802e9c338dd5f0df70f4557afff1425",
+   "labels_sha256": "493f19d3f2ddcbc2aa404bc82d4f27c6881f5855e63bcf511f1b657fe204313e"
+  },
+  {
+   "song": "pop_04",
+   "genre": "pop",
+   "meter": "4/4",
+   "bpm": 115.9,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    25,
+    4,
+    38,
+    80
+   ],
+   "key": "G# major",
+   "a": "Dm7 Fmaj7 C Gsus4",
+   "b": "Fmaj7 C/E Dm7 Gsus4",
+   "audio_sha256": "e91bd33bdd341c1d35d4b9fb44b1f75d8be0653df396d34d119a2e0c815fee39",
+   "labels_sha256": "ed1c8a9c8c68f7919610f97c49ea27acd342c919a6e50bf09238c369f83ad36f"
+  },
+  {
+   "song": "pop_05",
+   "genre": "pop",
+   "meter": "4/4",
+   "bpm": 92.5,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    0,
+    89,
+    33,
+    73
+   ],
+   "key": "C# minor",
+   "a": "Am7 Fmaj7 Cadd9 Gsus4",
+   "b": "Fmaj7 Gsus4 Am7 Em7",
+   "audio_sha256": "3eb556911a452239af148a13ce0b181a9fec4e111091fead6c6542f3adced2cf",
+   "labels_sha256": "57894d5193d9ca16910165b25b480a7d7d29c3d3937ed5889eb0e4362e9f6794"
+  },
+  {
+   "song": "pop_06",
+   "genre": "pop",
+   "meter": "4/4",
+   "bpm": 111.6,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    25,
+    4,
+    38
+   ],
+   "key": "F# minor",
+   "a": "Am Em7 Fmaj7 Cadd9",
+   "b": "Am7 Fmaj7 Cadd9 Gsus4",
+   "audio_sha256": "d5662a7e637777afc5b587cff3a9e1ba7308b9696e666892c4e9f7bb822ed0c0",
+   "labels_sha256": "55dcd699d7f4a5cf95e592a8dd0c022c7d0ceb8ed0b9a725c20f6717d8605613"
+  },
+  {
+   "song": "pop_07",
+   "genre": "pop",
+   "meter": "4/4",
+   "bpm": 87.8,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    0,
+    89,
+    33
+   ],
+   "key": "B minor",
+   "a": "Fmaj7 Gsus4 Am7 Em7",
+   "b": "Am Em7 Fmaj7 Cadd9",
+   "audio_sha256": "be23a4fe11e78d5509f1a2f633004a296a00111dc719c46d0f595dd2b6f42236",
+   "labels_sha256": "3c89f5ea8ed0c15425a2b6ec6d485228adc0da5d7d0c13073e36c894cdd1236b"
+  },
+  {
+   "song": "pop_08",
+   "genre": "pop",
+   "meter": "4/4",
+   "bpm": 104.7,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    25,
+    4,
+    38,
+    73
+   ],
+   "key": "E major",
+   "a": "Cadd9 Em7 Fmaj7 Gsus4,G",
+   "b": "C Gsus4,G Am7 Fadd9",
+   "audio_sha256": "734fc1a65b89ff6f359d8dde5d5afe74b1e2280199f3859dccc82c8431fdf94b",
+   "labels_sha256": "69f079df71532458743e08290d2a9fbe71ef7494fcb062c53c78e7e6909698d0"
+  },
+  {
+   "song": "pop_09",
+   "genre": "pop",
+   "meter": "4/4",
+   "bpm": 126.2,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    0,
+    89,
+    33,
+    80
+   ],
+   "key": "A major",
+   "a": "Fmaj7 C/E Dm7 Gsus4",
+   "b": "Cadd9 Em7 Fmaj7 Gsus4,G",
+   "audio_sha256": "39c83f6269d3b3861b21e33182f48d0653b2cbfaacb92f69be483e2d30b1dcaf",
+   "labels_sha256": "ab38bef6ba345604d40e987c89e0238c45f8f9b8ec7ed199d3abad4ca31f3195"
+  },
+  {
+   "song": "pop_10",
+   "genre": "pop",
+   "meter": "4/4",
+   "bpm": 99.5,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    25,
+    4,
+    38
+   ],
+   "key": "D major",
+   "a": "Am7 Fmaj7 Cadd9 G/B",
+   "b": "Fmaj7 C/E Dm7 Gsus4",
+   "audio_sha256": "10c7a4e8a2a85e46ead611fed086731c114b6e4f770d2493605743a76c654a4d",
+   "labels_sha256": "8a1cf5a1dd3b092a4cf275165918abf93a8b4e36ca29b2080ede035e60720453"
+  },
+  {
+   "song": "pop_11",
+   "genre": "pop",
+   "meter": "4/4",
+   "bpm": 120.1,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    0,
+    89,
+    33
+   ],
+   "key": "G major",
+   "a": "C Gsus4,G Am7 Fadd9",
+   "b": "Cadd9 Em7 Fmaj7 Gsus4,G",
+   "audio_sha256": "f317f3888b4d7bc3a1c1073e1d96a0842a87263fa47a163d86237207596e35c1",
+   "labels_sha256": "3e0c188efffe9f663f39bc11b70afe1c874626f07ef635a8c1483f6aed0c4d22"
+  },
+  {
+   "song": "pop_12",
+   "genre": "pop",
+   "meter": "4/4",
+   "bpm": 94.8,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    25,
+    4,
+    38,
+    73
+   ],
+   "key": "C major",
+   "a": "Dm7 Fmaj7 C Gsus4",
+   "b": "Am7 Fmaj7 Cadd9 G/B",
+   "audio_sha256": "2db31edf0c711a13393d86cf06dd13a4ca6bfd27a7a6b899655facc2971d28c7",
+   "labels_sha256": "fb1b0621514cb5fc8d7f6378b6adcae2bcc9a6dcd107150afd8b6acd70885843"
+  },
+  {
+   "song": "pop_13",
+   "genre": "pop",
+   "meter": "4/4",
+   "bpm": 114.2,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    0,
+    89,
+    33,
+    80
+   ],
+   "key": "F minor",
+   "a": "Am7 Fmaj7 Cadd9 Gsus4",
+   "b": "Am Em7 Fmaj7 Cadd9",
+   "audio_sha256": "8440794d4dcb773557190855ae71810ceeb03bfa18292b58a634ab603e20a264",
+   "labels_sha256": "90ae215fd3b706e270aef2ca1fd9fb59ba5855ee0dba3287d30f23a5fa00991d"
+  },
+  {
+   "song": "pop_14",
+   "genre": "pop",
+   "meter": "4/4",
+   "bpm": 89.6,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    25,
+    4,
+    33
+   ],
+   "key": "A# minor",
+   "a": "Am Em7 Fmaj7 Cadd9",
+   "b": "Am7 Fmaj7 Cadd9 Gsus4",
+   "audio_sha256": "02875532a57c6d3cbff98ac7d01adc27f10545fa5e837300b1713fd4445921ff",
+   "labels_sha256": "d164a1994317fbba2ba618396b545e6423f5e9e58628fe566c73fbcdcc56b5f9"
+  },
+  {
+   "song": "pop_15",
+   "genre": "pop",
+   "meter": "4/4",
+   "bpm": 108.6,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    0,
+    89,
+    33
+   ],
+   "key": "D# minor",
+   "a": "Fmaj7 Gsus4 Am7 Em7",
+   "b": "Am7 Fmaj7 Cadd9 Gsus4",
+   "audio_sha256": "5152fd5d5cc21ae995d6a40299276471cd56e2d88147a47ec5f975fda7d6cef0",
+   "labels_sha256": "fb391799556c669e0951234f514f16ec2bb1db1ad929995d6c9361a2a350ab25"
+  },
+  {
+   "song": "rock_00",
+   "genre": "rock",
+   "meter": "4/4",
+   "bpm": 104.7,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    29,
+    27,
+    33,
+    30
+   ],
+   "key": "G major",
+   "a": "C Bb Fadd9 C",
+   "b": "Gsus4 F C C",
+   "audio_sha256": "ec1aa3186bd505b13faf7d9095193a0d0dc27297ad9ccbf445069fd036510ef8",
+   "labels_sha256": "ac76563e7242ee53f2daf21fc8586be214132ece1e69b85cc584aa351e14f854"
+  },
+  {
+   "song": "rock_01",
+   "genre": "rock",
+   "meter": "4/4",
+   "bpm": 122.4,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    30,
+    18,
+    33,
+    30
+   ],
+   "key": "C major",
+   "a": "Csus4,C F Am7 G",
+   "b": "Cadd9 Bb Fsus2 G",
+   "audio_sha256": "9ba756cb35dd069eacb1ccac30237ec833e5a1b289e30eb38ea21315678b9ffc",
+   "labels_sha256": "e30dbda9359a596c5dd4766c92ca633efb49d6658d6dbc86c0ea255d190be9a6"
+  },
+  {
+   "song": "rock_02",
+   "genre": "rock",
+   "meter": "4/4",
+   "bpm": 142.6,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    29,
+    34
+   ],
+   "key": "F major",
+   "a": "C Eb Bb F",
+   "b": "Cadd9 Bb Fsus2 G",
+   "audio_sha256": "0e80f81980936699403f0363c96a1956e7cce8b5a9e250322a74f10c5b0d5d23",
+   "labels_sha256": "62d3a870a03efcb0313006ae752b16b6a7770983e1e9b0d0dc1349f1d04ab1ad"
+  },
+  {
+   "song": "rock_03",
+   "genre": "rock",
+   "meter": "4/4",
+   "bpm": 117.7,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    29,
+    27,
+    33
+   ],
+   "key": "A# major",
+   "a": "Gsus4 F C C",
+   "b": "Csus4,C F Am7 G",
+   "audio_sha256": "c6023bf39df9f72b66fd40c7472e6a0caa1851c2833e3c205cc654e8fe919c53",
+   "labels_sha256": "fde66329e3de57b1ce89c12f397349af0fb4c8c69257631e72b3b66b9ffea579"
+  },
+  {
+   "song": "rock_04",
+   "genre": "rock",
+   "meter": "4/4",
+   "bpm": 136.4,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    30,
+    18,
+    33,
+    30
+   ],
+   "key": "D# major",
+   "a": "Cadd9 Bb Fsus2 G",
+   "b": "Gsus4 F C C",
+   "audio_sha256": "e035675790aa56544e64ced87554f7b35dbcd286ab2fa5e07a1aa3c6407b1666",
+   "labels_sha256": "d34ed16c26af3cbd780ecd1faf2c245bb57255dc392dc7b0dc3b42de18d3e574"
+  },
+  {
+   "song": "rock_05",
+   "genre": "rock",
+   "meter": "4/4",
+   "bpm": 112.4,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    29,
+    34,
+    29
+   ],
+   "key": "G# minor",
+   "a": "Am7 Fsus2 Cadd9 Gsus4",
+   "b": "Am G Dsus2 F",
+   "audio_sha256": "c848e5b9d5b07ea94076295cdac0c7309b53fe1642b3a5e5c58f044ce5a206f7",
+   "labels_sha256": "dd2fd2a795e7e4fda6ef7d43c36b830b65de8abb90f8e304ade4af07a3766b17"
+  },
+  {
+   "song": "rock_06",
+   "genre": "rock",
+   "meter": "4/4",
+   "bpm": 131.8,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    29,
+    27,
+    33
+   ],
+   "key": "C# minor",
+   "a": "Am Dm7 F Esus4,E",
+   "b": "Am G Dsus2 F",
+   "audio_sha256": "66c2fddf1e822be815444e77bad6d993a09be60436bda6ba3d412b7544c0c0c2",
+   "labels_sha256": "808bf4823ada8fe833e3739997e2c8b98e076a4f03b85980dcbfec27164de3e8"
+  },
+  {
+   "song": "rock_07",
+   "genre": "rock",
+   "meter": "4/4",
+   "bpm": 108.1,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    30,
+    18,
+    33
+   ],
+   "key": "F# minor",
+   "a": "Am G Dsus2 F",
+   "b": "Am7 Fsus2 Cadd9 Gsus4",
+   "audio_sha256": "6100cac7d81111f5bc8cdca6a56ad2d6d6c0bfd016fa14992ca134b9f53d6af8",
+   "labels_sha256": "d9dfb181a069f205e3056dd16a272ee7839b23cc15ea3ed6b44764a8aecf5520"
+  },
+  {
+   "song": "rock_08",
+   "genre": "rock",
+   "meter": "4/4",
+   "bpm": 125.3,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    29,
+    33,
+    29
+   ],
+   "key": "B major",
+   "a": "C Bb Fadd9 C",
+   "b": "Csus4,C F Am7 G",
+   "audio_sha256": "1de81bdf6fddbe2b6a2e598340d023efb18ceb85626e08cd78e1557dc61a2e55",
+   "labels_sha256": "8de9639f1799c25931ebc735621c8c2501f0e2e9b15acc5980c3bce25a73b320"
+  },
+  {
+   "song": "rock_09",
+   "genre": "rock",
+   "meter": "4/4",
+   "bpm": 147.3,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    29,
+    27,
+    34,
+    29
+   ],
+   "key": "E major",
+   "a": "Csus4,C F Am7 G",
+   "b": "C Eb Bb F",
+   "audio_sha256": "651ae3b5205aa5c59aae07bdb5b64e23d2bce3f41a36f3d8f82bb7fbd099a101",
+   "labels_sha256": "53fed9d8ce21de0e49a53a20ac513cf27e274333d6167adf7efa72278544a892"
+  },
+  {
+   "song": "rock_10",
+   "genre": "rock",
+   "meter": "4/4",
+   "bpm": 120.4,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    30,
+    18,
+    34
+   ],
+   "key": "A major",
+   "a": "C Eb Bb F",
+   "b": "C Bb Fadd9 C",
+   "audio_sha256": "ea0be34df53612e577c2016920b617addfafe4197313dd976a7f75cbfac0bded",
+   "labels_sha256": "0859aeb40542931886f8b0e42eac45bfd3a336d212f5526d746625fb3075c8ec"
+  },
+  {
+   "song": "rock_11",
+   "genre": "rock",
+   "meter": "4/4",
+   "bpm": 139.6,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    29,
+    33
+   ],
+   "key": "D major",
+   "a": "Gsus4 F C C",
+   "b": "C Eb Bb F",
+   "audio_sha256": "260a4d3af2d19b50efcac6c5acf249909227b58380749c8f965489f4ea95ab8d",
+   "labels_sha256": "1f53266823ac9627d765afe3fb158d45e554e9246a36e4b243f34e60e5384b58"
+  },
+  {
+   "song": "rock_12",
+   "genre": "rock",
+   "meter": "4/4",
+   "bpm": 115.3,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    29,
+    27,
+    34,
+    29
+   ],
+   "key": "G major",
+   "a": "Cadd9 Bb Fsus2 G",
+   "b": "C Eb Bb F",
+   "audio_sha256": "ed95b14350b8f785039ee49ac73133de028dd7207fd85efe070d39597c423307",
+   "labels_sha256": "4c7cd3c98849e711f58c168ee7b847c2e0f2c7492b8255c4fd534f9ed411099c"
+  },
+  {
+   "song": "rock_13",
+   "genre": "rock",
+   "meter": "4/4",
+   "bpm": 134.6,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    30,
+    18,
+    34,
+    29
+   ],
+   "key": "C minor",
+   "a": "Am7 Fsus2 Cadd9 Gsus4",
+   "b": "Am Dm7 F Esus4,E",
+   "audio_sha256": "a0d16c382d7e3319d99f6f89c39faa0cec9361fe0e1f102dfb49c5a5778cd5a8",
+   "labels_sha256": "0846aaa49a24860e64ae537af879016e52d26142f6be5168fd9613133a262bb5"
+  },
+  {
+   "song": "rock_14",
+   "genre": "rock",
+   "meter": "4/4",
+   "bpm": 109.7,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    29,
+    34
+   ],
+   "key": "F minor",
+   "a": "Am Dm7 F Esus4,E",
+   "b": "Am G Dsus2 F",
+   "audio_sha256": "a3fc48cb311e7a2ee5eb07ceeb5e2bbb388299afaaad934c188dec286053a1e5",
+   "labels_sha256": "9054845b12adbdef3598d8647abdeffaa8b90285ff6111c8943aa60a994258fa"
+  },
+  {
+   "song": "rock_15",
+   "genre": "rock",
+   "meter": "4/4",
+   "bpm": 127.6,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    29,
+    27,
+    33
+   ],
+   "key": "A# minor",
+   "a": "Am G Dsus2 F",
+   "b": "Am Dm7 F Esus4,E",
+   "audio_sha256": "eb3369ee8abab4de05b8181bbd24fb06adcf40265d0fa0683dfa64b3a7ce54a2",
+   "labels_sha256": "8a777b82a739281dc987de6f1c32d82b7b3de396b14c1c40a0cb37c2e83b9c09"
+  },
+  {
+   "song": "blues_00",
+   "genre": "blues",
+   "meter": "4/4",
+   "bpm": 67.6,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    26,
+    0,
+    33,
+    22
+   ],
+   "key": "D major",
+   "a": "C7 F7 C7 C7 F7 F7 C7 Am7 Dm7 G7 Cmaj7 G7",
+   "b": "Cmaj7 C7 F7 Fm7 Em7 A7 Dm7 G7",
+   "audio_sha256": "4954a41c3f4368fd36bda72d26d5f9987ba1f44b719ecf776e481139043b3cfb",
+   "labels_sha256": "d2e31f5160b77764a88ece3858c68a64e3da3ccb874ddfdcd74b1f11ce152b07"
+  },
+  {
+   "song": "blues_01",
+   "genre": "blues",
+   "meter": "4/4",
+   "bpm": 83.8,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    27,
+    16,
+    33,
+    65
+   ],
+   "key": "G major",
+   "a": "C7 Em7,A7 Dm7 G7",
+   "b": "C7 Bb7 F7 C7 Gsus4 G7 C7 C7",
+   "audio_sha256": "e6bfc6811806957d5c1c87132d36525e1a1ef2e601352d8c69d2c6e5faca9144",
+   "labels_sha256": "08a36784d85560950d9f603ba7298a67489446855e6369f0b2c7eeb04570853e"
+  },
+  {
+   "song": "blues_02",
+   "genre": "blues",
+   "meter": "4/4",
+   "bpm": 106.6,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    26,
+    0,
+    33
+   ],
+   "key": "C major",
+   "a": "Cmaj7 C7 F7 Fm7 Em7 A7 Dm7 G7",
+   "b": "C7 Bb7 F7 C7 Gsus4 G7 C7 C7",
+   "audio_sha256": "0177f2d501c6549f2322ceccf26f5012ef572414ad38f11a0073b48726cb99a1",
+   "labels_sha256": "1a1d1e80b48bb9eda4129cd7bc816736c935467bf6ea0bd3b66903922c6c56b9"
+  },
+  {
+   "song": "blues_03",
+   "genre": "blues",
+   "meter": "4/4",
+   "bpm": 79.2,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    27,
+    16,
+    32
+   ],
+   "key": "F major",
+   "a": "C7 Bb7 F7 C7 Gsus4 G7 C7 C7",
+   "b": "C7 Em7,A7 Dm7 G7",
+   "audio_sha256": "bd5c85124bbb97afb82d792cf29c942575ef21e33c4aba3023ae0222e4a1a09a",
+   "labels_sha256": "8d3e6fd0b7385efed24be9d6fbde1a196357563cd3f05b5d387a72d507d6dc74"
+  },
+  {
+   "song": "blues_04",
+   "genre": "blues",
+   "meter": "4/4",
+   "bpm": 100.5,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    26,
+    0,
+    33,
+    22
+   ],
+   "key": "A# minor",
+   "a": "Am7 Dm7 Am7 Am7 Dm7 Dm7 Am7 Fmaj7 Bdim E7 Am7 E7",
+   "b": "Am7 C7 Dm7 E7",
+   "audio_sha256": "bf3f9208a843ed6cde9a52c2586b9e3d28c663a531153d29e08f260aa418faa2",
+   "labels_sha256": "f8114b5f813467d00e1896da960d0811d7a07a8c60084434cb6c93dd53b3c1b3"
+  },
+  {
+   "song": "blues_05",
+   "genre": "blues",
+   "meter": "4/4",
+   "bpm": 74.2,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    27,
+    16,
+    32,
+    22
+   ],
+   "key": "D# minor",
+   "a": "Am7 Am7 Fmaj7 E7",
+   "b": "Am7 Dm7 Am7 Am7 Dm7 Dm7 Am7 Fmaj7 Bdim E7 Am7 E7",
+   "audio_sha256": "928a1671ca3db4d2d3e6eaf128e0a8762bbc084ef013144f10e045038846f1f2",
+   "labels_sha256": "02462faebb09e2665cc353387ac325c93a1f15f5abcb13a1a7511c8904c5f4c0"
+  },
+  {
+   "song": "blues_06",
+   "genre": "blues",
+   "meter": "4/4",
+   "bpm": 93.7,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    26,
+    0,
+    33
+   ],
+   "key": "G# minor",
+   "a": "Am7 C7 Dm7 E7",
+   "b": "Am7 Dm7 Am7 Am7 Dm7 Dm7 Am7 Fmaj7 Bdim E7 Am7 E7",
+   "audio_sha256": "35f920ec6349e15fcf003159b657d3377e09853291c7d0e410a05e151763f086",
+   "labels_sha256": "be4f59419268dbd339486b86f98bc8b04a8becae739077fa08a6be586753e78e"
+  },
+  {
+   "song": "blues_07",
+   "genre": "blues",
+   "meter": "4/4",
+   "bpm": 70.0,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    27,
+    16,
+    33
+   ],
+   "key": "C# major",
+   "a": "C7 F7 C7 C7 F7 F7 C7 Am7 Dm7 G7 Cmaj7 G7",
+   "b": "C7 Em7,A7 Dm7 G7",
+   "audio_sha256": "2b0df1a896e7de216d3d9b6e5b44dd8a19ad8068f41ee06ec6a1c198a3466378",
+   "labels_sha256": "766ef5effd856e40ddf417ce0b4657820eb769cd4d605376289fe3507c24fb0c"
+  },
+  {
+   "song": "blues_08",
+   "genre": "blues",
+   "meter": "4/4",
+   "bpm": 88.1,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    26,
+    0,
+    32,
+    65
+   ],
+   "key": "F# major",
+   "a": "C7 Em7,A7 Dm7 G7",
+   "b": "C7 F7 C7 C7 F7 F7 C7 Am7 Dm7 G7 Cmaj7 G7",
+   "audio_sha256": "68ef6c263f5a20a4f10436bf1337d1779aa0ab411e887755b7c7fc4fd7503c83",
+   "labels_sha256": "9e673ad7ebee8addd4bd143964c4d8fb88d01f7e0ce05dc54c1ff9698162a052"
+  },
+  {
+   "song": "blues_09",
+   "genre": "blues",
+   "meter": "4/4",
+   "bpm": 109.3,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    27,
+    16,
+    32,
+    65
+   ],
+   "key": "B major",
+   "a": "Cmaj7 C7 F7 Fm7 Em7 A7 Dm7 G7",
+   "b": "C7 Em7,A7 Dm7 G7",
+   "audio_sha256": "e52bc50c18ee0c5667c7e4127236941cadb25a08635e912590ce9befcced4d40",
+   "labels_sha256": "1d4b8d91ff00c7765cbaab6dbd23cad2504c2573625e2c9585909db015913731"
+  },
+  {
+   "song": "blues_10",
+   "genre": "blues",
+   "meter": "4/4",
+   "bpm": 82.0,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    26,
+    0,
+    32
+   ],
+   "key": "E major",
+   "a": "C7 Bb7 F7 C7 Gsus4 G7 C7 C7",
+   "b": "C7 Em7,A7 Dm7 G7",
+   "audio_sha256": "b6c1a3fd9839411175166180a163bebc9fe594fecb69c9d765c3e88b977f154d",
+   "labels_sha256": "09906a61929f28384a485ac0b74eda856d3a7cbaaa338ec65c7748ee96493e27"
+  },
+  {
+   "song": "blues_11",
+   "genre": "blues",
+   "meter": "4/4",
+   "bpm": 102.8,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    27,
+    16,
+    33
+   ],
+   "key": "A minor",
+   "a": "Am7 Dm7 Am7 Am7 Dm7 Dm7 Am7 Fmaj7 Bdim E7 Am7 E7",
+   "b": "Am7 C7 Dm7 E7",
+   "audio_sha256": "6f93c2cce8c8c0f449411911e8f0519799ba5d601806851338d3540c1aea9692",
+   "labels_sha256": "da31688a05eb7cc73a05b77f56aab5ed1e4f0c6f83ff80269a72904f942863c1"
+  },
+  {
+   "song": "blues_12",
+   "genre": "blues",
+   "meter": "4/4",
+   "bpm": 77.1,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    26,
+    0,
+    32,
+    65
+   ],
+   "key": "D minor",
+   "a": "Am7 Am7 Fmaj7 E7",
+   "b": "Am7 Dm7 Am7 Am7 Dm7 Dm7 Am7 Fmaj7 Bdim E7 Am7 E7",
+   "audio_sha256": "58ffa904e1aaec14b985b499a56ed77d50e1b54b25cc4d99538ab47b0d49fadd",
+   "labels_sha256": "9c902b8cfee94157bc5a154188aa3235138c521bf91466a1d31954d918aa0f53"
+  },
+  {
+   "song": "blues_13",
+   "genre": "blues",
+   "meter": "4/4",
+   "bpm": 96.5,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    27,
+    16,
+    32,
+    65
+   ],
+   "key": "G minor",
+   "a": "Am7 C7 Dm7 E7",
+   "b": "Am7 Dm7 Am7 Am7 Dm7 Dm7 Am7 Fmaj7 Bdim E7 Am7 E7",
+   "audio_sha256": "d57acb05bfeb9c1af6af97bb0c506a3f4f3142b3834091176e737dd61e6b1ac2",
+   "labels_sha256": "ee7afb8b3bc55c20989bc906719cc208f74cc8730755872ca1769639e5d1b70d"
+  },
+  {
+   "song": "blues_14",
+   "genre": "blues",
+   "meter": "4/4",
+   "bpm": 72.2,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    26,
+    0,
+    32
+   ],
+   "key": "C major",
+   "a": "C7 F7 C7 C7 F7 F7 C7 Am7 Dm7 G7 Cmaj7 G7",
+   "b": "C7 Em7,A7 Dm7 G7",
+   "audio_sha256": "a4255327fbc4d71d44eb4f8e2555fee3082faff3084c7e9b58329dbd74530852",
+   "labels_sha256": "0b1fbaa6d803a47c7d51196aeb380085099a500e157d32d1c344b9e2e6e4e6ee"
+  },
+  {
+   "song": "blues_15",
+   "genre": "blues",
+   "meter": "4/4",
+   "bpm": 89.7,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    27,
+    16,
+    32
+   ],
+   "key": "F major",
+   "a": "C7 Em7,A7 Dm7 G7",
+   "b": "Cmaj7 C7 F7 Fm7 Em7 A7 Dm7 G7",
+   "audio_sha256": "fa5870a3f7ff374d9285ee47135f33136f7783566e542597a33e3622d326110b",
+   "labels_sha256": "30cf572e3a10e202a00abaddf555f431e97940c2720adb037ec5ea1cc810e39e"
+  },
+  {
+   "song": "jazz_00",
+   "genre": "jazz",
+   "meter": "4/4",
+   "bpm": 97.2,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    0,
+    32,
+    56
+   ],
+   "key": "A major",
+   "a": "Dm7 G7 Cmaj7 Am7 Fmaj7 Em7,A7 Dm7,G7 Cmaj7",
+   "b": "Cmaj7 Gm7,C7 Fmaj7 Bb7",
+   "audio_sha256": "7793de1ee703e5dfb46b446a373a50eb14e2b1af810c9efa44863617529a3cbe",
+   "labels_sha256": "085f6d4c2137c4cef75cfd43edef9f47a6ad51f27756dcb6d31276ccdd657fc9"
+  },
+  {
+   "song": "jazz_01",
+   "genre": "jazz",
+   "meter": "4/4",
+   "bpm": 136.8,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    26,
+    32,
+    11
+   ],
+   "key": "D major",
+   "a": "Fmaj7 Fm7 Em7 A7 Dm7 G7 Cmaj7 Cmaj7",
+   "b": "Em7 Am7 Dm7 Gsus4,G7",
+   "audio_sha256": "caf116e5a0363d33cbd8ab74a02e98b81435c060e81eb7a41a485c7dde773a61",
+   "labels_sha256": "59c5edd4b33a3554a69b7a257205e1f4fc450ca0dfaaf1dc82ac30a299ecf1d4"
+  },
+  {
+   "song": "jazz_02",
+   "genre": "jazz",
+   "meter": "4/4",
+   "bpm": 192.8,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    4,
+    26,
+    32
+   ],
+   "key": "G major",
+   "a": "Cmaj7 Ebdim Dm7 G7",
+   "b": "Em7 Am7 Dm7 Gsus4,G7",
+   "audio_sha256": "b4491389b8caa60d96e50bd628fa3ddd8ad1969ac5dafc19a2f363b59bab534e",
+   "labels_sha256": "0f68ffefa49a86344425faa8a3b04abe20f4fa1fac8f3d972f0424f01f5be7ed"
+  },
+  {
+   "song": "jazz_03",
+   "genre": "jazz",
+   "meter": "4/4",
+   "bpm": 125.8,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    0,
+    32
+   ],
+   "key": "C major",
+   "a": "Cmaj7 Gm7,C7 Fmaj7 Bb7",
+   "b": "Dm7 G7 Cmaj7 Am7 Fmaj7 Em7,A7 Dm7,G7 Cmaj7",
+   "audio_sha256": "28c4a961d439cfb198308b2e730c3a5301ddf05db76cb4ed16214df73c17104d",
+   "labels_sha256": "0c9e338bce7edb8097131da33eafe827eb2025d317aa707ceb349e24f6e87a04"
+  },
+  {
+   "song": "jazz_04",
+   "genre": "jazz",
+   "meter": "4/4",
+   "bpm": 173.6,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    26,
+    32,
+    56
+   ],
+   "key": "F major",
+   "a": "Em7 Am7 Dm7 Gsus4,G7",
+   "b": "Dm7 G7 Cmaj7 Am7 Fmaj7 Em7,A7 Dm7,G7 Cmaj7",
+   "audio_sha256": "3c77dabac5944c5b8ed73a5f068b4d9013cbe8884b28aa1ee44b1fbeee1b9a46",
+   "labels_sha256": "0fa2b3ec019beae352de2efce912bea8a627d15175fe2b7536cb91b2ad212cc7"
+  },
+  {
+   "song": "jazz_05",
+   "genre": "jazz",
+   "meter": "4/4",
+   "bpm": 113.2,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    4,
+    26,
+    32,
+    56
+   ],
+   "key": "A# minor",
+   "a": "Am7 F7 Bdim E7",
+   "b": "Am7 Gm7,C7 Fmaj7 E7",
+   "audio_sha256": "507ede82e157e6a2ea05cd0b4fb950da8634036a408bc239225228908b66aa53",
+   "labels_sha256": "dc9223dc9c2f1b6d01059aa25ed62fb74cdb4906d860306e43cd8e428f8a692d"
+  },
+  {
+   "song": "jazz_06",
+   "genre": "jazz",
+   "meter": "4/4",
+   "bpm": 160.8,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    0,
+    32
+   ],
+   "key": "D# minor",
+   "a": "Dm7 G7 Cmaj7 Fmaj7 Bdim E7 Am7 A7",
+   "b": "Am7 F7 Bdim E7",
+   "audio_sha256": "099a85af990185340bcbcd435db481a2240e381560d11ab0e6c770b651bb5085",
+   "labels_sha256": "cabc4f7300bcdb9add5ac470f71fd2478de03aa2a6e856e880cc7211313fcb80"
+  },
+  {
+   "song": "jazz_07",
+   "genre": "jazz",
+   "meter": "4/4",
+   "bpm": 101.8,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    26,
+    32
+   ],
+   "key": "G# minor",
+   "a": "Am7 Gm7,C7 Fmaj7 E7",
+   "b": "Am7 F7 Bdim E7",
+   "audio_sha256": "62bc73bfb29c8ba34d6668d96fed853498d48b6509cd66b152665f81002a9135",
+   "labels_sha256": "8017bcc3bb8d97423f047a21c17a8be5a1ef3fed7daf88d201298dcf5bc33765"
+  },
+  {
+   "song": "jazz_08",
+   "genre": "jazz",
+   "meter": "4/4",
+   "bpm": 143.3,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    4,
+    26,
+    32,
+    66
+   ],
+   "key": "C# major",
+   "a": "Dm7 G7 Cmaj7 Am7 Fmaj7 Em7,A7 Dm7,G7 Cmaj7",
+   "b": "Fmaj7 Fm7 Em7 A7 Dm7 G7 Cmaj7 Cmaj7",
+   "audio_sha256": "e7d4999e02aaeb20b20f41aeac91130d5604f591c66a88b3b2f82cd3a41424dc",
+   "labels_sha256": "94c9b0bcabba409fd694986dc24d61fe9e8efe04cebaea4dd7c4ceaf43d9b4d4"
+  },
+  {
+   "song": "jazz_09",
+   "genre": "jazz",
+   "meter": "4/4",
+   "bpm": 200.7,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    0,
+    32,
+    11
+   ],
+   "key": "F# major",
+   "a": "Fmaj7 Fm7 Em7 A7 Dm7 G7 Cmaj7 Cmaj7",
+   "b": "Cmaj7 Ebdim Dm7 G7",
+   "audio_sha256": "70f00fdff17a69314c602f6f3cbf43d3df93890c2618daa705fed10fb5c1a10a",
+   "labels_sha256": "29f12955fdde532e8fcf3b7256622dc69101c4b1a97f98bdca01b768ee6d701f"
+  },
+  {
+   "song": "jazz_10",
+   "genre": "jazz",
+   "meter": "4/4",
+   "bpm": 129.7,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    26,
+    32
+   ],
+   "key": "B major",
+   "a": "Cmaj7 Ebdim Dm7 G7",
+   "b": "Fmaj7 Fm7 Em7 A7 Dm7 G7 Cmaj7 Cmaj7",
+   "audio_sha256": "8abe56ce1619f0af1327a19b93f177b40e57c6f18dd62d45fa89c1f94aa0627c",
+   "labels_sha256": "a590701bc264daea16318184d449792bc24e34ee14c3227ac4f6bd89835258b8"
+  },
+  {
+   "song": "jazz_11",
+   "genre": "jazz",
+   "meter": "4/4",
+   "bpm": 183.4,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    4,
+    26,
+    32
+   ],
+   "key": "E major",
+   "a": "Cmaj7 Gm7,C7 Fmaj7 Bb7",
+   "b": "Fmaj7 Fm7 Em7 A7 Dm7 G7 Cmaj7 Cmaj7",
+   "audio_sha256": "c9afc5d24f1fc8b861379910f926648d0f1b1b920b6266de43222f3884681d8f",
+   "labels_sha256": "506459dd3782f1d37ef643f7fee8eaea464a0b846a68e545f8103993f543ec83"
+  },
+  {
+   "song": "jazz_12",
+   "genre": "jazz",
+   "meter": "4/4",
+   "bpm": 121.1,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    0,
+    32,
+    56
+   ],
+   "key": "A major",
+   "a": "Em7 Am7 Dm7 Gsus4,G7",
+   "b": "Cmaj7 Gm7,C7 Fmaj7 Bb7",
+   "audio_sha256": "14bcb5e0326ddeae6ba350f3d7838be03859562f7791980bae0f304a9ab5ad0a",
+   "labels_sha256": "d8d4dae9c9c7246871a4edba576863bc09256adae928c34609e2dbce9c8fd5a7"
+  },
+  {
+   "song": "jazz_13",
+   "genre": "jazz",
+   "meter": "4/4",
+   "bpm": 167.2,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    26,
+    32,
+    66
+   ],
+   "key": "D minor",
+   "a": "Am7 F7 Bdim E7",
+   "b": "Dm7 G7 Cmaj7 Fmaj7 Bdim E7 Am7 A7",
+   "audio_sha256": "e4556f72e54d11eb4d2c4eb98c25257ff8d7413d71575840626417e8c1df90fa",
+   "labels_sha256": "fc659240b6b4cbb45a1f752d382fe245452c2523c51de26be13e9feaf828f005"
+  },
+  {
+   "song": "jazz_14",
+   "genre": "jazz",
+   "meter": "4/4",
+   "bpm": 108.8,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    4,
+    26,
+    32
+   ],
+   "key": "G minor",
+   "a": "Dm7 G7 Cmaj7 Fmaj7 Bdim E7 Am7 A7",
+   "b": "Am7 F7 Bdim E7",
+   "audio_sha256": "6308484369df2aa3fa470716d408f3c211a33f4d1d87dde95bca0572e0276722",
+   "labels_sha256": "95d596f4ea55a7a19c5d0c15f93e758ae7dc3998d33855e555c767ca52e84ff0"
+  },
+  {
+   "song": "jazz_15",
+   "genre": "jazz",
+   "meter": "4/4",
+   "bpm": 152.8,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    0,
+    32
+   ],
+   "key": "C minor",
+   "a": "Am7 Gm7,C7 Fmaj7 E7",
+   "b": "Am7 F7 Bdim E7",
+   "audio_sha256": "1fa641841f920108d126c1e5c54a1c977b0327b4680e640c31621127da8c7a84",
+   "labels_sha256": "374d8660645a7fefd85454d57948ffda35a66369cb7360085c303fc473eb1f4f"
+  },
+  {
+   "song": "bossa_samba_00",
+   "genre": "bossa_samba",
+   "meter": "4/4",
+   "bpm": 110.0,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    24,
+    32,
+    73
+   ],
+   "key": "E major",
+   "a": "Cmaj7 D7 Dm7 G7",
+   "b": "Cmaj7 C#dim Dm7 G7 Em7 A7 Dm7 G7",
+   "audio_sha256": "445ae9c59ac6f3fd34517a410610e15a8df75a297ab4bb0e57233333f2a1eaef",
+   "labels_sha256": "154f41194ebae8811c7dcf97908919fefae37d93e0af5a6685cf1d5125430384"
+  },
+  {
+   "song": "bossa_samba_01",
+   "genre": "bossa_samba",
+   "meter": "4/4",
+   "bpm": 136.4,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    24,
+    0,
+    32,
+    11
+   ],
+   "key": "A major",
+   "a": "Cmaj7 C#dim Dm7 G7 Em7 A7 Dm7 G7",
+   "b": "Cmaj7 D7 Dm7 G7",
+   "audio_sha256": "ecd2560711ba310005a84219e3798a88b4b1ea755250ea225db8c32c65e79fe4",
+   "labels_sha256": "5c7a2724e58940c876463941fc1f3b95ec58379a142d7e135d702e39f7598f21"
+  },
+  {
+   "song": "bossa_samba_02",
+   "genre": "bossa_samba",
+   "meter": "4/4",
+   "bpm": 168.0,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    24,
+    4,
+    32
+   ],
+   "key": "D major",
+   "a": "Fmaj7 Bb7 Em7 Am7",
+   "b": "Cmaj7 Fm7 Cmaj7 Fm7,Bb7",
+   "audio_sha256": "a0f144cdf4167c6b0db796a468014e16ae0f62b6ef2a3de45a372c135837563b",
+   "labels_sha256": "939dbad324fc1124cde878999af013e17fdd325cffef868bd41c91e828e5af79"
+  },
+  {
+   "song": "bossa_samba_03",
+   "genre": "bossa_samba",
+   "meter": "4/4",
+   "bpm": 127.7,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    24,
+    32
+   ],
+   "key": "G major",
+   "a": "Cmaj7 Fm7 Cmaj7 Fm7,Bb7",
+   "b": "Dm7 Gsus4 Cmaj7 Am7",
+   "audio_sha256": "f72c3d93df7bf8cc91a6e92e94d0342332bd13410c7c62ae83f4e1b5de8362f2",
+   "labels_sha256": "e51ad5254128f71f13976ebc0f4c9f1cc4edd9ec9d5d60f249f047b1e5daad44"
+  },
+  {
+   "song": "bossa_samba_04",
+   "genre": "bossa_samba",
+   "meter": "4/4",
+   "bpm": 159.6,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    24,
+    0,
+    32,
+    11
+   ],
+   "key": "C major",
+   "a": "Dm7 Gsus4 Cmaj7 Am7",
+   "b": "Cmaj7 C#dim Dm7 G7 Em7 A7 Dm7 G7",
+   "audio_sha256": "b18e5934f5b1be2e15fce1e4d34a60657218dd888dec4efa1c598b9f3a52bb66",
+   "labels_sha256": "cbd0a21fcfefd75020d534b6faf97b6b22e3f7bde8d31caf8621df46dc4688dc"
+  },
+  {
+   "song": "bossa_samba_05",
+   "genre": "bossa_samba",
+   "meter": "4/4",
+   "bpm": 121.3,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    24,
+    4,
+    32,
+    65
+   ],
+   "key": "F minor",
+   "a": "Am7 Bdim,E7 Am7 Dm7",
+   "b": "Am7 Dm7 Fmaj7 E7",
+   "audio_sha256": "e76ff1823e9a3cecf521a706e03850916e5728ccc254cd4fec2ce2e0fd4f6785",
+   "labels_sha256": "b11724897b73837f7c0dace9931ba8631fbb823304173bf8cf1a34985f541123"
+  },
+  {
+   "song": "bossa_samba_06",
+   "genre": "bossa_samba",
+   "meter": "4/4",
+   "bpm": 147.6,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    24,
+    32
+   ],
+   "key": "A# minor",
+   "a": "Am7 Dm7 Fmaj7 E7",
+   "b": "Dm7 G7 Cmaj7 Bdim,E7",
+   "audio_sha256": "3c880468c4321b605a8c88eee50ff0cc712353eae71cc332b236a0a3fc1a4583",
+   "labels_sha256": "5e46364d75846d3e09f05185337a27e9dab98b843a3e059c53e619e6a9516664"
+  },
+  {
+   "song": "bossa_samba_07",
+   "genre": "bossa_samba",
+   "meter": "4/4",
+   "bpm": 113.1,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    24,
+    0,
+    32
+   ],
+   "key": "D# minor",
+   "a": "Dm7 G7 Cmaj7 Bdim,E7",
+   "b": "Am7 Bdim,E7 Am7 Dm7",
+   "audio_sha256": "047095059d3eac87ab1a75c3512d6f4b1a387f7882b6ddaa17360be28e7151e7",
+   "labels_sha256": "e59e91d9b20e22f9ea7075e1d550ee89f09956dca1f7a2dbe3450059c7e0118b"
+  },
+  {
+   "song": "bossa_samba_08",
+   "genre": "bossa_samba",
+   "meter": "4/4",
+   "bpm": 139.0,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    24,
+    4,
+    32,
+    11
+   ],
+   "key": "G# major",
+   "a": "Cmaj7 D7 Dm7 G7",
+   "b": "Fmaj7 Bb7 Em7 Am7",
+   "audio_sha256": "78b57ec56bc6a7bd835c928bcee3b602a9c63c134c05757cff3b637ea31f30f4",
+   "labels_sha256": "951747d72f93269b2539ea071cb0dc52c8257659b428d5648bb0e6a170521bfc"
+  },
+  {
+   "song": "bossa_samba_09",
+   "genre": "bossa_samba",
+   "meter": "4/4",
+   "bpm": 172.9,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    24,
+    32,
+    65
+   ],
+   "key": "C# major",
+   "a": "Cmaj7 C#dim Dm7 G7 Em7 A7 Dm7 G7",
+   "b": "Cmaj7 Fm7 Cmaj7 Fm7,Bb7",
+   "audio_sha256": "c8650f7e2d952b79b852435489631bc9276405acda00762cd154bedc6687f64f",
+   "labels_sha256": "3d2244f5b539e5f97604e2ff5f800d9a339584dd5dfcf6c7ea4267445ab4b3c6"
+  },
+  {
+   "song": "bossa_samba_10",
+   "genre": "bossa_samba",
+   "meter": "4/4",
+   "bpm": 132.6,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    24,
+    0,
+    32
+   ],
+   "key": "F# major",
+   "a": "Fmaj7 Bb7 Em7 Am7",
+   "b": "Cmaj7 D7 Dm7 G7",
+   "audio_sha256": "7f68b4a55edbab557731528626432c702010949b79ac4c62c2bff8032357faa7",
+   "labels_sha256": "1df4d5e46c362428f69a96238b3252273cb36a4ffdabad373d11895dc5244a37"
+  },
+  {
+   "song": "bossa_samba_11",
+   "genre": "bossa_samba",
+   "meter": "4/4",
+   "bpm": 164.2,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    24,
+    4,
+    32
+   ],
+   "key": "B major",
+   "a": "Cmaj7 Fm7 Cmaj7 Fm7,Bb7",
+   "b": "Cmaj7 C#dim Dm7 G7 Em7 A7 Dm7 G7",
+   "audio_sha256": "3e631dfe52e8d601364778141f41aceaf3e59eaf2bee3425d35e4cb8e5d91a65",
+   "labels_sha256": "2d9dbfd9df64deb6c6fec346716ea94925db8198fcc9842d772824b3f23c984a"
+  },
+  {
+   "song": "bossa_samba_12",
+   "genre": "bossa_samba",
+   "meter": "4/4",
+   "bpm": 124.8,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    24,
+    32,
+    65
+   ],
+   "key": "E major",
+   "a": "Dm7 Gsus4 Cmaj7 Am7",
+   "b": "Cmaj7 D7 Dm7 G7",
+   "audio_sha256": "fb822fbd9ba4bf125fbb034cdcb0ed850d5265e12c92485a072fd8efd59280d4",
+   "labels_sha256": "ed3758344130cc273a2e4a694dcaca34989672bfc529786925123517e3a29f16"
+  },
+  {
+   "song": "bossa_samba_13",
+   "genre": "bossa_samba",
+   "meter": "4/4",
+   "bpm": 152.8,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    24,
+    0,
+    32,
+    11
+   ],
+   "key": "A minor",
+   "a": "Am7 Bdim,E7 Am7 Dm7",
+   "b": "Am7 Dm7 Fmaj7 E7",
+   "audio_sha256": "9fc3f435c28388f9c090404cdefd6e4a62c3268cabbd9af3391db329fc8e4723",
+   "labels_sha256": "faa51e7c2fb1647abc10ea8a81e71d8c3c49875f5460c86ec51709c2d6c8b60c"
+  },
+  {
+   "song": "bossa_samba_14",
+   "genre": "bossa_samba",
+   "meter": "4/4",
+   "bpm": 116.4,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    24,
+    4,
+    32
+   ],
+   "key": "D minor",
+   "a": "Am7 Dm7 Fmaj7 E7",
+   "b": "Dm7 G7 Cmaj7 Bdim,E7",
+   "audio_sha256": "e249cdc7add9fc4568cf330dc9f806005c92821429961593499c10f1f1e23a52",
+   "labels_sha256": "51758f353b70ab97a3a406b4408c5b73befa17fc70787a73dcaaccd2d5f71897"
+  },
+  {
+   "song": "bossa_samba_15",
+   "genre": "bossa_samba",
+   "meter": "4/4",
+   "bpm": 145.4,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    24,
+    32
+   ],
+   "key": "G minor",
+   "a": "Dm7 G7 Cmaj7 Bdim,E7",
+   "b": "Am7 Dm7 Fmaj7 E7",
+   "audio_sha256": "34e323ccb3cb55d85ade1267c171d69a66305884c0029befabab580bb61ef946",
+   "labels_sha256": "2e50afef0ab0d910930c932a9ca13830fe69f7f2168d8cde3fc0c4dc8a0f7e02"
+  },
+  {
+   "song": "reggae_00",
+   "genre": "reggae",
+   "meter": "4/4",
+   "bpm": 66.4,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    27,
+    16,
+    33,
+    65
+   ],
+   "key": "B major",
+   "a": "Cmaj7 Dm7",
+   "b": "C Em7 F Dm7",
+   "audio_sha256": "0994d83f08a06e126f45511111ce54f0ea9a0eccdf763976b1ae4ad2df8725e7",
+   "labels_sha256": "7fe6882e0835f0bb167a19ee22f929b9c9778f674eb59c5f7009de07639e347b"
+  },
+  {
+   "song": "reggae_01",
+   "genre": "reggae",
+   "meter": "4/4",
+   "bpm": 76.5,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    28,
+    18,
+    33,
+    56
+   ],
+   "key": "E major",
+   "a": "C F Gsus4 G",
+   "b": "Fmaj7 Em7 Dm7 C",
+   "audio_sha256": "7837d633262632083809f16b7dacdb56c0516dc01ec0c35ec9f6d399ef40031e",
+   "labels_sha256": "8ab3a2dfe8530c0f34b15a25b4398862c27fa66f40a70f9b75121a6fbd16cb46"
+  },
+  {
+   "song": "reggae_02",
+   "genre": "reggae",
+   "meter": "4/4",
+   "bpm": 87.9,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    0,
+    27,
+    33
+   ],
+   "key": "A major",
+   "a": "Cadd9 Am7 Fmaj7 Gsus4",
+   "b": "C Em7 F Dm7",
+   "audio_sha256": "9b7cef6966c47c338d23a68e949ab4d98fa46f71f7d345a481f482a954d51a54",
+   "labels_sha256": "cd01b7524c64549754674e8c74551a8c9ad8879c3c2db90791a4b0c1648812f7"
+  },
+  {
+   "song": "reggae_03",
+   "genre": "reggae",
+   "meter": "4/4",
+   "bpm": 73.0,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    27,
+    16,
+    33
+   ],
+   "key": "D major",
+   "a": "C Em7 F Dm7",
+   "b": "Cmaj7 Dm7",
+   "audio_sha256": "3ec76b3728ff55cbaa3fd5ceb7fe90d64353156dc3ec8f1a0a0cd2b7f3c9c06a",
+   "labels_sha256": "fb6896fcfa6e240594f08cd24646b6d76eb59099c9de007b781f47c12231e3f4"
+  },
+  {
+   "song": "reggae_04",
+   "genre": "reggae",
+   "meter": "4/4",
+   "bpm": 83.6,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    28,
+    18,
+    33,
+    65
+   ],
+   "key": "G major",
+   "a": "Fmaj7 Em7 Dm7 C",
+   "b": "Cmaj7 Dm7",
+   "audio_sha256": "ce5204b599d6980472d33655660bbb689f7702ff7d8531206cc57f0626c81657",
+   "labels_sha256": "86594a42c75083bce8057ebf4ca7750d62703e5daff65adf5ca56cf1120648f5"
+  },
+  {
+   "song": "reggae_05",
+   "genre": "reggae",
+   "meter": "4/4",
+   "bpm": 70.8,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    0,
+    27,
+    33,
+    65
+   ],
+   "key": "C minor",
+   "a": "Am7 Dm7 Em7 Dm7",
+   "b": "Am7 G Fmaj7 G",
+   "audio_sha256": "bd67eaf43ca0288898abadf0259a0a850748b1b3b9405ad7efb16beb41e5b10a",
+   "labels_sha256": "97fc85c89174fd4505dc8c994e34ae94e159e8a10da587030fd12d6d1e522c49"
+  },
+  {
+   "song": "reggae_06",
+   "genre": "reggae",
+   "meter": "4/4",
+   "bpm": 81.0,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    27,
+    16,
+    33
+   ],
+   "key": "F minor",
+   "a": "Am7 G Fmaj7 G",
+   "b": "Dm7 Am7 Dm7 E7",
+   "audio_sha256": "7859929703cc0f51fc597085f642ab8fedf864701c427ef5e47ef8181d2afeac",
+   "labels_sha256": "75d7341ecb45972895aa1af823f67b616ea4dcdc7dc1123f969a5edc6f477a49"
+  },
+  {
+   "song": "reggae_07",
+   "genre": "reggae",
+   "meter": "4/4",
+   "bpm": 68.3,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    28,
+    18,
+    33
+   ],
+   "key": "A# minor",
+   "a": "Dm7 Am7 Dm7 E7",
+   "b": "Am7 Dm7 Em7 Dm7",
+   "audio_sha256": "57b37cfad86a6f0a9d1dcefbae0722a1c85928dbd15a2a5efe83d74d9f64cf84",
+   "labels_sha256": "00061c8d55d366e41aa15720d888bfaaa3d0b4b1b6831abf76358e0ab9bed821"
+  },
+  {
+   "song": "reggae_08",
+   "genre": "reggae",
+   "meter": "4/4",
+   "bpm": 77.7,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    0,
+    27,
+    33,
+    56
+   ],
+   "key": "D# major",
+   "a": "Cmaj7 Dm7",
+   "b": "Cadd9 Am7 Fmaj7 Gsus4",
+   "audio_sha256": "5d8790cd8a88495f3cf0fc766ccfd3878c1834cb91112020fce253c3736c8711",
+   "labels_sha256": "6603354687e2fee19b6ce1ad7cfd5cc3a20b295d861bb9b6ee16e23b15c5fd97"
+  },
+  {
+   "song": "reggae_09",
+   "genre": "reggae",
+   "meter": "4/4",
+   "bpm": 89.2,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    27,
+    16,
+    33,
+    56
+   ],
+   "key": "G# major",
+   "a": "C F Gsus4 G",
+   "b": "Cmaj7 Dm7",
+   "audio_sha256": "d91f6ae095b201cd72a1f5242cb3376a95ced14a6cfcb1841b31491a7486d6da",
+   "labels_sha256": "ec252372554687d5a5dac2d619941e12904da5cb7711a45d0beb71b886a29558"
+  },
+  {
+   "song": "reggae_10",
+   "genre": "reggae",
+   "meter": "4/4",
+   "bpm": 75.2,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    28,
+    18,
+    33
+   ],
+   "key": "C# major",
+   "a": "Cadd9 Am7 Fmaj7 Gsus4",
+   "b": "C F Gsus4 G",
+   "audio_sha256": "6c068588eddc9fe117a4fae16e473d8177239bb31267b421ac82121e70af608a",
+   "labels_sha256": "d15621c64a47a8dc35c5c55c3ced1f4add1f70be527441525f9abc4905c8d6e9"
+  },
+  {
+   "song": "reggae_11",
+   "genre": "reggae",
+   "meter": "4/4",
+   "bpm": 86.0,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    0,
+    27,
+    33
+   ],
+   "key": "F# major",
+   "a": "C Em7 F Dm7",
+   "b": "Cadd9 Am7 Fmaj7 Gsus4",
+   "audio_sha256": "764aa6a8bfbc281a9d1dc41c5db5f851bfb59f6a51bdd7ad8f75b24feaa92672",
+   "labels_sha256": "2bbd22d6d997220aa073126657dab766b318cd939dbcc94214495e11c48c28ca"
+  },
+  {
+   "song": "reggae_12",
+   "genre": "reggae",
+   "meter": "4/4",
+   "bpm": 72.1,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    27,
+    16,
+    33,
+    56
+   ],
+   "key": "B major",
+   "a": "Fmaj7 Em7 Dm7 C",
+   "b": "Cmaj7 Dm7",
+   "audio_sha256": "4cb5747268ac9af34d885d31af85ad12fad3500b8020095a744e2f024cbd64d7",
+   "labels_sha256": "22e17420b074bd116ad0d42dfafad9973f8a2ebd6f0473d548d3e564018e2f0c"
+  },
+  {
+   "song": "reggae_13",
+   "genre": "reggae",
+   "meter": "4/4",
+   "bpm": 82.3,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    28,
+    18,
+    33,
+    65
+   ],
+   "key": "E minor",
+   "a": "Am7 Dm7 Em7 Dm7",
+   "b": "Dm7 Am7 Dm7 E7",
+   "audio_sha256": "e5d3ac5522618877e4fa1c7e8b58e82dd8c8d8162a002fe365d171e8bd0b35ba",
+   "labels_sha256": "9099944eff0c285e8af355658723a836c335ce3da747a9328c4f089db22ccea1"
+  },
+  {
+   "song": "reggae_14",
+   "genre": "reggae",
+   "meter": "4/4",
+   "bpm": 69.1,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    0,
+    27,
+    33
+   ],
+   "key": "A minor",
+   "a": "Am7 G Fmaj7 G",
+   "b": "Am7 Dm7 Em7 Dm7",
+   "audio_sha256": "a93108fb2908e520cac045be75e795d4fda6994ae23292141ed0dc5d6c7fa0b3",
+   "labels_sha256": "be74032e4bd38a8042c255e1424d7772914365d82f75bdc1410bceacf77eb78f"
+  },
+  {
+   "song": "reggae_15",
+   "genre": "reggae",
+   "meter": "4/4",
+   "bpm": 79.0,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    27,
+    16,
+    33
+   ],
+   "key": "D minor",
+   "a": "Dm7 Am7 Dm7 E7",
+   "b": "Am7 Dm7 Em7 Dm7",
+   "audio_sha256": "3b3e0a2c69f37e18ddb630498c7cd36c3dd2dbd6b6a754f89d6bdeb56dd43eb3",
+   "labels_sha256": "25465dbc4126951b79603cf53c955d330e69346aef3849bf58c4a51fbc6f98b5"
+  },
+  {
+   "song": "gospel_rnb_00",
+   "genre": "gospel_rnb",
+   "meter": "4/4",
+   "bpm": 58.7,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    4,
+    16,
+    36,
+    65
+   ],
+   "key": "F# major",
+   "a": "Cmaj7 Em7 Fmaj7 Gsus4,G7",
+   "b": "C C7 Fmaj7 Fm7",
+   "audio_sha256": "699d4e277d93814c8b6fd8fc86f56fd938dcd9fe4106af7044e353fa33411a8d",
+   "labels_sha256": "fe629066a75ce38ac2668b64be33ca5096ee826387bfed9c3dea041e2c69d639"
+  },
+  {
+   "song": "gospel_rnb_01",
+   "genre": "gospel_rnb",
+   "meter": "4/4",
+   "bpm": 73.6,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    0,
+    18,
+    36,
+    52
+   ],
+   "key": "B major",
+   "a": "Fmaj7 Em7,A7 Dm7 Gsus4",
+   "b": "Fadd9 G/B,Em7 Am7 Dm7,Gsus4",
+   "audio_sha256": "fde3c7b764667c80931cfd0c288d242fd44fd8be33f5fc7b5457894f79384d3c",
+   "labels_sha256": "1b47d05f486c022653e34b8fee9c0111397ee2bceaa3c79c200ba801f9ce8421"
+  },
+  {
+   "song": "gospel_rnb_02",
+   "genre": "gospel_rnb",
+   "meter": "4/4",
+   "bpm": 92.2,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    5,
+    27,
+    36
+   ],
+   "key": "E major",
+   "a": "C C7 Fmaj7 Fm7",
+   "b": "Fmaj7 Em7,A7 Dm7 Gsus4",
+   "audio_sha256": "d16e788fab1026f3e99a0f69c533fc44955ffc5f12f8f20dd2793ac0e8f00dd5",
+   "labels_sha256": "9874abfb652d61fe0e381939e925c33482d12f85267f12d1f868c1f14c9ba1a4"
+  },
+  {
+   "song": "gospel_rnb_03",
+   "genre": "gospel_rnb",
+   "meter": "4/4",
+   "bpm": 69.4,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    4,
+    16,
+    36
+   ],
+   "key": "A major",
+   "a": "Cmaj7 Bdim,E7 Am7 Gm7,C7",
+   "b": "C C7 Fmaj7 Fm7",
+   "audio_sha256": "a2b3dcd027a03f18e51bf63210749892221ef3c3d7265782653e51fa0450e723",
+   "labels_sha256": "a396a82bc09ac1cf410d846009647bc409fcf92a371d11f20974dd3d9044a05a"
+  },
+  {
+   "song": "gospel_rnb_04",
+   "genre": "gospel_rnb",
+   "meter": "4/4",
+   "bpm": 86.2,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    0,
+    18,
+    36,
+    52
+   ],
+   "key": "D major",
+   "a": "Fadd9 G/B,Em7 Am7 Dm7,Gsus4",
+   "b": "Fmaj7 Em7,A7 Dm7 Gsus4",
+   "audio_sha256": "1e15b65941fec54d1b077eaa45ae05742e54ff223db02d7b4ad7110dd1a65ef9",
+   "labels_sha256": "945402d2a0ccdf2141f44a8eb1285e215209b0ec85c82656a225d5d859af81c6"
+  },
+  {
+   "song": "gospel_rnb_05",
+   "genre": "gospel_rnb",
+   "meter": "4/4",
+   "bpm": 64.4,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    5,
+    27,
+    36,
+    52
+   ],
+   "key": "G minor",
+   "a": "Am7 Dm7 Gsus4,G7 Cmaj7",
+   "b": "Dm7 Em7 Fmaj7 Am7",
+   "audio_sha256": "e25b568166e592921bfcabb45016d7f18a80d28ca5a536ffc36e7459e12064ab",
+   "labels_sha256": "881bc38d63c850dff308c962c0ae1c28d5c97273ba3cd85fdf1882fe70917e6f"
+  },
+  {
+   "song": "gospel_rnb_06",
+   "genre": "gospel_rnb",
+   "meter": "4/4",
+   "bpm": 80.7,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    4,
+    16,
+    33
+   ],
+   "key": "C minor",
+   "a": "Fmaj7 E7 Am7 D7",
+   "b": "Dm7 Em7 Fmaj7 Am7",
+   "audio_sha256": "742a68dca368165365e18ad9ea883be7f775b3bdb5a216c7d4db922b6b179266",
+   "labels_sha256": "d199de3cafbbc7b5d098d6680f15e1ad2355120635a23e9cf00fa377f4bb9014"
+  },
+  {
+   "song": "gospel_rnb_07",
+   "genre": "gospel_rnb",
+   "meter": "4/4",
+   "bpm": 60.4,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    0,
+    18,
+    33
+   ],
+   "key": "F minor",
+   "a": "Dm7 Em7 Fmaj7 Am7",
+   "b": "Am7 Dm7 Gsus4,G7 Cmaj7",
+   "audio_sha256": "39c675e754cb568687491faee6fee79a1c2d494f529ab6bf91136d12df4478e0",
+   "labels_sha256": "2d3b3fa86235bc1cf41fe0a70e5dbfdd608131c00c7654b5c311ffa16aab8d58"
+  },
+  {
+   "song": "gospel_rnb_08",
+   "genre": "gospel_rnb",
+   "meter": "4/4",
+   "bpm": 76.4,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    5,
+    27,
+    33,
+    65
+   ],
+   "key": "A# major",
+   "a": "Cmaj7 Em7 Fmaj7 Gsus4,G7",
+   "b": "Fadd9 G/B,Em7 Am7 Dm7,Gsus4",
+   "audio_sha256": "3d7bfc5ff73f3a990630696591eda557c8a66377541004ac2b40d79d48e56afa",
+   "labels_sha256": "2b0d2084336b5bae60ef77079a5df63c16b5d9aa7f8b20b92b03948cd90955e9"
+  },
+  {
+   "song": "gospel_rnb_09",
+   "genre": "gospel_rnb",
+   "meter": "4/4",
+   "bpm": 93.7,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    4,
+    16,
+    36,
+    52
+   ],
+   "key": "D# major",
+   "a": "Fmaj7 Em7,A7 Dm7 Gsus4",
+   "b": "C C7 Fmaj7 Fm7",
+   "audio_sha256": "780f0114e251109e121d3bd6e0116d6b0716c7ddf143a778bf0f808ae702f49f",
+   "labels_sha256": "9205450aca48cde4805e57277e48320f07eb18d6bc0d2e071cb4f5ab6a311a88"
+  },
+  {
+   "song": "gospel_rnb_10",
+   "genre": "gospel_rnb",
+   "meter": "4/4",
+   "bpm": 71.4,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    0,
+    18,
+    36
+   ],
+   "key": "G# major",
+   "a": "C C7 Fmaj7 Fm7",
+   "b": "Cmaj7 Bdim,E7 Am7 Gm7,C7",
+   "audio_sha256": "53f6753dfca931cdc32a34ccbcf3f2656700bec448278725446478c3bc48c533",
+   "labels_sha256": "88f10e10dde24f6c50ac89e7eaf283fdb082e96558f14c79886f32f8f4760786"
+  },
+  {
+   "song": "gospel_rnb_11",
+   "genre": "gospel_rnb",
+   "meter": "4/4",
+   "bpm": 88.2,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    5,
+    27,
+    33
+   ],
+   "key": "C# major",
+   "a": "Cmaj7 Bdim,E7 Am7 Gm7,C7",
+   "b": "C C7 Fmaj7 Fm7",
+   "audio_sha256": "31460aedd02edcc893ea763f0c74071ef991f8b80493a855a42efb14c9e97a18",
+   "labels_sha256": "308227c5d0820d2e6237ea9d21f5e4c6784be9f6f1a850ce41de618040672107"
+  },
+  {
+   "song": "gospel_rnb_12",
+   "genre": "gospel_rnb",
+   "meter": "4/4",
+   "bpm": 66.6,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    4,
+    16,
+    33,
+    52
+   ],
+   "key": "F# major",
+   "a": "Fadd9 G/B,Em7 Am7 Dm7,Gsus4",
+   "b": "C C7 Fmaj7 Fm7",
+   "audio_sha256": "a89c0ddc28232db2bcf2c82ea9aa1e2d8436407039d7f6c5c7ae75b9dd9dd00e",
+   "labels_sha256": "ef48515a7c4f34219aee9dbdc1ff33b1604c729ac08f9e745b1a72d343d569f2"
+  },
+  {
+   "song": "gospel_rnb_13",
+   "genre": "gospel_rnb",
+   "meter": "4/4",
+   "bpm": 83.4,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    0,
+    18,
+    33,
+    65
+   ],
+   "key": "B minor",
+   "a": "Am7 Dm7 Gsus4,G7 Cmaj7",
+   "b": "Fmaj7 E7 Am7 D7",
+   "audio_sha256": "d82d9eee56924638eb82f7cf7c28805a3d0d689895087cced60d906cbb397f40",
+   "labels_sha256": "84b60a17a9b12ee93c0f0b465a67bc49e80cac9515af3d80b1149dc2b6547904"
+  },
+  {
+   "song": "gospel_rnb_14",
+   "genre": "gospel_rnb",
+   "meter": "4/4",
+   "bpm": 63.1,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    5,
+    27,
+    33
+   ],
+   "key": "E minor",
+   "a": "Fmaj7 E7 Am7 D7",
+   "b": "Dm7 Em7 Fmaj7 Am7",
+   "audio_sha256": "eb9fa235b992ab6335f2666ccee8040a20a6ed883679c886d7703a96c8fa3c48",
+   "labels_sha256": "020e56c31c3f70b650cd8c0ac31f86cf73aa94d47049f36845e22c2c9a4d6078"
+  },
+  {
+   "song": "gospel_rnb_15",
+   "genre": "gospel_rnb",
+   "meter": "4/4",
+   "bpm": 78.7,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    4,
+    16,
+    33
+   ],
+   "key": "A minor",
+   "a": "Dm7 Em7 Fmaj7 Am7",
+   "b": "Fmaj7 E7 Am7 D7",
+   "audio_sha256": "78d24db5794dfe9ad640e100e4bea4398af7dbd15889db40725ea96d0ff7114b",
+   "labels_sha256": "05212f8aaad3bf465ec857196a6eb291291ed96a600ed7a129bf76ce5f0bec09"
+  },
+  {
+   "song": "latin_00",
+   "genre": "latin",
+   "meter": "4/4",
+   "bpm": 84.4,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    0,
+    32,
+    56
+   ],
+   "key": "C# major",
+   "a": "C F Gsus4,G7 C",
+   "b": "Dm7 G7 Cadd9 Fmaj7",
+   "audio_sha256": "9aaae9f608ca6527f7e34bba4e31cf77525f574e400e4eac158d32cbfb153d11",
+   "labels_sha256": "0767f6e820b434bc64537dae4e3c249013a14f7a93962468810887c00acf1df2"
+  },
+  {
+   "song": "latin_01",
+   "genre": "latin",
+   "meter": "4/4",
+   "bpm": 97.3,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    0,
+    24,
+    33,
+    73
+   ],
+   "key": "F# major",
+   "a": "Cmaj7 Am7 Dm7 G7 Em7 Am7 Fmaj7 Gsus4",
+   "b": "C F Gsus4,G7 C",
+   "audio_sha256": "ac2e0071d21b495bb30cac70f86397e67e9dbbdf9bf91b82dc8cd39db6080a32",
+   "labels_sha256": "d1fe55fda0fe2b805f4bb62f3979895f8c362ac977c22079b56fc119e018a5cb"
+  },
+  {
+   "song": "latin_02",
+   "genre": "latin",
+   "meter": "4/4",
+   "bpm": 112.7,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    61,
+    0,
+    32
+   ],
+   "key": "B major",
+   "a": "Dm7 G7 Cadd9 Fmaj7",
+   "b": "Cmaj7 Am7 Dm7 G7 Em7 Am7 Fmaj7 Gsus4",
+   "audio_sha256": "eafe6e30da3fd154c71108ad180e7aeb0e1111eb40fcf594b8903fb522fd5305",
+   "labels_sha256": "364c2ed0ed1a69d5f49c08d6188094b0b73931c8c5d197ff0f193abc5ae77cfd"
+  },
+  {
+   "song": "latin_03",
+   "genre": "latin",
+   "meter": "4/4",
+   "bpm": 94.1,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    0,
+    32
+   ],
+   "key": "E major",
+   "a": "C C7 Fmaj7 G7",
+   "b": "C F Gsus4,G7 C",
+   "audio_sha256": "8e6cfc1bed86b45f33acfbc966b46db668aea1627bae2ee07d5b1f1a51cf04cb",
+   "labels_sha256": "a7301a90c1e8c2ff32dcdcfa424e077d62084e26fc6e9b18b0ae71cf77640ec8"
+  },
+  {
+   "song": "latin_04",
+   "genre": "latin",
+   "meter": "4/4",
+   "bpm": 108.0,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    0,
+    24,
+    33,
+    73
+   ],
+   "key": "A minor",
+   "a": "Am7 Dm7 G Cmaj7",
+   "b": "Dm7 Am7 Esus4,E7 Am7",
+   "audio_sha256": "5b553681c663bf0ea122917622d90789f87c64ad3f822a93d889bd511333b808",
+   "labels_sha256": "8fd079e9300e52dc3712d8f4f0d379fe8b8e3bb1c5ea964abf22067d8938fcfc"
+  },
+  {
+   "song": "latin_05",
+   "genre": "latin",
+   "meter": "4/4",
+   "bpm": 90.3,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    61,
+    0,
+    32,
+    56
+   ],
+   "key": "D minor",
+   "a": "Am7 D7 Fmaj7 E7",
+   "b": "Dm7 Am7 Esus4,E7 Am7",
+   "audio_sha256": "8722881377d000eb13b3d9caf8975ecaaff9c94762d812a6266f83874153a067",
+   "labels_sha256": "3754e0e0fb01465a19e8ea67def2c52c48aad570b33b873336993be73d4ee195"
+  },
+  {
+   "song": "latin_06",
+   "genre": "latin",
+   "meter": "4/4",
+   "bpm": 104.2,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    0,
+    33
+   ],
+   "key": "G minor",
+   "a": "Am Dm7 E7 Fmaj7",
+   "b": "Am7 Dm7 G Cmaj7",
+   "audio_sha256": "32a5b0b713457addb753d69332737cc5f90b059387024c28bd2b7a0d9a4774b2",
+   "labels_sha256": "c1821789beecdbaa4db45a2dd1d312bd4803ccf1a01a9844f9f69452464436af"
+  },
+  {
+   "song": "latin_07",
+   "genre": "latin",
+   "meter": "4/4",
+   "bpm": 86.3,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    0,
+    24,
+    32
+   ],
+   "key": "C minor",
+   "a": "Dm7 Am7 Esus4,E7 Am7",
+   "b": "Am Dm7 E7 Fmaj7",
+   "audio_sha256": "382f54001199af607fd66bafaa2c1bef99c5c4c33256a62e6ef26b8e09b7cf3f",
+   "labels_sha256": "35c2ceb398e1604233cf7fd40353f56645d384866b9e191b3a37a4382c817461"
+  },
+  {
+   "song": "latin_08",
+   "genre": "latin",
+   "meter": "4/4",
+   "bpm": 99.3,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    61,
+    0,
+    32,
+    56
+   ],
+   "key": "F major",
+   "a": "C F Gsus4,G7 C",
+   "b": "C C7 Fmaj7 G7",
+   "audio_sha256": "8dc9a282d3fbcdbdd153332f9d654d8fbb4da33b11aa287ce75a2d267c01cbd6",
+   "labels_sha256": "5063b24b4bd79118404c6f3d1827658137eac7f35829b246689a6eb922e0d992"
+  },
+  {
+   "song": "latin_09",
+   "genre": "latin",
+   "meter": "4/4",
+   "bpm": 114.4,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    0,
+    32,
+    73
+   ],
+   "key": "A# major",
+   "a": "Cmaj7 Am7 Dm7 G7 Em7 Am7 Fmaj7 Gsus4",
+   "b": "C F Gsus4,G7 C",
+   "audio_sha256": "5be502223168b9fd84313699aa6ebcde77cfa1631f31fe8a79b6411c547d188c",
+   "labels_sha256": "bf678aaa50a597c9405da5dc90b512b086a1f0624f93e8b366711adf3ff6a93c"
+  },
+  {
+   "song": "latin_10",
+   "genre": "latin",
+   "meter": "4/4",
+   "bpm": 95.7,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    0,
+    24,
+    33
+   ],
+   "key": "D# major",
+   "a": "Dm7 G7 Cadd9 Fmaj7",
+   "b": "C F Gsus4,G7 C",
+   "audio_sha256": "cc03cecd241a4a752bfa93179c90107fe8b704594c9b69340385508815c338d2",
+   "labels_sha256": "fcc0afa62b1e4405b048fe58b2d0abd5d87d7e808b6dbb8a903da3cf76639fbd"
+  },
+  {
+   "song": "latin_11",
+   "genre": "latin",
+   "meter": "4/4",
+   "bpm": 110.4,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    61,
+    0,
+    32
+   ],
+   "key": "G# major",
+   "a": "C C7 Fmaj7 G7",
+   "b": "Cmaj7 Am7 Dm7 G7 Em7 Am7 Fmaj7 Gsus4",
+   "audio_sha256": "6afbf4e4e572bd6d653c44c13cdf28ac43497f5c6968d9e866033c57f5196121",
+   "labels_sha256": "f87a5b8ba8d3f813c7fd981787cbd4ac9f0217b86844e58b8e09167cc29b74b4"
+  },
+  {
+   "song": "latin_12",
+   "genre": "latin",
+   "meter": "4/4",
+   "bpm": 92.5,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    0,
+    33,
+    56
+   ],
+   "key": "C# minor",
+   "a": "Am7 Dm7 G Cmaj7",
+   "b": "Am7 D7 Fmaj7 E7",
+   "audio_sha256": "df6b3e37c2c452d0ab7570e20baeb7eb089fe10b264b483618c7e14922565e62",
+   "labels_sha256": "c6f59d9549524b1b97fb8ad067650f357d1a33035bf4ee3369fbac86bbb77a16"
+  },
+  {
+   "song": "latin_13",
+   "genre": "latin",
+   "meter": "4/4",
+   "bpm": 106.5,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    0,
+    24,
+    33,
+    73
+   ],
+   "key": "F# minor",
+   "a": "Am7 D7 Fmaj7 E7",
+   "b": "Am Dm7 E7 Fmaj7",
+   "audio_sha256": "8f21fe7f70629ebebf8c7113efa2a4d335a50be76e4823573289161c7b91ba15",
+   "labels_sha256": "de4ed6ec92a5c1f238be9a56b4852b54421ed3b6b85e2c4d452af3b3dbdf8057"
+  },
+  {
+   "song": "latin_14",
+   "genre": "latin",
+   "meter": "4/4",
+   "bpm": 88.0,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    61,
+    0,
+    32
+   ],
+   "key": "B minor",
+   "a": "Am Dm7 E7 Fmaj7",
+   "b": "Am7 D7 Fmaj7 E7",
+   "audio_sha256": "d58e3fcd25998e096fb8d3260411dc83f890a3b1baf7a724218704a9e083dc0a",
+   "labels_sha256": "a97555fe10230e7e25980374b2d171ec437300e7e2b50de823ebaee06f08dd9b"
+  },
+  {
+   "song": "latin_15",
+   "genre": "latin",
+   "meter": "4/4",
+   "bpm": 101.6,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    0,
+    33
+   ],
+   "key": "E minor",
+   "a": "Dm7 Am7 Esus4,E7 Am7",
+   "b": "Am7 Dm7 G Cmaj7",
+   "audio_sha256": "6877f09aaca2b99c85fb4c67dc53d57ca08e548253b4fc4b2d79f1cca92ad140",
+   "labels_sha256": "d018aa07ddf62cc2333d7f46ec17e5579c26d9ed69ca8114aba6f0c7733b9d36"
+  },
+  {
+   "song": "afrobeat_00",
+   "genre": "afrobeat",
+   "meter": "4/4",
+   "bpm": 97.0,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    28,
+    16,
+    34,
+    56
+   ],
+   "key": "G# major",
+   "a": "Fmaj7 Em7 Am7 Am7",
+   "b": "Cmaj7 Am7 Fmaj7 Dm7",
+   "audio_sha256": "148c9d963a1ec1f438eef654a07497ed6dbbb75d02c5208fc1aebce63cf2b85b",
+   "labels_sha256": "146bfddbb40b05e649d8bf8361574c2f63d9d532f6da8c975378dc6aaef631b1"
+  },
+  {
+   "song": "afrobeat_01",
+   "genre": "afrobeat",
+   "meter": "4/4",
+   "bpm": 106.3,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    27,
+    4,
+    33,
+    56
+   ],
+   "key": "C# major",
+   "a": "Cmaj7 Am7 Fmaj7 Dm7",
+   "b": "Fmaj7 Em7 Am7 Am7",
+   "audio_sha256": "07fe0740558cdb7812f383a53f34c5d89f453ab2079d6bcb8c7036a328d37661",
+   "labels_sha256": "85e82b6b28eaf7c56c7cc8b5f4b3aa506514ec3e8f24f18188d701d0f1b5b0ba"
+  },
+  {
+   "song": "afrobeat_02",
+   "genre": "afrobeat",
+   "meter": "4/4",
+   "bpm": 117.6,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    28,
+    61,
+    34
+   ],
+   "key": "F# major",
+   "a": "Cadd9 Fadd9 Am7 G",
+   "b": "Fmaj7 Em7 Am7 Am7",
+   "audio_sha256": "6ac0337e2dff8b658608be22b7bce70d5d0c446ca5159fce4aee5f3268df9cec",
+   "labels_sha256": "647de9043e2d9611d7356c011725d52697ca9362e77f8731af353ea0a995b5e3"
+  },
+  {
+   "song": "afrobeat_03",
+   "genre": "afrobeat",
+   "meter": "4/4",
+   "bpm": 103.7,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    28,
+    16,
+    34
+   ],
+   "key": "B major",
+   "a": "Fmaj7 G Em7 Am7",
+   "b": "Cadd9 Fadd9 Am7 G",
+   "audio_sha256": "ec90157f0b689e412bae265f63d3a8342e3b0e7293ab1e5387cebbb258f97ffa",
+   "labels_sha256": "46e9b1ad219825cc42b954b754b637ec0f08fa98b3d1634cc9b998b5dfb14d90"
+  },
+  {
+   "song": "afrobeat_04",
+   "genre": "afrobeat",
+   "meter": "4/4",
+   "bpm": 114.2,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    27,
+    4,
+    33,
+    56
+   ],
+   "key": "E minor",
+   "a": "Am7 Dm7 Fmaj7 Dm7",
+   "b": "Am7 Am7 Gsus4 Fmaj7",
+   "audio_sha256": "d887760c82265b9d8d36c0fd620b8badc86b1751c0032f826bc3e0ae49f0d782",
+   "labels_sha256": "3e94dfec2f426f5342d708aa6fa29aa739e6745cf7bc4233e23b570e191dde33"
+  },
+  {
+   "song": "afrobeat_05",
+   "genre": "afrobeat",
+   "meter": "4/4",
+   "bpm": 100.7,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    28,
+    61,
+    33,
+    65
+   ],
+   "key": "A minor",
+   "a": "Am7 Fmaj7 Dm7 Em7",
+   "b": "Am7 Am7 Gsus4 Fmaj7",
+   "audio_sha256": "6c6bef8521440e8927747e92c1c945ae6cfde27c750265b3dff59426644a043f",
+   "labels_sha256": "3adc055536240ef97954e95e3c9a1a4ac80d5b0b2aa940b3ebfb967bbd0cbe8c"
+  },
+  {
+   "song": "afrobeat_06",
+   "genre": "afrobeat",
+   "meter": "4/4",
+   "bpm": 111.0,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    28,
+    16,
+    34
+   ],
+   "key": "D minor",
+   "a": "Am7 Am7 Gsus4 Fmaj7",
+   "b": "Am7 Dm7 Fmaj7 Dm7",
+   "audio_sha256": "c73635831dff5f3bcf3c015de70870d1621f5af85157139aaacd7ce7e861181f",
+   "labels_sha256": "94343a9d7b3e2488c24835e88ad1bd1d61ba080cb11d40016ac7a087ca92d94a"
+  },
+  {
+   "song": "afrobeat_07",
+   "genre": "afrobeat",
+   "meter": "4/4",
+   "bpm": 98.4,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    27,
+    4,
+    34
+   ],
+   "key": "G minor",
+   "a": "Dm7 Dm7 Am7 Asus4",
+   "b": "Am7 Am7 Gsus4 Fmaj7",
+   "audio_sha256": "85449c0c77350f9ba33947a6163c8ce11bbc42017b8b96cce963f175e9de3217",
+   "labels_sha256": "6cbe420843fd57365b6723cbb61dc134f5ad62d138673523111ff63f7d5346c3"
+  },
+  {
+   "song": "afrobeat_08",
+   "genre": "afrobeat",
+   "meter": "4/4",
+   "bpm": 107.8,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    28,
+    61,
+    33,
+    65
+   ],
+   "key": "C major",
+   "a": "Fmaj7 Em7 Am7 Am7",
+   "b": "Cadd9 Fadd9 Am7 G",
+   "audio_sha256": "a33570d2d9a49d41d9b0eefa03da7497e47cea0e3c8a46ac6214fe797fe011cb",
+   "labels_sha256": "9a0f7eede02c79c313115dc98a58c90141c7b80e3668d903d6aace676f7e8777"
+  },
+  {
+   "song": "afrobeat_09",
+   "genre": "afrobeat",
+   "meter": "4/4",
+   "bpm": 118.7,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    28,
+    16,
+    34,
+    65
+   ],
+   "key": "F major",
+   "a": "Cmaj7 Am7 Fmaj7 Dm7",
+   "b": "Cadd9 Fadd9 Am7 G",
+   "audio_sha256": "8fad4434648dbacfa123c0b8a20d61609a1e9d42c5f3f797d3cbaab214088dfa",
+   "labels_sha256": "5b093c4bd9b07d5694d5362bba6f0eee8d64f1b3623cf228226fc3a44ac781bc"
+  },
+  {
+   "song": "afrobeat_10",
+   "genre": "afrobeat",
+   "meter": "4/4",
+   "bpm": 104.9,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    27,
+    4,
+    33
+   ],
+   "key": "A# major",
+   "a": "Cadd9 Fadd9 Am7 G",
+   "b": "Cmaj7 Am7 Fmaj7 Dm7",
+   "audio_sha256": "b58d52e8784672c97c16f7d5bf881c3e73297f3df497990c6c53c6ac4e2bf155",
+   "labels_sha256": "01b37244cf3ae9d9453872e823163ef462b26fa61bf895ba8ee8199bd446d219"
+  },
+  {
+   "song": "afrobeat_11",
+   "genre": "afrobeat",
+   "meter": "4/4",
+   "bpm": 115.8,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    28,
+    61,
+    34
+   ],
+   "key": "D# major",
+   "a": "Fmaj7 G Em7 Am7",
+   "b": "Cadd9 Fadd9 Am7 G",
+   "audio_sha256": "dfe322d6a5bf0e29bee50a6a6b3bbe149a66e8e2d542a29d00668b0be52ef1cf",
+   "labels_sha256": "9a7744c07706c4be6cf92608c262f79871a3b7b500115c97ae547b3532399846"
+  },
+  {
+   "song": "afrobeat_12",
+   "genre": "afrobeat",
+   "meter": "4/4",
+   "bpm": 102.4,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    28,
+    16,
+    34,
+    56
+   ],
+   "key": "G# minor",
+   "a": "Am7 Dm7 Fmaj7 Dm7",
+   "b": "Am7 Fmaj7 Dm7 Em7",
+   "audio_sha256": "6a1bd9ec69fcbc588893016688c2b50084cf0fffb5e36db10234acadb9ae4e41",
+   "labels_sha256": "95a542789dee90fbc28d7c613f4b68bfa4668c8deae862ab62b5f0cb46ce406c"
+  },
+  {
+   "song": "afrobeat_13",
+   "genre": "afrobeat",
+   "meter": "4/4",
+   "bpm": 112.8,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    27,
+    4,
+    33,
+    56
+   ],
+   "key": "C# minor",
+   "a": "Am7 Fmaj7 Dm7 Em7",
+   "b": "Am7 Dm7 Fmaj7 Dm7",
+   "audio_sha256": "544737c21dccbf1c49a74c14509d862c35df65f46a2d1b7eede22c1e871371c0",
+   "labels_sha256": "9501d104b65e9eafa2987f80e929c4b2554230ce9fdb9f452b72fb0ac448e3df"
+  },
+  {
+   "song": "afrobeat_14",
+   "genre": "afrobeat",
+   "meter": "4/4",
+   "bpm": 99.2,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    28,
+    61,
+    34
+   ],
+   "key": "F# minor",
+   "a": "Am7 Am7 Gsus4 Fmaj7",
+   "b": "Am7 Fmaj7 Dm7 Em7",
+   "audio_sha256": "118f0618dd68af121c08f942dfb8b97a454b77efc867bc69e9177ed6001b4922",
+   "labels_sha256": "3fff571453c4f2e56a09bfa0bd89140f17a35940c0f466464889a8a7fa7053ff"
+  },
+  {
+   "song": "afrobeat_15",
+   "genre": "afrobeat",
+   "meter": "4/4",
+   "bpm": 110.0,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    28,
+    16,
+    34
+   ],
+   "key": "B minor",
+   "a": "Dm7 Dm7 Am7 Asus4",
+   "b": "Am7 Fmaj7 Dm7 Em7",
+   "audio_sha256": "442295c6ef83e93beae8e2647aca6e3718f75a12e3a55c83c0c291db6f015ba6",
+   "labels_sha256": "0832f6ee05bce2fb1a369dd88b38855ea6b4c9ec4d414ad4ab404e4ff1479c15"
+  },
+  {
+   "song": "electronic_00",
+   "genre": "electronic",
+   "meter": "4/4",
+   "bpm": 112.8,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    81,
+    89,
+    39,
+    81
+   ],
+   "key": "D# major",
+   "a": "Fmaj7 G Am7 Em7",
+   "b": "Dm7 Fmaj7 Cmaj7 Gsus4",
+   "audio_sha256": "1bd4e64a4af53953481720b8a098704c59bf7a8068b4e5b191e84c085beb7276",
+   "labels_sha256": "5774a2632c14009c1b7ad16bff5ed1fab0795ace4f0264721e2e37037a71203e"
+  },
+  {
+   "song": "electronic_01",
+   "genre": "electronic",
+   "meter": "4/4",
+   "bpm": 122.8,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    90,
+    39,
+    81
+   ],
+   "key": "G# major",
+   "a": "Cadd9 Gsus4 Fmaj7 Am7",
+   "b": "Fadd9 Cadd9 G Am7",
+   "audio_sha256": "03590cc7cfae91d2f0f50eda9b90f2d9d7e216b50a34840ec70edb5b95e5527d",
+   "labels_sha256": "fd6cbc886396129d74fb4a104e48bc3acf20cb0f600cff2120a822add5ee6a13"
+  },
+  {
+   "song": "electronic_02",
+   "genre": "electronic",
+   "meter": "4/4",
+   "bpm": 134.0,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    50,
+    81,
+    39
+   ],
+   "key": "C# major",
+   "a": "Fadd9 Cadd9 G Am7",
+   "b": "Fmaj7 G Am7 Em7",
+   "audio_sha256": "52f01e0e98847c51acc1e71f96dac0062de6328b908bccc2e4f0dfed1b5bf8a1",
+   "labels_sha256": "728bfb79f68d25507b09f4875ca43e4c81ace75f6e5740ca80b11b430d579fcd"
+  },
+  {
+   "song": "electronic_03",
+   "genre": "electronic",
+   "meter": "4/4",
+   "bpm": 119.8,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    81,
+    89,
+    39
+   ],
+   "key": "F# major",
+   "a": "Dm7 Fmaj7 Cmaj7 Gsus4",
+   "b": "Fmaj7 G Am7 Em7",
+   "audio_sha256": "0cf2ececc9a7693b83aa1b383b64c83cb161f1ddd0006dd03d711148eca91b73",
+   "labels_sha256": "0232fa5ecdd6a7c17df1816f0c884cd87b7d9fadaf92ae5b44640b01c7fbf2ec"
+  },
+  {
+   "song": "electronic_04",
+   "genre": "electronic",
+   "meter": "4/4",
+   "bpm": 130.3,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    90,
+    39,
+    80
+   ],
+   "key": "B minor",
+   "a": "Am7 Fmaj7 Cadd9 G",
+   "b": "Am7 Cmaj7 Em7 Dm7",
+   "audio_sha256": "e06d05f60d16822403e0d67ba37335c28761677e9b46a8185bcf8584d32a55c7",
+   "labels_sha256": "8a0ca3bda8c825ba6f6ea7738d57c4b6d5656d36eccc8b4c2ddb2b9b3007e5b8"
+  },
+  {
+   "song": "electronic_05",
+   "genre": "electronic",
+   "meter": "4/4",
+   "bpm": 117.0,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    50,
+    81,
+    38,
+    80
+   ],
+   "key": "E minor",
+   "a": "Am7 Cmaj7 Em7 Dm7",
+   "b": "Asus2 Fmaj7 Am7 Gsus4",
+   "audio_sha256": "a41fd8eac849fc2eb8b90da8c63231abd21650870f791e25ef353f95a3b3d43c",
+   "labels_sha256": "fa4ddb6e2b690f4350859e39de88f4da8e7db5465300ac0d90ffc01804be3d80"
+  },
+  {
+   "song": "electronic_06",
+   "genre": "electronic",
+   "meter": "4/4",
+   "bpm": 127.1,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    81,
+    89,
+    39
+   ],
+   "key": "A minor",
+   "a": "Asus2 Fmaj7 Am7 Gsus4",
+   "b": "Am7 Fmaj7 Cadd9 G",
+   "audio_sha256": "bc6b35d6b766291c7d251c0eb578f5ca2a4ae0524617c4c00c5ba7d25286dbac",
+   "labels_sha256": "e615faf9ef5f624284a80f38a8e5577476d55d7838bd89426b8892750970b6ec"
+  },
+  {
+   "song": "electronic_07",
+   "genre": "electronic",
+   "meter": "4/4",
+   "bpm": 114.1,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    90,
+    39
+   ],
+   "key": "D minor",
+   "a": "Fmaj7 Fmaj7 Am7 Em7",
+   "b": "Am7 Fmaj7 Cadd9 G",
+   "audio_sha256": "8e8792dee3ff3074860f37aa4bf066f2a28ff0bd7d1da8e012326d8145879a11",
+   "labels_sha256": "d90247e644957581dfdbf443d17a484eea70d50ff75c1d0b4a1dc81eb68b1b68"
+  },
+  {
+   "song": "electronic_08",
+   "genre": "electronic",
+   "meter": "4/4",
+   "bpm": 124.2,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    50,
+    81,
+    39,
+    80
+   ],
+   "key": "G major",
+   "a": "Fmaj7 G Am7 Em7",
+   "b": "Cadd9 Gsus4 Fmaj7 Am7",
+   "audio_sha256": "79ffcec6af7cf3688e2c7f6993a22cd98d6e732f30aeb712e3ddc14143bf7e4f",
+   "labels_sha256": "decc35097edc63a638aa1c7ac1332f26a53cf4ae1051563d29404dc592faf13a"
+  },
+  {
+   "song": "electronic_09",
+   "genre": "electronic",
+   "meter": "4/4",
+   "bpm": 135.6,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    81,
+    89,
+    39,
+    80
+   ],
+   "key": "C major",
+   "a": "Cadd9 Gsus4 Fmaj7 Am7",
+   "b": "Dm7 Fmaj7 Cmaj7 Gsus4",
+   "audio_sha256": "5d2306ae8699bcef7fd5af937f2648ea0c76286afee7f5a99e2b1c430d6b6149",
+   "labels_sha256": "d30854ee577dc9e05cf6a5c3ed87c5e2fbd470b289896740629356c15ccf4e18"
+  },
+  {
+   "song": "electronic_10",
+   "genre": "electronic",
+   "meter": "4/4",
+   "bpm": 121.0,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    90,
+    38
+   ],
+   "key": "F major",
+   "a": "Fadd9 Cadd9 G Am7",
+   "b": "Cadd9 Gsus4 Fmaj7 Am7",
+   "audio_sha256": "a7299865b56456b54553adb6c513779a36f551c6d9599d89ce50a35e84473cf1",
+   "labels_sha256": "2a81a961025ce6653e5cabf043afe07b6a2db883b1ef19479892de721ac7d3cf"
+  },
+  {
+   "song": "electronic_11",
+   "genre": "electronic",
+   "meter": "4/4",
+   "bpm": 131.8,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    50,
+    81,
+    38
+   ],
+   "key": "A# major",
+   "a": "Dm7 Fmaj7 Cmaj7 Gsus4",
+   "b": "Cadd9 Gsus4 Fmaj7 Am7",
+   "audio_sha256": "6be90182bcd4a557ad52ccc98e6fc3f90384537f3b2e3166178ebc47ddfd0c19",
+   "labels_sha256": "d66354a6b4b6f7fd8cc6939afa57dbebe7900b1c2c3c5f4db567172792269818"
+  },
+  {
+   "song": "electronic_12",
+   "genre": "electronic",
+   "meter": "4/4",
+   "bpm": 118.6,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    81,
+    89,
+    39,
+    81
+   ],
+   "key": "D# minor",
+   "a": "Am7 Fmaj7 Cadd9 G",
+   "b": "Fmaj7 Fmaj7 Am7 Em7",
+   "audio_sha256": "4fff50004924fc607ad53371395e05eec45c691eb173eb7fd9a681f928540b33",
+   "labels_sha256": "3ff6ff71a032e1108f01e470e0df33db03937d9ca656d1dacb367dddceb28440"
+  },
+  {
+   "song": "electronic_13",
+   "genre": "electronic",
+   "meter": "4/4",
+   "bpm": 129.0,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    90,
+    39,
+    81
+   ],
+   "key": "G# minor",
+   "a": "Am7 Cmaj7 Em7 Dm7",
+   "b": "Fmaj7 Fmaj7 Am7 Em7",
+   "audio_sha256": "2c758e3650892449acc81293c44c3ebce2d7ce83f8f10ad975b34b37b7172152",
+   "labels_sha256": "28cea49dcdea68ce015901a54d9b22cbf0bbc7c59c5bc931545542ad51121fcb"
+  },
+  {
+   "song": "electronic_14",
+   "genre": "electronic",
+   "meter": "4/4",
+   "bpm": 115.8,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    50,
+    81,
+    38
+   ],
+   "key": "C# minor",
+   "a": "Asus2 Fmaj7 Am7 Gsus4",
+   "b": "Am7 Fmaj7 Cadd9 G",
+   "audio_sha256": "8a150cf854d383913c05d8698a8eeb11a620660d103d10fd06c04a577d565a55",
+   "labels_sha256": "afe22cd101e9cc4f617f92215719062d425ae8d1adcbcfd8d99641fa2a209768"
+  },
+  {
+   "song": "electronic_15",
+   "genre": "electronic",
+   "meter": "4/4",
+   "bpm": 126.1,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    81,
+    89,
+    39
+   ],
+   "key": "F# minor",
+   "a": "Fmaj7 Fmaj7 Am7 Em7",
+   "b": "Am7 Cmaj7 Em7 Dm7",
+   "audio_sha256": "dc586034a67706a689e28a89790219060ec484d479e13eb6e72fe66930b2e0f6",
+   "labels_sha256": "4001b581632bfef3135cac912963757dc658ea189cc324dab44668fd8e04983a"
+  },
+  {
+   "song": "country_folk_00",
+   "genre": "country_folk",
+   "meter": "4/4",
+   "bpm": 78.0,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    25,
+    33,
+    110
+   ],
+   "key": "A# major",
+   "a": "Cadd9 G/B Am7 Fadd9",
+   "b": "C Csus4,C F Gsus4,G",
+   "audio_sha256": "85f78f973516b80a93718bdcf2761a94109838779765e04e663b31107733c417",
+   "labels_sha256": "558f19f84c5b2cc64ff6b2db6ecea709a28cf6d01284da630c0219a04c201dd4"
+  },
+  {
+   "song": "country_folk_01",
+   "genre": "country_folk",
+   "meter": "4/4",
+   "bpm": 98.9,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    25,
+    33,
+    110
+   ],
+   "key": "D# major",
+   "a": "C Csus4,C F Gsus4,G",
+   "b": "Cadd9 Cadd9 G Dsus4,D",
+   "audio_sha256": "c5d88daf919ad955099fad9b8996d1e7bd977773d67e4a84bbac38cafe9b9916",
+   "labels_sha256": "bfb235ab587fca9132c2296df94c3ef3795cd5453551ecf153e38b6d904afdb5"
+  },
+  {
+   "song": "country_folk_02",
+   "genre": "country_folk",
+   "meter": "4/4",
+   "bpm": 125.8,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    25,
+    105,
+    33
+   ],
+   "key": "G# major",
+   "a": "Cadd9 Cadd9 G Dsus4,D",
+   "b": "C Am7 Dsus2 G",
+   "audio_sha256": "963c0f959134fd5e27efdbadc6c3fda72e1cbbf177caa41e08aa4da4fe831651",
+   "labels_sha256": "60892595d6f185dc02f35b605f9c14ab92b2a63eca40b8d62d151f1608a909e1"
+  },
+  {
+   "song": "country_folk_03",
+   "genre": "country_folk",
+   "meter": "4/4",
+   "bpm": 91.4,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    25,
+    32
+   ],
+   "key": "C# major",
+   "a": "F C/E Dm7 G7",
+   "b": "C Am7 Dsus2 G",
+   "audio_sha256": "4eb04ad1818e795201beb1e5da8754ce0afb3d186a02cd2e71f8ac3e285f1c3e",
+   "labels_sha256": "e09596b406310b7416452050359c3f229d064fce992c0ce4a6124f0f34c0c618"
+  },
+  {
+   "song": "country_folk_04",
+   "genre": "country_folk",
+   "meter": "4/4",
+   "bpm": 116.3,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    25,
+    33,
+    40
+   ],
+   "key": "F# major",
+   "a": "C Am7 Dsus2 G",
+   "b": "Cadd9 G/B Am7 Fadd9",
+   "audio_sha256": "9259eb4a3537da145eee313489eb28b719de2c85e087fb6d2493eeef66a73600",
+   "labels_sha256": "515aa971cfb097f25b00bf33d5ec1d7d9c6c8627ef0a8cb9af39136136382f5e"
+  },
+  {
+   "song": "country_folk_05",
+   "genre": "country_folk",
+   "meter": "4/4",
+   "bpm": 85.9,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    25,
+    105,
+    32,
+    40
+   ],
+   "key": "B minor",
+   "a": "Am7 Cadd9 G Dsus4,D",
+   "b": "Asus2 Am G Fadd9",
+   "audio_sha256": "0dec82e4b1a03061d39f8a67a95cb8eb4ea8bad19a175a3e00c62ced3a8a765d",
+   "labels_sha256": "71b68705d751b8299d40d35861aad4e810c080b5d8b646291aa0787719abced3"
+  },
+  {
+   "song": "country_folk_06",
+   "genre": "country_folk",
+   "meter": "4/4",
+   "bpm": 108.9,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    25,
+    32
+   ],
+   "key": "E minor",
+   "a": "Am Fmaj7 C Em7",
+   "b": "Asus2 Am G Fadd9",
+   "audio_sha256": "1ab97ab2f8b205df93308674ae6dd774ea0f0d0508f9816373bf9956efb46849",
+   "labels_sha256": "3872bc6cce95af0882f5f7beabc1801c3509e864a1eee83ef31307c13c55dd23"
+  },
+  {
+   "song": "country_folk_07",
+   "genre": "country_folk",
+   "meter": "4/4",
+   "bpm": 80.2,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    25,
+    32
+   ],
+   "key": "A minor",
+   "a": "Asus2 Am G Fadd9",
+   "b": "Am Fmaj7 C Em7",
+   "audio_sha256": "b562a175d46f8ea3caac44bf4ddd50e2b784d0f899bc7330e97676b4085c26e5",
+   "labels_sha256": "61fc47287d3ce1511d50291904d8d545646da66394381352f355995db4f78ea9"
+  },
+  {
+   "song": "country_folk_08",
+   "genre": "country_folk",
+   "meter": "4/4",
+   "bpm": 101.6,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    25,
+    105,
+    33,
+    40
+   ],
+   "key": "D major",
+   "a": "Cadd9 G/B Am7 Fadd9",
+   "b": "F C/E Dm7 G7",
+   "audio_sha256": "3db727e7a1113df4996ae2876a1fc707221d836bb0a8e3b665402f00b9ba6182",
+   "labels_sha256": "a9ca681fecf8f46e47deaf67453b0120e0dfd6f94f927a73ea9f7cd509120228"
+  },
+  {
+   "song": "country_folk_09",
+   "genre": "country_folk",
+   "meter": "4/4",
+   "bpm": 129.2,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    25,
+    33,
+    110
+   ],
+   "key": "G major",
+   "a": "C Csus4,C F Gsus4,G",
+   "b": "Cadd9 Cadd9 G Dsus4,D",
+   "audio_sha256": "8e191b2ecd9aa23cf990ac069a78f9882216c7e282af4a705305ec5c6fa8a4bd",
+   "labels_sha256": "6ebf6f64f8a1d07b0bc5fc03a55793df569661d6e11c49a2676ec49a5916be26"
+  },
+  {
+   "song": "country_folk_10",
+   "genre": "country_folk",
+   "meter": "4/4",
+   "bpm": 95.1,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    25,
+    32
+   ],
+   "key": "C major",
+   "a": "Cadd9 Cadd9 G Dsus4,D",
+   "b": "C Am7 Dsus2 G",
+   "audio_sha256": "733ee924cc70045edfa590a16ab69604fd7060af0176b0d0541ab0703580cc86",
+   "labels_sha256": "dcfe4fd9126f80fc66ac0695d62f6336d5f9f624820c444738b038efdf5e6377"
+  },
+  {
+   "song": "country_folk_11",
+   "genre": "country_folk",
+   "meter": "4/4",
+   "bpm": 120.7,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    25,
+    105,
+    33
+   ],
+   "key": "F major",
+   "a": "F C/E Dm7 G7",
+   "b": "Cadd9 G/B Am7 Fadd9",
+   "audio_sha256": "5d76231b4b5d7b2c13bc58a2547ec2828b6708154508521c9dfb81113c287192",
+   "labels_sha256": "e938c414a01541acf13d08b1333e83b8fcaffc292eaa49a28856214c7d7db588"
+  },
+  {
+   "song": "country_folk_12",
+   "genre": "country_folk",
+   "meter": "4/4",
+   "bpm": 89.4,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    25,
+    32,
+    110
+   ],
+   "key": "A# major",
+   "a": "C Am7 Dsus2 G",
+   "b": "Cadd9 Cadd9 G Dsus4,D",
+   "audio_sha256": "db48055f367d35935029bc7b2d183401ed054e2ca2248d440a437adaa096bbb2",
+   "labels_sha256": "4cc07139ff7f687540b988ce75ad25ddfa9eb806eea37ce5d790e8dcf22a79a2"
+  },
+  {
+   "song": "country_folk_13",
+   "genre": "country_folk",
+   "meter": "4/4",
+   "bpm": 113.0,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    25,
+    33,
+    110
+   ],
+   "key": "D# minor",
+   "a": "Am7 Cadd9 G Dsus4,D",
+   "b": "Asus2 Am G Fadd9",
+   "audio_sha256": "d524e023dbae40e04dc42b6627d5f1cbb93453ee09696edc4223fa3a38eac509",
+   "labels_sha256": "423ef58a7231c930fc2ba8b7017f95a9f760296292af4e88d16b03b04ff4c125"
+  },
+  {
+   "song": "country_folk_14",
+   "genre": "country_folk",
+   "meter": "4/4",
+   "bpm": 82.4,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    25,
+    105,
+    32
+   ],
+   "key": "G# minor",
+   "a": "Am Fmaj7 C Em7",
+   "b": "Am7 Cadd9 G Dsus4,D",
+   "audio_sha256": "60377415104e13d1fab67d8fc60e30b303c4f28414b627eb082d6f42f429cb2a",
+   "labels_sha256": "02d40d34b7ee3e1af0ae41ce4a743456442276ad7d5598869726fcc30deacf37"
+  },
+  {
+   "song": "country_folk_15",
+   "genre": "country_folk",
+   "meter": "4/4",
+   "bpm": 106.2,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    25,
+    32
+   ],
+   "key": "C# minor",
+   "a": "Asus2 Am G Fadd9",
+   "b": "Am Fmaj7 C Em7",
+   "audio_sha256": "2c81421558a5a0b9dd075460715dff853eb74a784be50eac1fa042420c3ea8ab",
+   "labels_sha256": "34d72b3fbcebc338c851663a2b2381e0143cf0a236e8a21bdc9173c27308f3f7"
+  },
+  {
+   "song": "bollywood_00",
+   "genre": "bollywood",
+   "meter": "4/4",
+   "bpm": 80.9,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    48,
+    25,
+    33,
+    73
+   ],
+   "key": "F major",
+   "a": "Cadd9 Am7 Dm7 Gsus4,G",
+   "b": "Fmaj7 Em7 Dm7 Cadd9",
+   "audio_sha256": "41184c472e22920140ef54d838ae2ecfc18f922f3125cccfc5c88b23eae92db9",
+   "labels_sha256": "8c6fed3794dc47641258ad969d59c06308eea3fcf7cbf680412fd41f23c9c7ae"
+  },
+  {
+   "song": "bollywood_01",
+   "genre": "bollywood",
+   "meter": "4/4",
+   "bpm": 96.1,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    48,
+    21,
+    33,
+    73
+   ],
+   "key": "A# major",
+   "a": "Fmaj7 Em7 Dm7 Cadd9",
+   "b": "C Em7 Am7 Fadd9",
+   "audio_sha256": "2fd73f710ac3a16076b97d415d1d80077f631eb544e341e8645a3daf02e80598",
+   "labels_sha256": "c817333cd6390249720ac1e54c8142d4e36b229a57b1873c8b30952ab45fa93d"
+  },
+  {
+   "song": "bollywood_02",
+   "genre": "bollywood",
+   "meter": "4/4",
+   "bpm": 114.7,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    24,
+    50,
+    33
+   ],
+   "key": "D# major",
+   "a": "C Em7 Am7 Fadd9",
+   "b": "Cadd9 Am7 Dm7 Gsus4,G",
+   "audio_sha256": "3075674522912435b08e6423f2828319c3087e0245d5e5423ce91e79f947e43b",
+   "labels_sha256": "2e2473cad9bfc8f0da270e6ff9e18e2fad61d3d5c11d9f4e64e2d50fcbf73992"
+  },
+  {
+   "song": "bollywood_03",
+   "genre": "bollywood",
+   "meter": "4/4",
+   "bpm": 91.5,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    48,
+    25,
+    33
+   ],
+   "key": "G# major",
+   "a": "C Gm7,C7 Fmaj7 Fm",
+   "b": "C Em7 Am7 Fadd9",
+   "audio_sha256": "ccee3d585543d5e7ca3eaedb1567e1726f03746e71639d4a37dd3eb29a8f3e7f",
+   "labels_sha256": "2af005d9d77fc225145e9d4210cfed32094bd80ed686aea15f1a3338704d3d39"
+  },
+  {
+   "song": "bollywood_04",
+   "genre": "bollywood",
+   "meter": "4/4",
+   "bpm": 109.2,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    48,
+    21,
+    33,
+    40
+   ],
+   "key": "C# minor",
+   "a": "Am7 Fmaj7 G Dm7",
+   "b": "Dm7 Gsus4 Cadd9 Am",
+   "audio_sha256": "0655627e5804d0779b51965c153684d4c35794a48fc80b8289c5db300781c4d3",
+   "labels_sha256": "0a2ab689757468bbba8b010e08a9a98261db36a5ce2f2faf1bb238f7f55a9871"
+  },
+  {
+   "song": "bollywood_05",
+   "genre": "bollywood",
+   "meter": "4/4",
+   "bpm": 87.1,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    24,
+    50,
+    33,
+    40
+   ],
+   "key": "F# minor",
+   "a": "Am Dm7 G Cmaj7 Fmaj7 Bdim E7 Am",
+   "b": "Dm7 Gsus4 Cadd9 Am",
+   "audio_sha256": "3698716b2a03f0abc00a40da8d63ac8f08df83fdea3a97f9ba52db6f935fe72b",
+   "labels_sha256": "b82f83edd9b234f6bf029b6b89ee8985b5d05c246e12051f03bc781fbe3d5d32"
+  },
+  {
+   "song": "bollywood_06",
+   "genre": "bollywood",
+   "meter": "4/4",
+   "bpm": 104.0,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    48,
+    25,
+    33
+   ],
+   "key": "B minor",
+   "a": "Am7 Gsus4 Fmaj7 Esus4,E7",
+   "b": "Dm7 Gsus4 Cadd9 Am",
+   "audio_sha256": "cabb3f4ec21dd4ece6c45a028d71f9a047d0aadcd157e8ca4060f5c0c9bc748b",
+   "labels_sha256": "ea7e91c6a33fe36ad19f24691c167e400a569f55316ceccde541f008fa462bf2"
+  },
+  {
+   "song": "bollywood_07",
+   "genre": "bollywood",
+   "meter": "4/4",
+   "bpm": 82.7,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    48,
+    21,
+    33
+   ],
+   "key": "E minor",
+   "a": "Dm7 Gsus4 Cadd9 Am",
+   "b": "Am Dm7 G Cmaj7 Fmaj7 Bdim E7 Am",
+   "audio_sha256": "3bbe0d7f2ddaa31a6cca2648c8708079e61e5182138497726da1c09b3e084c36",
+   "labels_sha256": "164e8cfe0e314e7b17a865e2f968fd86acbc7e505caccb09ad4aefa0b13b3ad8"
+  },
+  {
+   "song": "bollywood_08",
+   "genre": "bollywood",
+   "meter": "4/4",
+   "bpm": 99.3,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    24,
+    50,
+    33,
+    104
+   ],
+   "key": "A major",
+   "a": "Cadd9 Am7 Dm7 Gsus4,G",
+   "b": "C Gm7,C7 Fmaj7 Fm",
+   "audio_sha256": "018db5f7f2f7aa8b2f068d18107a803372aa201aca20034dd64605a0f365f4f3",
+   "labels_sha256": "07ef7bd3874c643b8a897a385975a71f3b036bf276da05f8e018a7489d813e88"
+  },
+  {
+   "song": "bollywood_09",
+   "genre": "bollywood",
+   "meter": "4/4",
+   "bpm": 117.9,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    48,
+    25,
+    33,
+    104
+   ],
+   "key": "D major",
+   "a": "Fmaj7 Em7 Dm7 Cadd9",
+   "b": "C Gm7,C7 Fmaj7 Fm",
+   "audio_sha256": "70b5c621752111d48927abf8a92aaa95071ae29f12af625c23aee36f62beb463",
+   "labels_sha256": "7b654f0861228cb5caef21bd6b4ab39f42ca436d058b1a815f85c48bb631ae74"
+  },
+  {
+   "song": "bollywood_10",
+   "genre": "bollywood",
+   "meter": "4/4",
+   "bpm": 93.8,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    48,
+    21,
+    33
+   ],
+   "key": "G major",
+   "a": "C Em7 Am7 Fadd9",
+   "b": "Fmaj7 Em7 Dm7 Cadd9",
+   "audio_sha256": "497c023c3d2d3c7201cf4b90a965ca9fd20100a51d640aee54d21ee47cd86cd6",
+   "labels_sha256": "7b39a85bbe0651a1d68061275cabbb520e0ca465fe742791402bed5c2906dbb6"
+  },
+  {
+   "song": "bollywood_11",
+   "genre": "bollywood",
+   "meter": "4/4",
+   "bpm": 112.5,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    24,
+    50,
+    33
+   ],
+   "key": "C major",
+   "a": "C Gm7,C7 Fmaj7 Fm",
+   "b": "Cadd9 Am7 Dm7 Gsus4,G",
+   "audio_sha256": "ee3c7161153a1902b9b1f491a0139ff0c139aa94c1f21a85f7ff0c5d9b22ba9a",
+   "labels_sha256": "e1d1081abe2584d4b08efb5efa582dc087ee3f7b21fabb458427e3dd19b882a1"
+  },
+  {
+   "song": "bollywood_12",
+   "genre": "bollywood",
+   "meter": "4/4",
+   "bpm": 89.0,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    48,
+    25,
+    33,
+    40
+   ],
+   "key": "F minor",
+   "a": "Am7 Fmaj7 G Dm7",
+   "b": "Am7 Gsus4 Fmaj7 Esus4,E7",
+   "audio_sha256": "bca89071d3d9fbdc199666e62c11f36544152822227f24642418082520954989",
+   "labels_sha256": "f4b00f50aec2263a3f1002f7557e16a2a0ee50f79421434be9230344ba74e443"
+  },
+  {
+   "song": "bollywood_13",
+   "genre": "bollywood",
+   "meter": "4/4",
+   "bpm": 106.4,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    48,
+    21,
+    33,
+    73
+   ],
+   "key": "A# minor",
+   "a": "Am Dm7 G Cmaj7 Fmaj7 Bdim E7 Am",
+   "b": "Am7 Gsus4 Fmaj7 Esus4,E7",
+   "audio_sha256": "09c24c6e9edd4202cd2bba852a699912d8921651b61dc5df308fb5a5390fb4b7",
+   "labels_sha256": "6bf56ab8088e214700baf1c5ccb2e0c8bcc5c9394619ca6729446235d574f55f"
+  },
+  {
+   "song": "bollywood_14",
+   "genre": "bollywood",
+   "meter": "4/4",
+   "bpm": 85.5,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    24,
+    50,
+    33
+   ],
+   "key": "D# minor",
+   "a": "Am7 Gsus4 Fmaj7 Esus4,E7",
+   "b": "Am7 Fmaj7 G Dm7",
+   "audio_sha256": "8b971fdc898fc297c7475e9f7963817f7571593d02b4c9322946eaafd1cf035d",
+   "labels_sha256": "89255b8f1c7fd1ea719a61de52380227f52e38669942a2f29a1b0387d2b345e9"
+  },
+  {
+   "song": "bollywood_15",
+   "genre": "bollywood",
+   "meter": "4/4",
+   "bpm": 101.7,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    48,
+    25,
+    33
+   ],
+   "key": "G# minor",
+   "a": "Dm7 Gsus4 Cadd9 Am",
+   "b": "Am7 Fmaj7 G Dm7",
+   "audio_sha256": "f16d9338e9cdc24e7af9050c06edee8204ce29ad3a63b09bc4b024772db8c0b3",
+   "labels_sha256": "f5749f4a1ca7dea10f6f7493ba8059548471839f846a9ccb92f66c7bfb0435cc"
+  },
+  {
+   "song": "waltz_68_00",
+   "genre": "waltz_68",
+   "meter": "3/4",
+   "bpm": 86.9,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    0,
+    32,
+    73
+   ],
+   "key": "C major",
+   "a": "Cmaj7 Am7 Fmaj7 G7",
+   "b": "Cadd9 Em7 F Gsus4,G",
+   "audio_sha256": "0f5315591f46e4d834ecf787134a8147ff5751da68580182e0c17765f6481e76",
+   "labels_sha256": "be292ed4402d1b3d79516bd37a2bbdcd811a83dee3b845e4eef08b8b83eb858c"
+  },
+  {
+   "song": "waltz_68_01",
+   "genre": "waltz_68",
+   "meter": "6/8",
+   "bpm": 58.6,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    25,
+    21,
+    32,
+    73
+   ],
+   "key": "F major",
+   "a": "Cadd9 Em7 F Gsus4,G",
+   "b": "C Am7 Fadd9 Gsus4",
+   "audio_sha256": "5a0fc57ad7e1621c9b3420b3e7c2cfe8926fb68fc0ac57975ee98cd3c1ad3091",
+   "labels_sha256": "a4a37ba69d30be181f86803ed4b9e241d5664506e2a62e3f485bf9c95e0797d2"
+  },
+  {
+   "song": "waltz_68_02",
+   "genre": "waltz_68",
+   "meter": "3/4",
+   "bpm": 155.4,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    24,
+    32
+   ],
+   "key": "A# major",
+   "a": "C G7 G7 C",
+   "b": "Cmaj7 Am7 Fmaj7 G7",
+   "audio_sha256": "7c9266e042153fce5e6c8fa8179d175785bb871213a413ca9c66ed51095b2c33",
+   "labels_sha256": "3f61095663f779242ffa6b0fe04cc8e3ca4db76fe25cf2f534d47982078ea828"
+  },
+  {
+   "song": "waltz_68_03",
+   "genre": "waltz_68",
+   "meter": "6/8",
+   "bpm": 54.6,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    48,
+    0,
+    32
+   ],
+   "key": "D# major",
+   "a": "Fmaj7 C/E Dm7 Cmaj7",
+   "b": "C Am7 Fadd9 Gsus4",
+   "audio_sha256": "a7113ccb5bf85d83edfffc68653a6ac5f297c87772fdd91900d1378d68a14bfe",
+   "labels_sha256": "3f10c98fddecfe1e37266a0ef4691883ce1bee9b64389e6a1835dd38747670f0"
+  },
+  {
+   "song": "waltz_68_04",
+   "genre": "waltz_68",
+   "meter": "3/4",
+   "bpm": 142.9,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    0,
+    33,
+    40
+   ],
+   "key": "G# major",
+   "a": "C Am7 Fadd9 Gsus4",
+   "b": "C G7 G7 C",
+   "audio_sha256": "d115754d3e5f21bdbec0313c67905ae406041a6fa3ce9452153d3a8e9eebb3c5",
+   "labels_sha256": "05fdecd3a4aaa0ee2619a73d541d68b8e83bfa4f8e1a9dcc8fe589198626a012"
+  },
+  {
+   "song": "waltz_68_05",
+   "genre": "waltz_68",
+   "meter": "6/8",
+   "bpm": 51.7,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    25,
+    21,
+    32,
+    40
+   ],
+   "key": "C# minor",
+   "a": "Am7 Dm7 E7 Am",
+   "b": "Am Fmaj7 Cadd9 G",
+   "audio_sha256": "9acef5ef9e79b0edad265c30860a9a46ce70fa5907218e1f7d7df9c9b17b8b33",
+   "labels_sha256": "375bcf7de348721857308e38d1562b9b1b421a36f15fa4fcd1898361d671327a"
+  },
+  {
+   "song": "waltz_68_06",
+   "genre": "waltz_68",
+   "meter": "3/4",
+   "bpm": 133.6,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    24,
+    32
+   ],
+   "key": "F# minor",
+   "a": "Am Fmaj7 Cadd9 G",
+   "b": "Am7 Dm7 E7 Am",
+   "audio_sha256": "8cab367ea7e867cb20816cebe5417e33533da071ff4caba155175a03c3f7700c",
+   "labels_sha256": "64c2391b3d9c7d91c2fb0f78d9f8eccc833e264d588b98cb64d5b41aaa9be7d0"
+  },
+  {
+   "song": "waltz_68_07",
+   "genre": "waltz_68",
+   "meter": "6/8",
+   "bpm": 48.0,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    48,
+    0,
+    32
+   ],
+   "key": "B minor",
+   "a": "Dm7 Am7 Fmaj7 Esus4,E",
+   "b": "Am Fmaj7 Cadd9 G",
+   "audio_sha256": "edb70678550cafc3ebcaf98d89e06f9fa2fcef126e78898a4c42319d0ec916bc",
+   "labels_sha256": "bbc67d5b46da92527a855f309f9442b55bd62a7d5662eea9e9e3b97e6ddaf35e"
+  },
+  {
+   "song": "waltz_68_08",
+   "genre": "waltz_68",
+   "meter": "3/4",
+   "bpm": 120.7,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    0,
+    33,
+    40
+   ],
+   "key": "E major",
+   "a": "Cmaj7 Am7 Fmaj7 G7",
+   "b": "Fmaj7 C/E Dm7 Cmaj7",
+   "audio_sha256": "05ed11e4e70e00aaaf9cf8e7dfc33fb404733972d2979c4676d5a0f49c4ee5f0",
+   "labels_sha256": "59e1fb8cfce6df1ffe404a857a5f056cd183768763aa58689653dd35661f534d"
+  },
+  {
+   "song": "waltz_68_09",
+   "genre": "waltz_68",
+   "meter": "6/8",
+   "bpm": 75.3,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    25,
+    21,
+    32,
+    40
+   ],
+   "key": "A major",
+   "a": "Cadd9 Em7 F Gsus4,G",
+   "b": "Cmaj7 Am7 Fmaj7 G7",
+   "audio_sha256": "fcd085b423fc4b4c5c66400d41e1362373978ef4d217f35d50451d0463ebcf09",
+   "labels_sha256": "2a68148b099c05a50ba27ec13980bed1599cc4974d6cccec8b01b9fa79d28d82"
+  },
+  {
+   "song": "waltz_68_10",
+   "genre": "waltz_68",
+   "meter": "3/4",
+   "bpm": 112.7,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    24,
+    33
+   ],
+   "key": "D major",
+   "a": "C G7 G7 C",
+   "b": "Fmaj7 C/E Dm7 Cmaj7",
+   "audio_sha256": "ca087c1411eb71aafe495b71edcccab3d892b8dd0c50dfffe47d93b8e76c140b",
+   "labels_sha256": "0fc6d426a1e847c6033232a7d8056a0a38ab25a709d26ad62ddd0ea016eb4d67"
+  },
+  {
+   "song": "waltz_68_11",
+   "genre": "waltz_68",
+   "meter": "6/8",
+   "bpm": 70.0,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    48,
+    0,
+    32
+   ],
+   "key": "G major",
+   "a": "Fmaj7 C/E Dm7 Cmaj7",
+   "b": "C G7 G7 C",
+   "audio_sha256": "3e986c809a3805feac4339e1aa3026154110ea650e28b3675742c11cd4faea72",
+   "labels_sha256": "46e179f8c130a9132367ed98b9b23db0a25a5e257dd86f9776a9219e9255b665"
+  },
+  {
+   "song": "waltz_68_12",
+   "genre": "waltz_68",
+   "meter": "3/4",
+   "bpm": 103.0,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    0,
+    33,
+    40
+   ],
+   "key": "C major",
+   "a": "C Am7 Fadd9 Gsus4",
+   "b": "C G7 G7 C",
+   "audio_sha256": "71ae6f7639c7f47a8b8908880c1731fee9d51f72611a6f298496b41ccffeb9c8",
+   "labels_sha256": "70376e2d6b4830d791942c3f8d1b9ff0018151c3266545379df63b130459042b"
+  },
+  {
+   "song": "waltz_68_13",
+   "genre": "waltz_68",
+   "meter": "6/8",
+   "bpm": 65.6,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    25,
+    21,
+    32,
+    21
+   ],
+   "key": "F minor",
+   "a": "Am7 Dm7 E7 Am",
+   "b": "Am Fmaj7 Cadd9 G",
+   "audio_sha256": "842749352d5b6a94fe3201e7584b1edec5e1d87780a3499fb00a566e2001b647",
+   "labels_sha256": "4aa423ed9930c93da5dbf886a197738dd66ced6f32583a1196e04c3d3d7d67f2"
+  },
+  {
+   "song": "waltz_68_14",
+   "genre": "waltz_68",
+   "meter": "3/4",
+   "bpm": 94.8,
+   "font": "GeneralUser-GS.sf2",
+   "instruments": [
+    24,
+    33
+   ],
+   "key": "A# minor",
+   "a": "Am Fmaj7 Cadd9 G",
+   "b": "Am7 Dm7 E7 Am",
+   "audio_sha256": "bef345d479192332deb9a049e99e6a77d6bec13afc032a6d940bd43b77e211cc",
+   "labels_sha256": "c7714b33d2f17d89214087ade3cc0eddcfb123eebc97784d188956363d414446"
+  },
+  {
+   "song": "waltz_68_15",
+   "genre": "waltz_68",
+   "meter": "6/8",
+   "bpm": 61.8,
+   "font": "FluidR3Mono_GM.sf3",
+   "instruments": [
+    48,
+    0,
+    33
+   ],
+   "key": "D# minor",
+   "a": "Dm7 Am7 Fmaj7 Esus4,E",
+   "b": "Am7 Dm7 E7 Am",
+   "audio_sha256": "1618f5b8e53d818deea98d2728403730c065529ed240116df6e5e73684d58a3f",
+   "labels_sha256": "78f8c3653a551cfe2416bfefede492795407c04682bc7ac686f342aa3a3f9bdb"
+  }
+ ]
+}

@@ -15,6 +15,9 @@ received), so the output is the same however fast the audio arrives:
     beat grid), notes placed on the chosen instrument.
     One analysis costs ~60-90 ms of CPU, so it keeps up with real time.
 
+With ANALYSIS_ENGINE=wavo (and its model file here) the chord comes from Wavo instead, run every
+WAVO_EVERY_SECONDS on the last WAVO_WINDOW_SECONDS; the template scores only cover the start.
+
 Latency: a strum or note is reported once LIVE_EDGE_SECONDS of audio after it has
 arrived (an attack's character needs ~50 ms after it, and the newest frames of a window
 are unreliable), plus up to one HEAVY_SECONDS step: ~0.2-0.4 s after it was played.
@@ -22,6 +25,8 @@ Frames carry the stream time of every item, so the timeline places them where th
 happened, not where they were reported.
 """
 
+import logging
+import time
 from dataclasses import dataclass, field
 from typing import Optional
 
@@ -33,6 +38,9 @@ from .dsp_pipeline import ANALYSIS_SR, HOP, LIVE_HPSS_KERNEL, analyze_signal
 from .instrument_mapper import extract_notes, map_instruments
 from .key_tracker import KeyTracker
 from .strum_detector import detect_strums
+from .timeline import WAVO_QUALITY, wavo_engine
+
+logger = logging.getLogger(__name__)
 
 UPDATE_SECONDS = 0.04
 HEAVY_SECONDS = 0.2
@@ -44,6 +52,9 @@ CHORD_SWITCH_MARGIN = 0.03  # a new chord must beat the current one by this much
 TUNING_AFTER_SECONDS = 3.0
 TEMPO_EVERY_SECONDS = 2.0
 TEMPO_WINDOW_SECONDS = 8.0
+WAVO_WINDOW_SECONDS = 6.0
+WAVO_EVERY_SECONDS = 0.4
+WAVO_AFTER_SECONDS = 2.0  # less audio than this says too little to the network
 MAX_SESSION_SECONDS = 60 * 60
 INSTRUMENT_CHOICES = ("guitar", "bass", "ukulele", "piano")
 
@@ -79,6 +90,9 @@ class LiveTimelineSession:
         self._bpm: Optional[float] = None
         self._beat_phase: Optional[float] = None  # time of one beat, for the strum grid
         self._pending = _Pending()
+        self._wavo = None  # the engine module, looked up on the first analysis (loading takes a moment)
+        self._wavo_checked = False
+        self._next_wavo = WAVO_AFTER_SECONDS
 
     # ── input ─────────────────────────────────────────────────────────
     def push(self, data: bytes) -> list[dict]:
@@ -123,13 +137,52 @@ class LiveTimelineSession:
         if np.any(sel):
             self._pending.key_events += self.tracker.update(feats.chroma[:, sel], times[sel],
                                                             bass=feats.chroma_bass[:, sel], voiced=feats.voiced[sel])
-            self._update_chord(feats, times, newest)
+            if not self._wavo_chord():
+                self._update_chord(feats, times, newest)
         self._find_strums(window, w0, newest)
         self._find_notes(feats, times, newest)
         if self.buffer.time >= self._next_tempo:
             self._estimate_tempo()
             self._next_tempo = self.buffer.time + TEMPO_EVERY_SECONDS
         self._fed_until = max(self._fed_until, newest)
+
+    def _wavo_chord(self) -> bool:
+        """The chord sounding now, from Wavo. False: not in use (or too early), so the templates decide."""
+        if not self._wavo_checked:
+            self._wavo, self._wavo_checked = wavo_engine(), True
+        if self._wavo is None or self.buffer.time < WAVO_AFTER_SECONDS:
+            return False
+        if self.buffer.time < self._next_wavo:
+            return True  # keep the last answer
+        began = time.perf_counter()
+        from services.wavo import decode, features
+
+        audio, a0 = self.buffer.latest(WAVO_WINDOW_SECONDS, sr=features.SR)
+        try:
+            net = self._wavo.run_network(features.log_vqt(audio)[1])
+            emit = decode.chord_logp(net["root"], net["quality"])
+            tonic, mode, _, _ = decode.pick_key(net["key"], emit, decode.DEFAULTS["key_head"])
+            segs = decode.decode_chords(net["root"], net["quality"], net["bass"], net["change"][:, 0], tonic, mode, features.FPS)
+        except Exception:
+            logger.exception("Wavo failed in a live session; the template engine takes over")
+            self._wavo = None
+            return False
+        # On a slow computer Wavo runs less often, so it never takes more than a quarter of the time.
+        self._next_wavo = self.buffer.time + max(WAVO_EVERY_SECONDS, 4 * (time.perf_counter() - began))
+        at = max(0, int((audio.size / features.SR - LIVE_EDGE_SECONDS) * features.FPS))
+        seg = next((s for s in segs if s["start"] <= at < s["end"]), segs[-1])
+        if seg["state"] == decode.NO_CHORD or float(np.max(np.abs(audio[-features.SR // 2:]))) < 1e-3:
+            root = quality = bass = None
+        else:
+            root, q = divmod(seg["state"], 10)
+            suffix = decode.QUALITY_SUFFIX[q]
+            quality, bass = WAVO_QUALITY.get(suffix, suffix), seg["bass"]
+        now = ChordSegment(a0 + seg["start"] / features.FPS, self.buffer.time, root, quality, bass, confidence=seg["confidence"])
+        info = {k: v for k, v in now.to_dict(uses_flats(self.tracker.current_key)).items()
+                if k in ("symbol", "root", "quality", "bass", "is_passing", "confidence")}
+        if self._chord is None or self._chord["symbol"] != info["symbol"]:
+            self._chord = {**info, "start": round(max(0.0, now.start), 3)}
+        return True
 
     def _update_chord(self, feats, times: np.ndarray, newest: float) -> None:
         recent = (times > newest - CHORD_SECONDS) & (times <= newest)

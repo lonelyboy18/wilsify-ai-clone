@@ -1,13 +1,25 @@
 import { describe, expect, it } from "vitest";
 import chordNames from "./__fixtures__/chordNames.json?raw";
-import { chordFeel, chordLevel, levelShares, readChord } from "./chordLevels";
+import { barreChords, chordFeel, chordLevel, levelShares, readChord } from "./chordLevels";
 
 describe("chordLevel", () => {
   it.each([
-    ["D", "easy"], ["Am", "easy"], ["G7", "easy"], ["Cmaj7", "easy"], ["Dsus4", "easy"],
+    ["D", "easy"], ["Am", "easy"], ["G7", "easy"], ["Cmaj7", "easy"], ["Dsus4", "easy"], ["E5", "easy"], ["F#5", "easy"],
+    ["F#m", "medium"], ["G#m", "medium"], ["Bbm", "medium"], ["Bm", "medium"], ["F", "medium"], ["Bb", "medium"], ["Bsus4", "medium"],
     ["Bb7", "medium"], ["F#m7", "medium"], ["Cadd9", "medium"], ["Bdim", "medium"], ["D/C", "medium"],
     ["Bm7b5", "hard"], ["C13", "hard"], ["C7b9", "hard"], ["N.C.", null], ["Cweird", null],
   ])("%s is %s", (symbol, level) => expect(chordLevel(symbol)).toBe(level));
+
+  it("only chords with an open shape are easy among the plain ones", () => {
+    const roots = ["C", "C#", "Db", "D", "D#", "Eb", "E", "F", "F#", "Gb", "G", "G#", "Ab", "A", "A#", "Bb", "B"];
+    expect(roots.flatMap((r) => [r, `${r}m`]).filter((c) => chordLevel(c) === "easy")).toEqual(["C", "D", "Dm", "E", "Em", "G", "A", "Am"]);
+  });
+
+  it("names the plain chords that need a barre, the longest-lasting first", () => {
+    const seg = (chord: string, start: number, end: number) => ({ chord, start, end });
+    expect(barreChords([seg("G", 0, 4), seg("Bm", 4, 5), seg("F#m", 5, 8), seg("F#m7", 8, 12), seg("Bm", 12, 13), seg("D/F#", 13, 14)])).toEqual(["F#m", "Bm"]);
+    expect(barreChords([seg("G", 0, 4), seg("Em", 4, 5)])).toEqual([]);
+  });
 
   it("shares add up to 100", () => {
     const s = levelShares([{ chord: "G", start: 0, end: 1 }, { chord: "F#m7", start: 1, end: 2 }, { chord: "C13", start: 2, end: 3 }]);

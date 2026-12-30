@@ -117,3 +117,60 @@ collections, listed in the package) from none.
 | ALL parts: tried, limits from the clear parts | 0.44-0.51 | 71.1 | 7.2 | 20.8 | 89.6 |
 
 Of the names that were simplified, the whole name was right 84% of the time on clear parts: simplifying hides more right maj7 and m7 than wrong ones.
+
+## 30 Dec 2026: v2's tuning fix on real guitar (nothing was trained, the setting is off)
+
+v2 measures how far a recording is out of tune in semitones and hands it to a function that wants thirds of a semitone, so only a third is
+corrected. `V2_FULL_TUNING=1` corrects all of it. It is off by default. `python -m evaluation.robustness --fix`: 85 GuitarSet clips of players 00-02,
+clear parts, major/minor right in %. Rule written before the run: clean clips lose at most 1 point, and 20, 30 and 40 cents off, both ways, improve
+with a 95% range above zero. **Passed.** A clip counts as worse or better from 1 point.
+
+| cents | off | on | change (95% range) | clips worse / better / same |
+| --- | --- | --- | --- | --- |
+| clean | 75.6 | 75.2 | -0.4 (-2.0 to +1.2) | 34 / 31 / 20 |
+| -50 | 9.0 | 72.9 | +63.8 (+57.5 to +69.5) | 2 / 80 / 3 |
+| -40 | 20.0 | 75.9 | +56.0 (+50.7 to +60.9) | 2 / 81 / 2 |
+| -30 | 47.9 | 74.9 | +27.0 (+21.7 to +32.4) | 9 / 67 / 9 |
+| -20 | 68.2 | 75.2 | +6.9 (+4.3 to +9.8) | 23 / 48 / 14 |
+| -10 | 73.3 | 74.0 | +0.7 (-1.4 to +2.5) | 20 / 34 / 31 |
+| +10 | 74.9 | 73.7 | -1.2 (-4.1 to +1.9) | 39 / 29 / 17 |
+| +20 | 62.1 | 75.8 | +13.7 (+8.8 to +18.8) | 17 / 60 / 8 |
+| +30 | 25.8 | 72.6 | +46.8 (+39.6 to +53.0) | 5 / 76 / 4 |
+| +40 | 7.5 | 57.1 | +49.5 (+40.7 to +57.9) | 5 / 61 / 19 |
+| +50 | 1.3 | 1.1 | -0.2 (-2.1 to +2.5) | 11 / 5 / 69 |
+
+The average hides swings: of the clean clips 12 lost more than 10 points and 5 won more than 10. The worst, 00_Jazz1-200-B, fell from 91.5 to 0: the
+tuning was measured well (4 cents), but v2 then heard one long G/B instead of B and E7. So the rule was passed, but a drop of up to 2 points on clean
+clips is not ruled out.
+
+At 50 cents a song lies exactly between two keys, so no correction can know the right name. Not measured: full bands and players 03-05.
+
+## 30 Dec 2026: the genre test. Made songs, not real songs (nothing was trained)
+
+`python -m evaluation.score_genres`: 208 locked test-only songs in 13 genres, share of seconds right in %. The songs are clean and close to what Wavo
+learned from, so its numbers here are not its accuracy on records.
+
+Every second counts. Where the app shows "?", the first lines score the chord the engine had in mind, for v2 and Wavo alike; the others count every "?" as wrong.
+
+| | root | major/minor | sevenths | full | "?" |
+| --- | --- | --- | --- | --- | --- |
+| v2, hidden chord | 83.4 | 82.2 | 44.9 | 40.6 | 2 |
+| Wavo 1.2, hidden chord | 99.1 | 99.1 | 95.3 | 92.9 | 6 |
+| v2, "?" is wrong | 82.5 | 81.5 | 44.6 | 40.2 | 2 |
+| Wavo 1.2, "?" is wrong | 93.1 | 94.8 | 91.7 | 88.6 | 6 |
+
+Weakest by full chord, "?" as wrong: Wavo Afrobeat 71.9, country/folk 79.4, pop 83.6; v2 jazz 16.7, Afrobeat 26.2, bossa/samba 30.8.
+Sevenths leaves out sus and dim, which it has no name for; full counts them. v2 gets its few sus4 and dim chords right more often than its sevenths
+in blues and bossa/samba, so its full score is the higher one there.
+
+Phone sound, major/minor (`python -m evaluation.robustness --score-only`):
+
+| | "?" | hidden chord | "?" is wrong |
+| --- | --- | --- | --- |
+| guitar, clean: v2 / Wavo | 4 / 14 | 75.6 / 94.0 | 73.7 / 83.4 |
+| guitar, phone: v2 / Wavo | 6 / 23 | 71.0 / 91.4 | 68.0 / 75.2 |
+| full band, clean: v2 / Wavo | 2 / 28 | 82.4 / 93.6 | 81.3 / 69.9 |
+| full band, phone: v2 / Wavo | 6 / 48 | 72.0 / 83.6 | 69.4 / 49.3 |
+
+Wavo learned from guitar players 00-02, so its guitar rows only show the drop. On full bands with every "?" as wrong, v2 scores higher than Wavo,
+because Wavo shows "?" for many chords it has right.

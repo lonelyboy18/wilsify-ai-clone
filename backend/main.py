@@ -291,6 +291,7 @@ class SheetChord(BaseModel):
     uncertain: bool = False
     continuation: bool = False
     noChord: bool = False
+    idea: bool = False  # suggested for feel, not heard
 
 
 class SheetBar(BaseModel):

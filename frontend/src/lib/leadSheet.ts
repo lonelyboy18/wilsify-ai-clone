@@ -46,6 +46,8 @@ export interface LeadSheetChord {
   continuation: boolean;
   /** "No chord" placeholder for a bar with nothing playing. */
   noChord: boolean;
+  /** A suggestion of the Feel level, not heard in the song (drawn with a +). */
+  idea: boolean;
 }
 
 export interface LeadSheetBar {
@@ -142,9 +144,10 @@ function chordEntry(seg: ChordSegment, threshold: number, continuation: boolean,
     symbol: seg.chord,
     label: label(seg.chord),
     ...chordColorsHex(seg.chord),
-    uncertain: showUncertain && isUncertain(seg, threshold),
+    uncertain: showUncertain && !seg.added && isUncertain(seg, threshold),
     continuation,
     noChord: false,
+    idea: Boolean(seg.added),
   };
 }
 
@@ -202,12 +205,12 @@ export function buildBars(
     segIdx.forEach((si, k) => {
       const seg = timeline[si];
       const previous = chords[chords.length - 1];
-      if (previous && previous.symbol === seg.chord) {
+      if (previous && previous.symbol === seg.chord && previous.idea === Boolean(seg.added)) {
         previous.uncertain ||= showUncertain && isUncertain(seg, threshold);
         return;
       }
       // The bar opens on the chord the previous bar ended with: it's held over.
-      const heldOver = k === 0 && seg.start < bar.start - 0.05 && prevLastSeg >= 0 && timeline[prevLastSeg].chord === seg.chord;
+      const heldOver = k === 0 && seg.start < bar.start - 0.05 && prevLastSeg >= 0 && timeline[prevLastSeg].chord === seg.chord && Boolean(timeline[prevLastSeg].added) === Boolean(seg.added);
       chords.push(chordEntry(seg, threshold, heldOver, label, showUncertain));
     });
     // Before the first chord nothing is played. Later, a bar with no new chord keeps the one still ringing.
@@ -228,6 +231,11 @@ export function buildBars(
       loopPass: pass ?? null,
     };
   });
+}
+
+/** The chords that were heard: without the ideas, and with a chord that an idea split in two counted once. */
+function heardChords(timeline: ChordSegment[]): string[] {
+  return timeline.flatMap((s, i) => (s.added || (timeline[i - 1]?.added && timeline[i - 2]?.chord === s.chord) ? [] : [s.chord]));
 }
 
 interface BuildLeadSheetInput {
@@ -272,7 +280,9 @@ export function buildLeadSheet({ analysis, shown, transpose, title, theme, displ
   }
 
   const keyConfidence = describeKeyConfidence(analysis);
-  const uniqueChords = new Set(shown.chordProgression).size;
+  const hasIdeas = shown.chordTimeline.some((s) => s.added);
+  const heard = new Set(hasIdeas ? heardChords(shown.chordTimeline) : shown.chordProgression);
+  const changes = hasIdeas ? heardChords(analysis.chordTimeline).length : analysis.chordTimeline.length;
   const stats: LeadSheetStat[] = [
     {
       label: "Detected Key",
@@ -299,7 +309,7 @@ export function buildLeadSheet({ analysis, shown, transpose, title, theme, displ
       label: "Duration",
       value: analysis.duration,
       unit: "",
-      note: `${analysis.chordTimeline.length} chord changes · ${uniqueChords} unique`,
+      note: `${changes} chord changes · ${heard.size} unique`,
       color: cssColor("--color-ns-mint", "#55d69a"),
     },
   ];
@@ -317,7 +327,7 @@ export function buildLeadSheet({ analysis, shown, transpose, title, theme, displ
       const voicing = getGuitarVoicings(parseChordSymbol(symbol))[0];
       const colors = chordColorsHex(symbol);
       return {
-        label: chordLabel(symbol),
+        label: `${hasIdeas && !heard.has(symbol) ? "+" : ""}${chordLabel(symbol)}`,
         fg: colors.fg,
         fgOnLight: colors.fgOnLight,
         name: voicing?.name ?? null,

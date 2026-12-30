@@ -1,7 +1,7 @@
 /**
  * Four ways to read one analysed song. The analysis itself never changes; each view is derived from it.
  *
- *   beginner      plain major / minor chords, held long enough to change comfortably
+ *   beginner      plain major / minor chords, held long enough to change comfortably (some still need a barre)
  *   intermediate  one name per chord, with its 7th or sus; short unsure guesses are left out
  *   advanced      everything the analysis found
  *   feel          intermediate, plus chords a player might slip in. Those are ideas, not detections, and carry `added`.
@@ -12,7 +12,7 @@ import { simplifyChord } from "./song/simplify";
 export type ChordView = "beginner" | "intermediate" | "advanced" | "feel";
 
 export const CHORD_VIEWS: { value: ChordView; label: string; hint: string }[] = [
-  { value: "beginner", label: "Beginner", hint: "Easy chords only, with time to change between them." },
+  { value: "beginner", label: "Beginner", hint: "Plain major and minor chords, with time to change between them." },
   { value: "intermediate", label: "Intermediate", hint: "The main chords, with their 7ths and sus. Quick unsure ones are left out." },
   { value: "advanced", label: "Advanced", hint: "Every chord Wilsify heard, including quick and passing ones." },
   { value: "feel", label: "Feel", hint: "Chords you can add for feel, like D7 before G. Chords marked + are ideas, not in the recording." },

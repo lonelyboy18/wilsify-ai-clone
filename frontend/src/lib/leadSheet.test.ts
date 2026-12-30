@@ -2,6 +2,7 @@
 /** The PDF lead sheet: its bars match the timeline, and it can be read whatever theme the page has. */
 import { afterEach, describe, expect, it } from "vitest";
 import { makeAnalysis } from "../test/fixtures";
+import { applyChordView } from "./chordViews";
 import { buildLeadSheet } from "./leadSheet";
 import { NO_TRANSPOSE } from "./transpose";
 
@@ -40,4 +41,33 @@ describe("colours", () => {
     root.style.setProperty("--color-ns-card", "#0f1a38");
     expect(sheet().palette).toMatchObject({ text: "#eeeeff", card: "#0f1a38" });
   });
+});
+
+describe("ideas for feel", () => {
+  const plain = makeAnalysis({
+    bpm: 60, beatsPerBar: 4, beats: Array.from({ length: 17 }, (_, i) => i), downbeats: [0, 4, 8, 12, 16], durationSeconds: 16, key: "G Major",
+    chordTimeline: [{ chord: "D", start: 0, end: 4, confidence: 0.9 }, { chord: "G", start: 4, end: 16, confidence: 0.9 }], chordProgression: ["D", "G"],
+  });
+  const of = (view: "feel" | "intermediate") => sheet(applyChordView(plain, view));
+
+  it("are marked in the bars, and heard chords aren't", () => {
+    const chords = of("feel").bars.flatMap((b) => b.chords);
+    expect(chords.filter((c) => c.idea).map((c) => c.symbol)).toEqual(["D7", "Gsus4"]);
+    expect(chords.filter((c) => !c.idea).every((c) => ["D", "G"].includes(c.symbol))).toBe(true);
+    expect(chords.some((c) => c.idea && c.uncertain)).toBe(false);
+  });
+
+  it("carry a + on their shapes, and aren't counted as chords of the song", () => {
+    const feel = of("feel");
+    expect(feel.diagrams.map((d) => d.label)).toEqual(["D", "+D7", "G", "+Gsus4"]);
+    const duration = (s: typeof feel) => s.stats.find((x) => x.label === "Duration")!.note;
+    expect(duration(feel)).toBe(duration(of("intermediate")));
+  });
+
+  it("a chord that is heard somewhere keeps its plain name on the shape", () => {
+    const heard = makeAnalysis({ ...plain, chordTimeline: [...plain.chordTimeline, { chord: "D7", start: 16, end: 20, confidence: 0.9 }], chordProgression: ["D", "G", "D7"], durationSeconds: 20 });
+    expect(sheet(applyChordView(heard, "feel")).diagrams.map((d) => d.label)).toContain("D7");
+  });
+
+  it("no other level has any", () => expect(of("intermediate").bars.flatMap((b) => b.chords).some((c) => c.idea)).toBe(false));
 });

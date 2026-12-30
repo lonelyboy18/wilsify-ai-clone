@@ -26,6 +26,11 @@ decided by the context window rather than the whole song. The Demucs stems are n
 used here (they take minutes on a CPU); dsp_pipeline's own HPSS and kick removal run
 on the mix.
 
+Wavo: with ANALYSIS_ENGINE=wavo (and its model file here) the whole song first goes through
+`song_analyzer`, the same call Song analysis makes, and the chunks use its chords, key, tempo
+and beats instead of the template engine's, so both pages name the same chords. Strums, notes
+and the capo still come from this module. If it fails, the template engine takes over.
+
 BTC: `btc_provider(mono_22k, sr) -> [{start, end, chord}]` (Harte labels) is blended
 into the chord engine as a prior; default_btc_provider() returns one only when the
 pinned BTC weights are already in the local Hugging Face cache, so no request ever
@@ -42,6 +47,8 @@ from typing import Callable, Iterator, Literal, Optional
 
 import numpy as np
 from pydantic import BaseModel, Field
+
+from services import license_guard
 
 from .audio_ingest import resample, to_mono
 from .beat_capo_tracker import RhythmGrid, quantize_chords, solve_capo, track_rhythm
@@ -239,6 +246,14 @@ def attach_lyrics(slices: list[TimelineSlice], words: list[dict],
     return out
 
 
+def same_key(a: str, b: str) -> bool:
+    """'Gb Major' and 'F# Major' are one key."""
+    from services.analysis_engine import _NAME_TO_PC
+
+    (ra, ma), (rb, mb) = a.split(), b.split()
+    return _NAME_TO_PC.get(ra) == _NAME_TO_PC.get(rb) and ma.lower() == mb.lower()
+
+
 def _key_at(segments: list[dict], t: float) -> Optional[str]:
     for s in segments:
         if s["start"] - 1e-6 <= t < s["end"] + 1e-6:
@@ -320,7 +335,7 @@ BtcProvider = Callable[[np.ndarray, int], list[dict]]
 
 def default_btc_provider() -> Optional[BtcProvider]:
     """BTC as a prior, only when its pinned weights are already cached locally (never downloads here)."""
-    if os.environ.get("TIMELINE_USE_BTC", "1").strip().lower() in ("0", "false", "no"):
+    if license_guard.is_blocked("btc-chord") or os.environ.get("TIMELINE_USE_BTC", "1").strip().lower() in ("0", "false", "no"):
         return None
     try:
         from huggingface_hub import try_to_load_from_cache
@@ -347,6 +362,63 @@ def default_btc_provider() -> Optional[BtcProvider]:
     return provider
 
 
+# ── Wavo ─────────────────────────────────────────────────────────────────
+
+SongAnalyzer = Callable[[np.ndarray, int], dict]
+WAVO_QUALITY = {"": "maj", "m": "min", "m7": "min7"}  # the other suffixes are already quality names
+
+
+def wavo_engine():
+    """services.wavo.engine when it is the selected engine and its model is on this machine, else None."""
+    if os.environ.get("ANALYSIS_ENGINE", "v2").strip().lower() != "wavo":
+        return None
+    from services.wavo import engine
+
+    return engine if engine.available() else None
+
+
+def default_song_analyzer() -> Optional[SongAnalyzer]:
+    engine = wavo_engine()
+    return engine.analyze_from_array if engine else None
+
+
+def song_chords(result: dict, duration: float) -> list[dict]:
+    """Song analysis' chordTimeline as timeline spans, with "N" where no chord sounds."""
+    out: list[dict] = []
+
+    def silence(a: float, b: float) -> None:
+        if b - a >= 0.05:
+            out.append({"start": round(a, 3), "end": round(b, 3), "chord": "N", "simple": "N", "symbol": "N",
+                        "type": "no_chord", "root": None, "quality": None, "bass": None, "is_passing": False,
+                        "passing_function": None, "confidence": 0.0})
+
+    t = 0.0
+    for c in result["chordTimeline"]:
+        silence(t, c["start"])
+        symbol = c["chord"]
+        name, _, bass = symbol.partition("/")
+        root = name[:2] if name[1:2] in ("#", "b") else name[:1]
+        suffix = name[len(root):]
+        passing = bool(c.get("passing"))
+        out.append({"start": c["start"], "end": c["end"], "chord": symbol, "simple": symbol, "symbol": symbol,
+                    "type": "passing" if passing else "chord", "root": root,
+                    "quality": WAVO_QUALITY.get(suffix, suffix), "bass": bass or root, "is_passing": passing,
+                    "passing_function": None, "confidence": c["confidence"]})
+        t = c["end"]
+    silence(t, duration)
+    return out
+
+
+def song_grid(result: dict) -> tuple[list[float], int]:
+    """(beats, beats per bar). Wavo counts 6/8 in dotted quarters; the timeline counts its eighths."""
+    beats = [float(b) for b in result["beats"]]
+    if result["timeSignature"] != "6/8" or len(beats) < 2:
+        return beats, result["beatsPerBar"]
+    n = len(beats)
+    eighths = np.interp(np.arange(3 * (n - 1) + 1) / 3, np.arange(n), beats)
+    return [round(float(t), 3) for t in eighths], 6
+
+
 # ── orchestration ────────────────────────────────────────────────────────
 
 @dataclass
@@ -368,13 +440,16 @@ class _State:
     strictness: float = 1.0
     engines: dict[str, str] = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
+    song: Optional[dict] = None  # Wavo's result for the whole song
+    song_chords: list[dict] = field(default_factory=list)
+    song_beats: list[float] = field(default_factory=list)
 
 
 class TimelineOrchestrator:
     def __init__(self, *, instruments: tuple[str, ...] = INSTRUMENTS, btc_provider: Optional[BtcProvider] = None,
                  btc_first_chunk: bool = False, first_chunk_seconds: float = FIRST_CHUNK_SECONDS,
                  chunk_seconds: float = CHUNK_SECONDS, context_seconds: float = CONTEXT_SECONDS,
-                 diagnose: bool = True):
+                 diagnose: bool = True, song_analyzer: Optional[SongAnalyzer] = None):
         self.instruments = instruments
         self.btc_provider = btc_provider
         self.btc_first_chunk = btc_first_chunk
@@ -382,6 +457,7 @@ class TimelineOrchestrator:
         self.chunk_seconds = chunk_seconds
         self.context_seconds = context_seconds
         self.diagnose = diagnose
+        self.song_analyzer = song_analyzer
 
     def chunk_bounds(self, duration: float) -> list[tuple[float, float]]:
         bounds, t = [], 0.0
@@ -410,10 +486,27 @@ class TimelineOrchestrator:
                 st.warnings.extend(diag.warnings)
             except Exception:
                 logger.exception("Audio diagnostics failed; default thresholds")
+        if self.song_analyzer:
+            try:
+                self._use_song(st, self.song_analyzer(mono, ANALYSIS_SR), duration)
+            except Exception as e:  # silence, a very short clip, a broken model file
+                logger.warning("Wavo could not analyse this song (%s); the timeline uses the template engine.", e)
         bounds = self.chunk_bounds(duration)
         for index, (start, end) in enumerate(bounds):
             t0 = time.perf_counter()
             yield self._chunk(mono, duration, index, start, end, index == len(bounds) - 1, st, t0)
+
+    @staticmethod
+    def _use_song(st: _State, result: dict, duration: float) -> None:
+        chords = song_chords(result, duration)
+        beats, per_bar = song_grid(result)
+        st.song, st.song_chords, st.song_beats = result, chords, beats
+        if len(beats) > 2:
+            st.meter, st.beats_per_bar = result["timeSignature"], per_bar
+            st.bar1_time = result["downbeats"][0] if result["downbeats"] else beats[0]
+            st.pickup_beats = int(np.argmin(np.abs(np.asarray(beats) - st.bar1_time)))
+            st.pulse = float(np.median(np.diff(beats)))
+            st.bpm_values = [result["bpm"]]
 
     def _chunk(self, mono, duration, index, start, end, is_last, st: _State, t0) -> TimelineChunk:
         a = max(0.0, start - self.context_seconds)
@@ -431,16 +524,19 @@ class TimelineOrchestrator:
             st.tracker = KeyTracker(feats.frame_rate)
         st.tracker.update(feats.chroma[:, core], times[core], bass=feats.chroma_bass[:, core],
                           voiced=feats.voiced[core])
-        key_segments = self._key_segments(st.tracker, duration)
+        key_segments = self._song_key(st, self._key_segments(st.tracker, duration), end)
 
         # Beats (context included, so beats at the edges are found), kept for this chunk only.
         # Meter and bar 1 are fixed once (the first chunk with a beat, re-run with its chord
         # changes) and counted on from there.
-        grid = track_rhythm(feats, offset=a)
-        beats = match_pulse(grid.beats, st.pulse) if st.meter else grid.beats
+        if st.song:
+            grid, beats = None, [t for t in st.song_beats if a <= t < b]
+        else:
+            grid = track_rhythm(feats, offset=a)
+            beats = match_pulse(grid.beats, st.pulse) if st.meter else grid.beats
 
         prior = None
-        if self.btc_provider and (index > 0 or self.btc_first_chunk):
+        if self.btc_provider and not st.song and (index > 0 or self.btc_first_chunk):
             try:
                 prior = list(self.btc_provider(window, ANALYSIS_SR))  # times relative to the window
                 st.engines["chord_prior"] = "btc"
@@ -448,14 +544,17 @@ class TimelineOrchestrator:
                 logger.exception("BTC prior failed; chords from the template engine alone")
                 st.warnings.append("The BTC chord model failed on part of the song; that part uses the template engine.")
 
-        key_frames = key_per_frame(times, key_segments)
         local_beats = [t - a for t in beats]
-        chords_local = decode(feats, key_at_frame=key_frames, beats=local_beats, prior_spans=prior,
-                              flats=uses_flats(st.tracker.current_key), strictness=st.strictness).to_dicts()
-        chords = self._clip_shift(chords_local, a, start, end)
+        if st.song:
+            chords = self._clip_shift(st.song_chords, 0.0, start, end)
+        else:
+            key_frames = key_per_frame(times, key_segments)
+            chords_local = decode(feats, key_at_frame=key_frames, beats=local_beats, prior_spans=prior,
+                                  flats=uses_flats(st.tracker.current_key), strictness=st.strictness).to_dicts()
+            chords = self._clip_shift(chords_local, a, start, end)
         self._stitch(st.chords, chords)
 
-        if st.meter is None and grid.meter:
+        if grid and st.meter is None and grid.meter:
             starts = [c["start"] for c in st.chords if c["type"] != "no_chord"]
             grid = track_rhythm(feats, chord_starts=starts, offset=a)
             beats = grid.beats
@@ -463,11 +562,11 @@ class TimelineOrchestrator:
                 st.meter, st.beats_per_bar, st.pickup_beats = grid.meter, grid.beats_per_bar, grid.pickup_beats
                 st.bar1_time, st.pulse = grid.bar1_time, grid.beat_unit_seconds
                 st.warnings.extend(w for w in grid.warnings if w not in st.warnings)
-        if len(beats) > 2:
+        if not st.song and len(beats) > 2:
             st.bpm_values.append(round(60.0 / float(np.median(np.diff(beats))), 1))
         st.beats.extend(t for t in beats if start <= t < end and (not st.beats or t > st.beats[-1] + 0.1))
-        song_grid = self._grid(st)
-        st.downbeats = song_grid.downbeats
+        so_far = self._grid(st)
+        st.downbeats = so_far.downbeats
 
         strum_res = detect_strums(window, ANALYSIS_SR, beats=local_beats or None)
         strums = [{**e, "time": round(e["time"] + a, 3)} for e in strum_res.to_dicts()
@@ -489,25 +588,28 @@ class TimelineOrchestrator:
             elif prev < 0 and t < c["end"]:
                 c["start"] = t
         # Chord starts onto the grid: main chords to the beat, passing chords to the 16th (35 ms).
-        if fresh and len(song_grid.beats) >= 2:
+        # Wavo's own change times are kept, so the timeline and Song analysis change chord together.
+        if fresh and not st.song and len(so_far.beats) >= 2:
             k = max(0, st.chords.index(fresh[0]) - 1)
-            st.chords[k:] = quantize_chords(st.chords[k:], song_grid)
+            st.chords[k:] = quantize_chords(st.chords[k:], so_far)
         mapped = map_instruments(notes, chords=st.chords, instruments=self.instruments)
         guitar = [n["midi"] for n in mapped.get("guitar", [])]
         if guitar:
             low = min(guitar)
             st.lowest_guitar_midi = low if st.lowest_guitar_midi is None else min(st.lowest_guitar_midi, low)
-        st.capo = solve_capo(st.chords, st.tracker.current_key,
+        st.capo = solve_capo(st.chords, st.song["key"] if st.song else st.tracker.current_key,
                              lowest_guitar_midi=st.lowest_guitar_midi).to_dict()
         st.warnings.extend(w for w in mapped.pop("warnings", []) if w not in st.warnings)
 
         slices = build_slices(start=start, end=end, chords=st.chords, strums=strums, placed=mapped,
-                              key_segments=key_segments, position=song_grid.position,
+                              key_segments=key_segments, position=so_far.position,
                               capo_chords=st.capo["capo_chords"] if st.capo else None)
         if index == 0 or "chords" not in st.engines:
             st.engines.update({"dsp": "hpss+cqt+vqt", "chords": "templates+viterbi", "key": "profiles+tracker",
                                "beats": "beat_capo_tracker (meter + bar 1)", "strums": "flux+hfc",
                                "notes": "cqt-salience"})
+            if st.song:
+                st.engines.update({"chords": "wavo", "key": "wavo", "beats": "wavo"})
         return TimelineChunk(index=index, start=round(start, 3), end=round(end, 3), is_last=is_last,
                              elapsed_seconds=round(time.perf_counter() - t0, 3),
                              metadata=self._metadata(st, duration, key_segments),
@@ -559,6 +661,23 @@ class TimelineOrchestrator:
         return segs
 
     @staticmethod
+    def _song_key(st: _State, tracked: list[dict], end: float) -> list[dict]:
+        """
+        Wavo names one key per song. The tracker's segments (which can follow a key change) are kept
+        only when their main key is that same key; otherwise the whole timeline shows Wavo's.
+        """
+        if not st.song:
+            return tracked
+        key = st.song["key"]
+        held: dict[str, float] = {}
+        for s in tracked:
+            held[s["key"]] = held.get(s["key"], 0.0) + s["end"] - s["start"]
+        if held and same_key(max(held, key=held.get), key):
+            return [{**s, "key": key} if same_key(s["key"], key) else s for s in tracked]
+        return [{"start": 0.0, "end": round(end, 3), "key": key, "confidence": st.song["keyConfidence"],
+                 "is_modulation": False, "key_source": "wavo"}]
+
+    @staticmethod
     def _metadata(st: _State, duration: float, key_segments: list[dict]) -> TimelineMetadata:
         return TimelineMetadata(
             tuning_hz=round(440.0 * 2 ** ((st.tuning or 0.0) / 12), 2),
@@ -573,6 +692,9 @@ class TimelineOrchestrator:
     def finish(self) -> dict:
         """After stream(): the chord prior over the whole song -> final key segments and summary."""
         st: _State = self._state
+        if st.song:
+            segs = self._song_key(st, self._key_segments(st.tracker, 0.0) if st.tracker else [], st.tracker.time)
+            return self._summary(st, st.song["key"], segs)
         from .key_tracker import KeyTrackResult
 
         segs = self._key_segments(st.tracker, 0.0) if st.tracker else []
@@ -584,9 +706,13 @@ class TimelineOrchestrator:
                 longest[s["key"]] = longest.get(s["key"], 0.0) + s["end"] - s["start"]
             result.key = max(longest, key=longest.get)
         refined = apply_chord_prior(result, st.chords, downbeats=st.downbeats) if segs else result
-        # The capo for the whole song, in the final (chord-prior) key.
-        st.capo = solve_capo(st.chords, refined.key, lowest_guitar_midi=st.lowest_guitar_midi).to_dict()
-        return {"type": "complete", "key": refined.key, "key_segments": refined.key_segments,
+        return self._summary(st, refined.key, refined.key_segments)
+
+    @staticmethod
+    def _summary(st: _State, key: Optional[str], key_segments: list[dict]) -> dict:
+        # The capo for the whole song, in the final key.
+        st.capo = solve_capo(st.chords, key, lowest_guitar_midi=st.lowest_guitar_midi).to_dict()
+        return {"type": "complete", "key": key, "key_segments": key_segments,
                 "bpm": round(float(np.median(st.bpm_values)), 1) if st.bpm_values else None,
                 "meter": st.meter, "beats_per_bar": st.beats_per_bar, "bar1_time": st.bar1_time,
                 "pickup_beats": st.pickup_beats, "capo": st.capo, "diagnostics": st.diagnostics,

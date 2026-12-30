@@ -1,12 +1,17 @@
 import type { ChordSegment } from "../../lib/api";
-import { levelShares } from "../../lib/chordLevels";
+import { barreChords, levelShares } from "../../lib/chordLevels";
 import { CHORD_VIEWS } from "../../lib/chordViews";
 import { useChordView } from "../../lib/useChordView";
+import { useNotation } from "../../lib/useNotation";
 
-/** `timeline`: the chords on screen, to say how much of the song is easy at this level. */
-export function ChordViewSwitch({ className = "", timeline }: { className?: string; timeline?: ChordSegment[] }) {
+const MOST_NAMED = 5;
+
+/** `timeline`: the chords on screen, to say how much of the song is easy at this level; `songKey` decides how they are spelled. */
+export function ChordViewSwitch({ className = "", timeline, songKey = "" }: { className?: string; timeline?: ChordSegment[]; songKey?: string }) {
   const shares = timeline ? levelShares(timeline) : null;
   const [view, setView] = useChordView();
+  const notation = useNotation(songKey);
+  const barres = view === "beginner" && timeline ? barreChords(timeline) : [];
   return (
     <div className={`ns-card p-4 sm:p-5 ${className}`}>
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
@@ -18,6 +23,12 @@ export function ChordViewSwitch({ className = "", timeline }: { className?: stri
           {shares && (
             <p className="mt-1.5 text-[0.8125rem] font-semibold text-[var(--color-ns-text)]">
               {shares.easy}% easy, {shares.medium}% medium{shares.hard > 0 ? `, ${shares.hard}% hard` : ""}
+            </p>
+          )}
+          {barres.length > 0 && (
+            <p className="mt-0.5 text-[0.8125rem] leading-snug text-[var(--color-ns-muted)]">
+              Needs a barre: {barres.slice(0, MOST_NAMED).map(notation.chord).join(", ")}
+              {barres.length > MOST_NAMED ? ` and ${barres.length - MOST_NAMED} more` : ""}. A capo can help.
             </p>
           )}
         </div>

@@ -883,7 +883,7 @@ export function Practice() {
         </div>
       )}
 
-      {levelAnalysis && <ChordViewSwitch className="mb-6" timeline={levelAnalysis.chordTimeline} />}
+      {levelAnalysis && <ChordViewSwitch className="mb-6" timeline={levelAnalysis.chordTimeline} songKey={levelAnalysis.key} />}
       {corrected && <ChordCorrections className="mb-6" song={corrected} edits={edits} setEdits={setEdits} currentTime={() => audioRef.current?.currentTime ?? 0} />}
 
       {/* Chord Progression Display - Center Stage */}

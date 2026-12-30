@@ -98,10 +98,13 @@ def read_jams(path: str) -> dict:
             "beats": [b["time"] for b in beats], "downbeats": [b["time"] for b in beats if b["value"]["position"] == 1], "chords": chords}
 
 
-def guitarset(folder: str) -> list[dict]:
+def guitarset(folder: str, players: tuple | None = None) -> list[dict]:
+    """players: open only these players' files, for example ("00", "01", "02")."""
     out = []
     for path in sorted(glob.glob(os.path.join(folder, "guitarset", "annotation", "**", "*_comp.jams"), recursive=True)):
         name = os.path.basename(path)[:-5]
+        if players is not None and name[:2] not in players:
+            continue
         audio = glob.glob(os.path.join(folder, "guitarset", "audio_mono-mic", "**", glob.escape(name) + "_mic.wav"), recursive=True)
         if audio:
             out.append({"id": name, "audio": audio[0], "truth": read_jams(path), "style": re.match(r"\d+_([A-Za-z]+)", name)[1],

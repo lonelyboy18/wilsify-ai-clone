@@ -1,19 +1,20 @@
 /**
  * How hard a chord is, and what it feels like. Change a level by editing the table below; nothing else
  * needs to change. The key is what follows the root: "" is a major triad, "m7b5" a half-diminished chord.
+ * A chord with an open shape (OPEN_SHAPES) is easy whatever the table says: G is easy, but F#m needs a barre.
  */
 import type { ChordSegment } from "./api";
+import { OPEN_SHAPES } from "./transpose";
 
 export type ChordLevel = "easy" | "medium" | "hard";
 
 export const LEVEL_OF: Record<string, ChordLevel> = {
-  "": "easy", m: "easy", sus2: "easy", sus4: "easy", 5: "easy",
+  5: "easy",
+  "": "medium", m: "medium", sus2: "medium", sus4: "medium",
   7: "medium", maj7: "medium", m7: "medium", add9: "medium", 6: "medium", m6: "medium", dim: "medium", aug: "medium", "7sus4": "medium",
   m7b5: "hard", dim7: "hard", mMaj7: "hard", 9: "hard", maj9: "hard", m9: "hard", 11: "hard", m11: "hard", 13: "hard",
   "7b5": "hard", "7#5": "hard", "7b9": "hard", "7#9": "hard", "7#11": "hard",
 };
-/** Sevenths with an open shape most beginners learn first. */
-const EASY_SEVENTHS = new Set(["G7", "D7", "A7", "E7", "C7", "B7", "Am7", "Em7", "Dm7", "Cmaj7", "Fmaj7"]);
 
 const PITCH: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const pitch = (note: string) => (PITCH[note[0]] + (/[#♯]/.test(note) ? 1 : /[b♭]/.test(note) ? 11 : 0)) % 12;
@@ -29,9 +30,18 @@ export function readChord(symbol: string): { root: number; quality: string; bass
 export function chordLevel(symbol: string): ChordLevel | null {
   const m = SYMBOL.exec(symbol.trim());
   if (!m) return null;
-  if (EASY_SEVENTHS.has(m[1] + m[2])) return m[3] ? "medium" : "easy";
+  if (OPEN_SHAPES.has(m[1] + m[2])) return m[3] ? "medium" : "easy";
   const level = LEVEL_OF[m[2]] ?? null;
   return m[3] && level === "easy" ? "medium" : level; // a different bass note makes the shape harder
+}
+
+/** The plain major and minor chords that need a barre, the ones that ring longest first. */
+export function barreChords(timeline: ChordSegment[]): string[] {
+  const time = new Map<string, number>();
+  for (const s of timeline) {
+    if (/^[A-G][#b♯♭]?m?$/.test(s.chord) && !OPEN_SHAPES.has(s.chord)) time.set(s.chord, (time.get(s.chord) ?? 0) + s.end - s.start);
+  }
+  return [...time].sort((a, b) => b[1] - a[1]).map(([chord]) => chord);
 }
 
 /** Share of the song's chord time at each level, in whole percent. */
