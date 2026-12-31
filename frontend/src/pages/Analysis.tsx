@@ -94,10 +94,14 @@ export function Analysis() {
   const [shiftedUrls, setShiftedUrls] = useState<Record<number, string>>({});
   const [audioPending, setAudioPending] = useState<number | null>(null);
   const [audioError, setAudioError] = useState<string | null>(null);
+  // How far the recording of this saved song was moved, until that has been done again (0 when there is nothing to do).
+  const [savedShift, setSavedShift] = useState(() => (libraryId ? resolveLibrarySong(libraryId)?.audioShift ?? 0 : 0));
+  const libraryRef = useRef(libraryId);
   const shiftRequest = useRef<{ id: number; abort: AbortController | null }>({ id: 0, abort: null });
   const createdUrls = useRef<string[]>([]);
 
   useEffect(() => {
+    libraryRef.current = libraryId;
     setSavedToLibrary(Boolean(libraryId && isSaved(libraryId)));
   }, [libraryId, analysis]);
 
@@ -140,8 +144,28 @@ export function Analysis() {
         // ignore out-of-range
       }
     }
-    if (target === (audioPending ?? transpose.audio)) return;
+    if (target === (audioPending ?? transpose.audio)) {
+      // Without the recording, a new key for the chords replaces the saved one; together they would add up later.
+      if (savedShift && !audioUrl && next.chordsOnly !== transpose.chordsOnly) forgetSavedShift();
+      return;
+    }
+    setSavedShift(0);
+    moveRecording(target);
+  }
 
+  /** Keeps the recording's shift with the song, once it is what you hear. */
+  function rememberShift(audioShift: number) {
+    const id = libraryRef.current;
+    if (id && (resolveLibrarySong(id)?.audioShift ?? 0) !== audioShift) updateLibrarySongState(id, { audioShift });
+  }
+
+  function forgetSavedShift() {
+    setSavedShift(0);
+    setAudioError(null);
+    rememberShift(0);
+  }
+
+  function moveRecording(target: number) {
     const request = shiftRequest.current;
     request.abort?.abort();
     request.abort = null;
@@ -149,7 +173,10 @@ export function Analysis() {
 
     if (target === 0 || shiftedUrls[target] || !audioUrl) {
       setAudioPending(null);
-      if (target === 0 || shiftedUrls[target]) setTranspose((t) => ({ ...t, audio: target }));
+      if (target === 0 || shiftedUrls[target]) {
+        setTranspose((t) => ({ ...t, audio: target }));
+        rememberShift(target);
+      }
       return;
     }
 
@@ -164,6 +191,8 @@ export function Analysis() {
         setShiftedUrls((m) => ({ ...m, [target]: url }));
         setTranspose((t) => ({ ...t, audio: target }));
         setAudioPending(null);
+        setSavedShift(0);
+        rememberShift(target);
       })
       .catch((err) => {
         if (shiftRequest.current.id !== id || controller.signal.aborted) return;
@@ -171,6 +200,15 @@ export function Analysis() {
         setAudioPending(null);
       });
   }
+
+  // A saved song gets its key back as soon as its recording is there (it can also be added again later).
+  useEffect(() => {
+    if (!savedShift || !audioUrl) return;
+    setAudioError(null);
+    moveRecording(savedShift);
+    // Only when the recording changes: a move that failed isn't tried again and again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [audioUrl]);
 
   // Unique chords in order of first appearance (in the currently shown key)
   const uniqueChords = useMemo(() => {
@@ -244,6 +282,7 @@ export function Analysis() {
     if (!analysis || savedToLibrary) return;
     const saved = saveToLibrary(libraryId || displayName, analysis, {
       transpose: transpose.chordsOnly,
+      audioShift: transpose.audio,
       capo: transpose.capo,
     });
     setSavedToLibrary(true);
@@ -469,6 +508,27 @@ export function Analysis() {
         detectedCapo={analysis.capo}
       />
 
+      {savedShift !== 0 && (
+        <div
+          role="status"
+          data-testid="saved-key-notice"
+          className="mt-3 flex flex-col justify-between gap-3 rounded-xl border border-[var(--color-ns-amber)]/40 bg-[var(--color-ns-amber)]/10 px-4 py-3 text-sm text-[var(--color-ns-text)] sm:flex-row sm:items-center"
+        >
+          <p>
+            You saved this song with its recording moved to {displayKey(transposeKey(analysis.key, savedShift))} (
+            {savedShift > 0 ? "up" : "down"} {Math.abs(savedShift)}).{" "}
+            {!audioUrl
+              ? `The recording isn't available right now, so it hasn't been moved and the chords don't include that change. Add the audio file again to get it back.`
+              : audioPending !== null
+                ? "Moving it again now. Until it's ready, the recording and the chords stay where they were."
+                : `That didn't work this time, so the recording and the chords haven't moved. ${audioError ?? ""}`}
+          </p>
+          <button type="button" onClick={() => (audioPending !== null ? handleTransposeChange({ ...transpose, audio: 0 }) : forgetSavedShift())} className="btn-secondary shrink-0 px-3 py-1.5 text-xs font-semibold">
+            Keep the original key
+          </button>
+        </div>
+      )}
+
       <ChordViewSwitch className="mt-6" timeline={shown.chordTimeline} songKey={shown.key} />
 
       {/* 3–4. PLAYER, NOW-PLAYING CHORD & CHORD TIMELINE (one shared playback clock) */}
@@ -597,6 +657,7 @@ export function Analysis() {
       <InstrumentVoicings
         chords={[...new Set(onScreen.chordProgression)]}
         songKey={shown.key}
+        keyShift={soundingShift(transpose)}
         playingChord={playingChord}
         selectedChord={selectedChord}
         onSelectChord={setSelectedChord}

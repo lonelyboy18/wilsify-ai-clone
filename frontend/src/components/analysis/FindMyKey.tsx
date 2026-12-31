@@ -16,7 +16,9 @@ type Step = { kind: "idle" } | { kind: "low" } | { kind: "high"; low: number } |
 interface Props {
   /** Detected key of the original recording, e.g. "G Major". */
   originalKey: string;
-  /** Sets the sounding key to the original moved by `shift` semitones. */
+  /** Without the recording only the chords can move, and the user is told so. */
+  audioAvailable: boolean;
+  /** Moves the song from its original key by `shift` semitones. */
   onApply: (shift: number) => void;
 }
 
@@ -28,7 +30,7 @@ function signed(n: number): string {
  * Feature 11: sing your lowest and highest comfortable notes, get your range and the key to sing
  * this song in. Pitch comes from the Tuner's YIN detector; audio never leaves the browser.
  */
-export function FindMyKey({ originalKey, onApply }: Props) {
+export function FindMyKey({ originalKey, audioAvailable, onApply }: Props) {
   const displayKey = useNotation(originalKey).key;
   const [step, setStep] = useState<Step>({ kind: "idle" });
   const [live, setLive] = useState<number | null>(null);
@@ -133,8 +135,12 @@ export function FindMyKey({ originalKey, onApply }: Props) {
             ? `The original key, ${displayKey(originalKey)}, already suits your voice.`
             : `Sing this song in ${target}, ${signed(fit.shift)} semitone${Math.abs(fit.shift) === 1 ? "" : "s"} from ${displayKey(originalKey)}.`}{" "}
           {fit.narrow ? "Your range came out under an octave, so some notes may still feel tight. " : ""}
-          This is an estimate from the song's key; if it still feels high or low, move it one step.
+          This is an estimate from the song's key; if it still feels high or low, move it one step. You may be singing an
+          octave above or below the recording.
         </p>
+        {fit.shift !== 0 && !audioAvailable && (
+          <p className="mt-1.5 text-xs font-semibold text-[var(--color-ns-text)]">Only the chords change. The recording is still in the old key.</p>
+        )}
         <div className="mt-3 flex flex-wrap gap-2">
           {fit.shift !== 0 && (
             <button type="button" onClick={() => onApply(fit.shift)} className="btn-primary px-3.5 py-2 text-xs sm:text-sm">

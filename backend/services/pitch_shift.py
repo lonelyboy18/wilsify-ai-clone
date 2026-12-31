@@ -10,10 +10,11 @@ which keeps the timing identical but sounds slightly more "processed".
 
 import functools
 import os
+import re
 import subprocess
 import uuid
 
-from services.audio_extract import TMP_DIR, AudioExtractionError, find_ffmpeg
+from services.audio_extract import TMP_DIR, AudioExtractionError, cleanup, find_ffmpeg
 
 MAX_SEMITONES = 12
 OUTPUT_SAMPLE_RATE = 44100
@@ -42,6 +43,21 @@ def _filter_chain(ffmpeg: str, semitones: int) -> str:
     )
 
 
+def _song_seconds(ffmpeg: str, path: str) -> float | None:
+    """The song's length as ffmpeg reads it from the file, or None when it can't tell."""
+    try:
+        out = subprocess.run([ffmpeg, "-hide_banner", "-nostdin", "-i", path], capture_output=True, text=True, errors="replace", timeout=20)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    found = re.search(r"Duration: (\d+):(\d+):(\d+(?:\.\d+)?)", out.stderr)
+    return int(found[1]) * 3600 + int(found[2]) * 60 + float(found[3]) if found else None
+
+
+def _time_limit(seconds: float | None) -> int:
+    """Seconds one try may take. A 180 s song needed 27 s (0.15 of its length) on a student laptop; this allows five times that, plus 30 s."""
+    return 300 if seconds is None else round(30 + 0.75 * seconds)
+
+
 def pitch_shift_to_m4a(input_path: str, semitones: int) -> str:
     """Writes a pitch-shifted AAC copy of `input_path` and returns its path."""
     if not -MAX_SEMITONES <= semitones <= MAX_SEMITONES:
@@ -58,14 +74,20 @@ def pitch_shift_to_m4a(input_path: str, semitones: int) -> str:
         "-vn",
         "-af", _filter_chain(ffmpeg, semitones),
         "-ar", str(OUTPUT_SAMPLE_RATE),
-        "-c:a", "aac", "-b:a", "192k",
+        # ffmpeg's default AAC method can loop forever on some sounds (a plain solo voice did it); "fast" doesn't.
+        "-c:a", "aac", "-aac_coder", "fast", "-b:a", "192k",
         "-movflags", "+faststart",
         output_path,
     ]
-    try:
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
-    except subprocess.TimeoutExpired:
-        raise AudioExtractionError("Pitch shifting took too long for this file.")
-    if result.returncode != 0 or not os.path.exists(output_path):
-        raise AudioExtractionError("Couldn't pitch-shift this audio.")
-    return output_path
+    limit = _time_limit(_song_seconds(ffmpeg, input_path))
+    problem = ""
+    for _ in range(2):
+        try:
+            result = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=limit)
+            if result.returncode == 0 and os.path.exists(output_path):
+                return output_path
+            problem = "Couldn't move this recording to the new key. Your original recording is unchanged."
+        except subprocess.TimeoutExpired:
+            problem = "Moving the recording to the new key took too long, so it was stopped. Your original recording is unchanged. Please try again."
+        cleanup(output_path)  # never leave a half-made file behind
+    raise AudioExtractionError(problem)

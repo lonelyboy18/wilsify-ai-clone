@@ -77,6 +77,8 @@ interface InstrumentVoicingsProps {
   chords: string[];
   /** Key the chords are in (for notation: flats/sharps by key, sargam Sa). */
   songKey: string;
+  /** Semitones the key was changed by; the piano and the other keys move by the same amount. */
+  keyShift?: number;
   /** Chord sounding right now (null when paused in a gap or no audio). */
   playingChord: string | null;
   /** Chord picked elsewhere on the page (e.g. the timeline). */
@@ -91,7 +93,7 @@ interface InstrumentVoicingsProps {
  * verified open/barre tables and constrained fretboard search — when no
  * playable shape exists, the panel says so rather than drawing a guess.
  */
-export function InstrumentVoicings({ chords: fullChords, songKey, playingChord: playingFull, selectedChord: selectedFull, onSelectChord }: InstrumentVoicingsProps) {
+export function InstrumentVoicings({ chords: fullChords, songKey, keyShift = 0, playingChord: playingFull, selectedChord: selectedFull, onSelectChord }: InstrumentVoicingsProps) {
   // Simple names: one card for G7 and G7/D, with the shape of the name on it, and the bass in small text.
   const simple = useSimpleChords();
   const nameOf = (chord: string | null) => chord && chordParts(chord, simple).name;
@@ -143,14 +145,15 @@ export function InstrumentVoicings({ chords: fullChords, songKey, playingChord: 
 
   function hear() {
     if (!focusParsed) return;
+    const song = Object.values(parsed).filter((c): c is ParsedChord => c !== null);
     if (extraModel) {
-      playModel(extraModel, voicingIndex);
+      playModel(extraModel, voicingIndex, { shift: keyShift, song });
     } else if (view === "guitar" && guitarVoicings.length) {
       playStrummedShape(guitarVoicings[Math.min(voicingIndex, guitarVoicings.length - 1)].frets, "guitar", GUITAR_TUNING);
     } else if (view === "ukulele") {
       playStrummedShape(getUkuleleShape(focusParsed), "ukulele", UKULELE_TUNING);
     } else {
-      playChordLive(focusParsed);
+      playChordLive(focusParsed, keyShift, song);
     }
   }
 

@@ -1134,7 +1134,9 @@ export async function askAssistant(
 export async function pitchShiftAudio(sourceUrl: string, semitones: number, signal?: AbortSignal): Promise<Blob> {
   // Our own copy may need the sign-in (public mode); a file opened in this tab (blob:) never does.
   const get = sourceUrl.startsWith("blob:") ? fetch : apiFetch;
-  const source = await get(sourceUrl, { signal }).then((r) => r.blob());
+  const original = await get(sourceUrl, { signal });
+  if (!original.ok) throw new Error("This song's recording isn't available any more. Add the audio file again to change its key.");
+  const source = await original.blob();
   const ext = source.type.includes("wav") ? "wav" : source.type.includes("mp4") ? "m4a" : source.type.includes("video") ? "mp4" : "mp3";
   const form = new FormData();
   form.append("file", source, `song.${ext}`);

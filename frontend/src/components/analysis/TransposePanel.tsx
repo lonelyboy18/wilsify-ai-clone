@@ -2,12 +2,14 @@ import type { ReactNode } from "react";
 import { useNotation } from "../../lib/useNotation";
 import type { CapoEstimate } from "../../lib/api";
 import { shapeShift, soundingShift, transposeKey, NO_TRANSPOSE, type CapoSuggestion, type TransposeSettings } from "../../lib/transpose";
+import { audioStep, EASY_MOVE } from "../../lib/keyChange";
 import { FindMyKey } from "./FindMyKey";
+import { KeyPicker } from "./KeyPicker";
 
 export const CAPO_MAX = 11;
 export const CHORDS_ONLY_MAX = 11;
-/** Past ±6 semitones pitch-shifted audio starts to sound unnatural. */
-export const AUDIO_MAX = 6;
+/** The up and down buttons stop here; only Low and High in the key picker go further. */
+export const AUDIO_MAX = EASY_MOVE;
 
 function signed(n: number): string {
   return n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : "0";
@@ -90,7 +92,9 @@ export function TransposePanel({ settings, onChange, originalKey, audioAvailable
   const displayKey = useNotation(originalKey).key;
   const sounding = soundingShift(settings);
   const shapes = shapeShift(settings);
-  const changed = settings.capo !== 0 || settings.chordsOnly !== 0 || settings.audio !== 0;
+  const audio = audioPending ?? settings.audio;
+  const changed = settings.capo !== 0 || settings.chordsOnly !== 0 || audio !== 0;
+  const far = Math.abs(audio) > AUDIO_MAX;
   const best = suggestions[0];
   const current = suggestions.find((s) => s.capo === settings.capo);
 
@@ -141,7 +145,7 @@ export function TransposePanel({ settings, onChange, originalKey, audioAvailable
             display={settings.capo === 0 ? "Off" : String(settings.capo)}
             min={0}
             max={CAPO_MAX}
-            onChange={(capo) => onChange({ ...settings, capo })}
+            onChange={(capo) => onChange({ ...settings, audio, capo })}
           />
         </Control>
 
@@ -152,7 +156,7 @@ export function TransposePanel({ settings, onChange, originalKey, audioAvailable
             display={signed(settings.chordsOnly)}
             min={-CHORDS_ONLY_MAX}
             max={CHORDS_ONLY_MAX}
-            onChange={(chordsOnly) => onChange({ ...settings, chordsOnly })}
+            onChange={(chordsOnly) => onChange({ ...settings, audio, chordsOnly })}
           />
         </Control>
 
@@ -172,19 +176,31 @@ export function TransposePanel({ settings, onChange, originalKey, audioAvailable
         >
           <Stepper
             label="audio and chords transpose"
-            value={audioPending ?? settings.audio}
-            display={signed(audioPending ?? settings.audio)}
-            min={-AUDIO_MAX}
-            max={AUDIO_MAX}
+            value={audio}
+            display={signed(audio)}
+            min={far ? -12 : -AUDIO_MAX}
+            max={far ? 12 : AUDIO_MAX}
             disabled={!audioAvailable}
             busy={audioPending !== null}
-            onChange={(audio) => onChange({ ...settings, audio })}
+            onChange={(next) => onChange({ ...settings, audio: audioStep(audio, next > audio ? 1 : -1) })}
+          />
+          <KeyPicker
+            originalKey={originalKey}
+            semitones={audio}
+            disabled={!audioAvailable}
+            displayKey={displayKey}
+            onKey={(semitones) => onChange({ ...settings, chordsOnly: 0, audio: semitones })}
+            onOctave={(semitones) => onChange({ ...settings, audio: semitones })}
           />
         </Control>
       </div>
 
-      {/* Feature 11: keep any audio shift and rename the chords so the song sounds `shift` from the original. */}
-      <FindMyKey originalKey={originalKey} onApply={(shift) => onChange({ ...settings, chordsOnly: shift - settings.audio })} />
+      {/* Feature 11: the recording moves and the chords follow it. Without the recording only the chord names move. */}
+      <FindMyKey
+        originalKey={originalKey}
+        audioAvailable={audioAvailable}
+        onApply={(shift) => onChange(audioAvailable ? { ...settings, chordsOnly: 0, audio: shift } : { ...settings, chordsOnly: shift - settings.audio })}
+      />
 
       {detectedCapo?.detected && detectedCapo.fret > 0 && (
         <div className="mt-4 rounded-xl border border-[var(--color-ns-purple)]/40 bg-[var(--color-ns-purple)]/10 p-3 text-xs text-[var(--color-ns-muted)]" role="status">
@@ -211,7 +227,7 @@ export function TransposePanel({ settings, onChange, originalKey, audioAvailable
               <button
                 key={s.capo}
                 type="button"
-                onClick={() => onChange({ ...settings, capo: s.capo })}
+                onClick={() => onChange({ ...settings, audio, capo: s.capo })}
                 aria-pressed={active}
                 className={`rounded-full border px-3 py-1 text-[0.6875rem] font-semibold transition-colors ${
                   active

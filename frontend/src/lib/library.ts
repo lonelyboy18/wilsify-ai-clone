@@ -26,6 +26,8 @@ export interface SavedAnalysis {
   lyrics?: StoredLyrics | null;
   /** Optional saved semitone transpose (-12 to +12). */
   transpose?: number;
+  /** Optional semitones the recording itself was moved, chords with it (-12 to +12). */
+  audioShift?: number;
   /** Optional saved capo fret (0 to 12). */
   capo?: number;
   /** Optional chord simplification state for the synced chord sheet. */
@@ -41,6 +43,7 @@ export interface SavedAnalysis {
 export interface LibrarySongStatePatch {
   lyrics?: StoredLyrics | null;
   transpose?: number;
+  audioShift?: number;
   capo?: number;
   simplify?: boolean;
   practicePreferences?: PracticePreferences;
@@ -93,6 +96,13 @@ function normalizeEntry(rawItem: unknown): SavedAnalysis | null {
       normalized.transpose = validateTranspose(normalized.transpose);
     } catch {
       delete normalized.transpose;
+    }
+  }
+  if (normalized.audioShift !== undefined) {
+    try {
+      normalized.audioShift = validateTranspose(normalized.audioShift);
+    } catch {
+      delete normalized.audioShift;
     }
   }
   if (normalized.capo !== undefined) {
@@ -227,6 +237,7 @@ export function saveToLibrary(
   const localChordEdits = existing?.chordEdits?.length ? null : loadChordEdits(stripped, stripped, analysis);
 
   const patchTranspose = statePatch?.transpose !== undefined ? validateTranspose(statePatch.transpose) : undefined;
+  const patchAudioShift = statePatch?.audioShift !== undefined ? validateTranspose(statePatch.audioShift) : undefined;
   const patchCapo = statePatch?.capo !== undefined ? validateCapo(statePatch.capo) : undefined;
   const patchSimplify = typeof statePatch?.simplify === "boolean" ? statePatch.simplify : undefined;
   const patchLyrics = statePatch?.lyrics !== undefined ? validateLyrics(statePatch.lyrics) : undefined;
@@ -246,6 +257,9 @@ export function saveToLibrary(
     }
     if (patchTranspose !== undefined) {
       existing.transpose = patchTranspose;
+    }
+    if (patchAudioShift !== undefined) {
+      existing.audioShift = patchAudioShift;
     }
     if (patchCapo !== undefined) {
       existing.capo = patchCapo;
@@ -275,6 +289,7 @@ export function saveToLibrary(
     savedAt: nowIso,
     analysis,
     ...(patchTranspose !== undefined ? { transpose: patchTranspose } : {}),
+    ...(patchAudioShift !== undefined ? { audioShift: patchAudioShift } : {}),
     ...(effectiveCapo !== undefined ? { capo: effectiveCapo } : {}),
     ...(patchSimplify !== undefined ? { simplify: patchSimplify } : {}),
     ...(localChordEdits?.length ? { chordEdits: localChordEdits } : {}),
@@ -388,6 +403,7 @@ export function restoreActiveSongFromSession(): SavedAnalysis | null {
 
 export function updateLibrarySongState(fileNameOrId: string, patch: LibrarySongStatePatch): SavedAnalysis | null {
   const validatedTranspose = patch.transpose !== undefined ? validateTranspose(patch.transpose) : undefined;
+  const validatedAudioShift = patch.audioShift !== undefined ? validateTranspose(patch.audioShift) : undefined;
   const validatedCapo = patch.capo !== undefined ? validateCapo(patch.capo) : undefined;
   const validatedSimplify = typeof patch.simplify === "boolean" ? patch.simplify : undefined;
   const validatedLyrics = patch.lyrics !== undefined ? validateLyrics(patch.lyrics) : undefined;
@@ -421,6 +437,9 @@ export function updateLibrarySongState(fileNameOrId: string, patch: LibrarySongS
 
   if (validatedTranspose !== undefined) {
     target.transpose = validatedTranspose;
+  }
+  if (validatedAudioShift !== undefined) {
+    target.audioShift = validatedAudioShift;
   }
   if (validatedCapo !== undefined) {
     target.capo = validatedCapo;

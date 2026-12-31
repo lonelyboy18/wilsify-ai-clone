@@ -6,10 +6,13 @@
  *  - plucked strings physical model fallback (KarplusStrong.ts) strummed at that instrument's own speed;
  *  - synth voice recipes fallback (synthVoices.ts) for winds, bowed strings, mallets, and organs.
  *
- * The notes played are always the notes drawn, correctly transposed by capo and alternate tunings.
+ * The notes played are always the notes drawn, correctly transposed by capo and alternate tunings. The one exception is
+ * `keyChangeMidi`: after a key change the keys drawn are right, but may sound in another octave.
  */
 
-import { arpeggioMidi, bassOptions, modelMidi, type ChordModel } from "./model";
+import { arpeggioMidi, bassOptions, buildChordModel, modelMidi, type ChordModel } from "./model";
+import type { ParsedChord } from "../chordTheory";
+import { beforeKeyChange, keysMove } from "../playChord";
 import { audioEngine, playSynth, recipeForInstrument, type SynthMode } from "../audio";
 import { playSampledChord, getAudioEngineMode, setAudioEngineMode, type AudioEngineMode } from "../audio/soundfontPlayer";
 export { getAudioEngineMode, setAudioEngineMode, type AudioEngineMode };
@@ -64,10 +67,21 @@ function shapesOf(model: ChordModel): (number | null)[][] {
   return [];
 }
 
-/** Plays the chord as the instrument plays it: strummed, rolled or struck, all notes overlapping. */
-export async function playModel(model: ChordModel, shapeIndex = 0) {
+/** Instruments that follow a key change like the piano. All others play the shape on the screen. */
+const MOVES_WITH_KEY = new Set(["keyboard", "organ", "synthesizer"]);
+
+/** The notes of a chord after a key change of `keyShift` semitones; `song` is all of the song's chords, named in the new key. */
+export function keyChangeMidi(model: ChordModel, keyShift: number, song: ParsedChord[], shapeIndex = 0): number[] {
+  if (!keyShift || !MOVES_WITH_KEY.has(model.definition.id)) return modelMidi(model, shapeIndex);
+  const before = buildChordModel(beforeKeyChange(model.chord, keyShift), model.definition, { inversion: model.inversion });
+  const by = keysMove(keyShift, song);
+  return before ? modelMidi(before).map((m) => m + by) : modelMidi(model, shapeIndex);
+}
+
+/** Plays the chord as the instrument plays it: strummed, rolled or struck, all notes overlapping. `key` is for a changed key, see keyChangeMidi. */
+export async function playModel(model: ChordModel, shapeIndex = 0, key?: { shift: number; song: ParsedChord[] }) {
   const id = model.definition.id;
-  const midis = modelMidi(model, shapeIndex);
+  const midis = key ? keyChangeMidi(model, key.shift, key.song, shapeIndex) : modelMidi(model, shapeIndex);
 
   // 1. Try studio sampled soundfont playback first
   try {
